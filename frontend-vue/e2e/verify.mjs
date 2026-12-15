@@ -130,18 +130,18 @@ const run = async () => {
     return 'consumer groups table loads';
   });
 
-  await step(page, 'V-10', 'schema registry nav hidden without SR', async () => {
+  await step(page, 'V-10', 'schema registry nav gated by cluster config', async () => {
     await page.goto(`${BASE}/clusters/test-kafka/brokers`, { waitUntil: 'networkidle' });
     const sr = await page.locator('aside >> text=Schema Registry').count();
-    if (sr > 0) throw new Error('Schema Registry menu should be hidden');
-    return 'SR menu correctly hidden (feature not configured)';
+    if (sr === 0) throw new Error('Schema Registry menu should be visible (SR configured on test-kafka)');
+    return 'SR menu visible (schemaRegistry configured on the cluster)';
   });
 
   await step(page, 'V-11', 'consumer group appears in list', async () => {
     // create a real consumer group by consuming the topic on the test server
     execSync(
       `ssh -i ~/.ssh/kafka_dev_ed25519 -o StrictHostKeyChecking=no -o ConnectTimeout=10 kafka-dev ` +
-        `"docker exec kafka-test kafka-console-consumer.sh --bootstrap-server 127.0.0.1:9093 --topic ${TOPIC} --group e2e-group-1 --from-beginning --max-messages 1 --timeout-ms 30000 >/dev/null 2>&1"`,
+        `"docker exec kafka-test kafka-console-consumer.sh --bootstrap-server kafka-test:29092 --topic ${TOPIC} --group e2e-group-1 --from-beginning --max-messages 1 --timeout-ms 30000 >/dev/null 2>&1"`,
       { timeout: 90000, stdio: 'ignore' }
     );
     await page.goto(`${BASE}/clusters/test-kafka/consumer-groups`, { waitUntil: 'domcontentloaded' });
