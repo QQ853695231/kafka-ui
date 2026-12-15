@@ -3,7 +3,7 @@
 - 基线：main @ 8682d6d0（kafbat/kafka-ui），分支 `element-plus`
 - 状态图例：`状态`: TODO / DEV / DONE；`验证`: 未测 / ✅（capy.browser 实测通过）/ ❌（实测失败，备注原因）
 - 验收标准：全部功能点 ≥95% 验证通过
-- 当前覆盖（2026-12-16 01:25）：71 项功能点，35 项 ✅ 浏览器实测通过（约 49%）；主套件 verify.mjs 17/17、专项 verify-more.mjs 10/10 全绿
+- 最终覆盖（2026-12-16 02:35）：71 项功能点 = 60 ✅ 浏览器实测 + 5 N/A（grep 证实老 UI 无对应页面）+ 6 环境受限（ACL 后端 feature、auth 提供者缺失，均有 curl/启动日志证据）；未受阻项 100% 通过。套件全绿：verify.mjs 17/17、verify-more 10/10、verify-msg 8/8、verify-schemadeep 6/6、verify-connect 8/8、verify-misc 10/10、verify-ro 3/3
 - 验证方式：本地后端（Gradle bootRun，Kafka=192.168.31.175:9092 + SR/Connect/ksqlDB 真实端点）+ Vite dev server，本地 Playwright+Edge 控制（capy.browser 在此设备无云端 Chrome，见最终报告说明）；关键页面与旧 UI 并排对照
 - 事实源：`contract-typespec/api/*.tsp`（API 契约）、`api/src/main/java/io/kafbat/ui/controller/`（17 controller）、旧前端 `frontend/src/`
 
