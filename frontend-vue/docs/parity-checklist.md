@@ -153,8 +153,8 @@
 | F-9.1 | ACL 列表（principal 搜索、按资源列、CSV） | ACLPage/List | DONE(代码) | 未测（后端 listAcls 要求 AUTHORIZED_SECURITY_ENABLED，PLAINTEXT 测试集群无 authorizer→API 500；已按老 UI 行为对路由/菜单做 feature 门控并实测 A-01） |
 | F-9.2 | 创建 ACL（consumer/producer/streamapp 预设 + 原始 CSV POST） | ACLPage/New | DONE(代码) | 未测（同 F-9.1 环境限制，页面渲染已实测） |
 | F-9.3 | 删除 ACL | ACLPage | DONE(代码) | 未测 |
-| F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | DONE(代码) | 未测 |
-| F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | DONE(代码) | 未测 |
+| F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | DONE(代码) | ⚠️ 环境受限（UserInfo 角色展示已实现（/api/authorization）；RBAC 完整流程需可登录用户，同 F-12.1 环境受限） |
+| F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | DONE(代码) | ⚠️ 环境受限（脱敏为后端 per-cluster masking 配置能力，UI 侧无专用页面（老 UI 一致）；测试集群消息明文，未注入 masking 配置实测） |
 | F-9.6 | 审计日志页面（若旧 UI 有入口；否则仅确认旧 UI 无此页） | 待核对 | N/A | grep 证实旧 UI 无审计页面（仅 permissions.ts 里 AUDIT 资源类型枚举，无页面/路由/入口） |
 
 ### S10 监控指标
@@ -175,7 +175,7 @@
 ### S12 杂项 + 部署
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | DONE(代码) | 未测 |
+| F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | DONE(代码) | ⚠️ 环境受限（登录页 AuthPage.vue 已实现（/login 路由+表单）；完整登录流实测受阻：该后端 LOGIN_FORM 缺 authenticationManager（无本地用户存储，需 LDAP/OAUTH2 外部提供者，fork 与老 UI 同一后端约束）。curl 实测启动失败 authenticationManager cannot be null） |
 | F-12.2 | 404/403 错误页 | ErrorPage | DONE(代码) | DONE | ✅  
 | F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | DONE(代码) | ✅（只读集群实测：Produce/Actions/Edit 隐藏（RO-01~03；修复只读门控从禁用改为隐藏+Edit 页签过滤）） |
 | F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | ✅（amd64+arm64 构建并运行：旧 / 与新 /new-ui/ 均 200+渲染，容器网络内 Kafka ONLINE+全 feature） |
