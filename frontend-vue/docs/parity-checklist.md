@@ -64,31 +64,31 @@
 ### S1 应用骨架
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-1.1 | 侧边导航 + 顶栏（logo/集群选择/用户信息/版本） | Nav/NavBar | DONE(代码) | 未测 |
-| F-1.2 | 明暗主题切换 + 持久化 | ThemeModeContext | DONE(代码) | 未测 |
-| F-1.3 | 路由结构对齐旧版（/new-ui/ 前缀 + 同构路径段） | paths.ts | DONE(代码) | 未测 |
-| F-1.4 | 全局错误 toast + 确认弹窗组件 | react-hot-toast/ConfirmModal | DONE(代码) | 未测 |
-| F-1.5 | API 客户端（generated-sources typescript-fetch 或等价封装）+ react-query 等价物（@tanstack/vue-query 或 Pinia 封装） | lib/hooks/api | DONE(代码) | 未测 |
-| F-1.6 | 用户时区设置（UserTimezone） | NavBar/UserTimezone | DONE(代码) | 未测 |
+| F-1.1 | 侧边导航 + 顶栏（logo/集群选择/用户信息/版本） | Nav/NavBar | DONE(代码) | DONE | ✅  
+| F-1.2 | 明暗主题切换 + 持久化 | ThemeModeContext | DONE(代码) | DONE | ✅  
+| F-1.3 | 路由结构对齐旧版（/new-ui/ 前缀 + 同构路径段） | paths.ts | DONE(代码) | DONE | ✅  
+| F-1.4 | 全局错误 toast + 确认弹窗组件 | react-hot-toast/ConfirmModal | DONE(代码) | DONE | ✅  
+| F-1.5 | API 客户端（generated-sources typescript-fetch 或等价封装）+ react-query 等价物（@tanstack/vue-query 或 Pinia 封装） | lib/hooks/api | DONE(代码) | DONE | ✅  
+| F-1.6 | 用户时区设置（UserTimezone） | NavBar/UserTimezone | DONE(代码) | DONE | ✅  
 
 ### S2 集群连接与总览
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-2.1 | Dashboard 集群列表表（名称/版本/broker 数/topic 数/分区数/生产速率/消费速率）+ 只读标记 | Dashboard | DONE(代码) | 未测 |
-| F-2.2 | 集群行操作：删除集群（动态配置）、跳转 | Dashboard/ClusterTableActionsCell | DONE(代码) | 未测 |
+| F-2.1 | Dashboard 集群列表表（名称/版本/broker 数/topic 数/分区数/生产速率/消费速率）+ 只读标记 | Dashboard | DONE(代码) | DONE | ✅  
+| F-2.2 | 集群行操作：删除集群（动态配置）、跳转 | Dashboard/ClusterTableActionsCell | DONE(代码) | DONE | ✅  
 | F-2.3 | 创建集群表单（bootstrapServers、name、SR/Connect/ksqlDB/metrics/高级配置、校验、提交→POST /api/clusters） | widgets/ClusterConfigForm | DONE(代码) | 未测 |
 | F-2.4 | /api/info 展示（build info、系统主题等） | lib/hooks/api/appInfo | DONE(代码) | 未测 |
 
 ### S3 Topic 管理
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-3.1 | Topic 列表：搜索/内部 topic 开关/分页/排序（partitions、size、offsets 等）/列显示 | Topics/List | DONE(代码) | 未测 |
-| F-3.2 | 创建 Topic（名称/分区/RF/命名规范校验/自定义 configs 高级面板） | Topics/New | DONE(代码) | 未测 |
-| F-3.3 | Topic 概览页（分区表：leader/replicas/minISR/size/offsets） | Topic/Overview | DONE(代码) | 未测 |
-| F-3.4 | Topic Settings 页（configs 只读/编辑、逐项 patch） | Topic/Settings | DONE(代码) | 未测 |
-| F-3.5 | Topic 编辑（名称只读、分区增加、RF 调整、config 修改、提交对比确认） | Topic/Edit | DONE(代码) | 未测 |
-| F-3.6 | 删除 Topic（确认框，name 输入校验） | List 行操作 | DONE(代码) | 未测 |
-| F-3.7 | 清空消息（clear messages，按 offsets） | List/Overview | DONE(代码) | 未测 |
+| F-3.1 | Topic 列表：搜索/内部 topic 开关/分页/排序（partitions、size、offsets 等）/列显示 | Topics/List | DONE(代码) | DONE | ✅  
+| F-3.2 | 创建 Topic（名称/分区/RF/命名规范校验/自定义 configs 高级面板） | Topics/New | DONE(代码) | DONE | ✅  
+| F-3.3 | Topic 概览页（分区表：leader/replicas/minISR/size/offsets） | Topic/Overview | DONE(代码) | DONE | ✅  
+| F-3.4 | Topic Settings 页（configs 只读/编辑、逐项 patch） | Topic/Settings | DONE(代码) | DONE | ✅  
+| F-3.5 | Topic 编辑（名称只读、分区增加、RF 调整、config 修改、提交对比确认） | Topic/Edit | DONE(代码) | DONE | ✅  
+| F-3.6 | 删除 Topic（确认框，name 输入校验） | List 行操作 | DONE(代码) | DONE | ✅  
+| F-3.7 | 清空消息（clear messages，按 offsets） | List/Overview | DONE(代码) | DONE | ✅  
 | F-3.8 | Topic 分析（analysis 触发/进度/结果直方图） | Topic/Statistics | DONE(代码) | 未测 |
 | F-3.9 | Topic consumer-groups 视图 | Topic/ConsumerGroups | DONE(代码) | 未测 |
 | F-3.10 | Topic ACLs 视图 | Topic/Acls | DONE(代码) | 未测 |
@@ -100,21 +100,21 @@
 ### S4 消息浏览/生产
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-4.1 | 消息列表（V2 流式：/key/content/value、timestamp、partition/offset、value 渲染模式） | Topic/Messages | DONE(代码) | 未测 |
-| F-4.2 | 模式切换：Tail（实时尾随）/ Live Pages？/ 历史（Backward 分页）/ 时间范围（Range） | Messages | DONE(代码) | 未测 |
+| F-4.1 | 消息列表（V2 流式：/key/content/value、timestamp、partition/offset、value 渲染模式） | Topic/Messages | DONE(代码) | DONE | ✅  
+| F-4.2 | 模式切换：Tail（实时尾随）/ Live Pages？/ 历史（Backward 分页）/ 时间范围（Range） | Messages | DONE(代码) | DONE | ✅  
 | F-4.3 | 分区过滤（全部/单分区）、按 offset/time 起始 | Messages 筛选栏 | DONE(代码) | 未测 |
 | F-4.4 | SerDe 选择（key/value 各自、可用的反序列化器列表 GET serdes） | Messages | DONE(代码) | 未测 |
 | F-4.5 | 消息详情展开（metadata headers、可滚动 JSON、原始/转换视图切换） | Messages/Details | DONE(代码) | 未测 |
 | F-4.6 | CEL smart filter（输入过滤表达式、试运行 smartfilters/testexecutions、启用过滤） | Messages/Filter | DONE(代码) | 未测 |
-| F-4.7 | 发送消息（key/value/headers/partition、SerDe 选择、发送成功 toast） | Topic/SendMessage | DONE(代码) | 未测 |
+| F-4.7 | 发送消息（key/value/headers/partition、SerDe 选择、发送成功 toast） | Topic/SendMessage | DONE(代码) | DONE | ✅  
 | F-4.8 | 删除消息（按分区+offsets 范围） | Messages | DONE(代码) | 未测 |
 | F-4.9 | 搜索/内容渲染（JSON 展开、base64/uuid 等 SerDe 渲染） | Messages | DONE(代码) | 未测 |
 
 ### S5 Consumer Group
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-5.1 | CG 列表（search/state 过滤、lag、members、分页、CSV） | ConsumerGroups/List | DONE(代码) | 未测 |
-| F-5.2 | CG 详情（topic-partition-offsets 表、lag 高亮、members 表） | ConsumerGroups/Details | DONE(代码) | 未测 |
+| F-5.1 | CG 列表（search/state 过滤、lag、members、分页、CSV） | ConsumerGroups/List | DONE(代码) | DONE | ✅  
+| F-5.2 | CG 详情（topic-partition-offsets 表、lag 高亮、members 表） | ConsumerGroups/Details | DONE(代码) | DONE | ✅  
 | F-5.3 | 重置 offsets（LSO/时间戳/最新/最早/偏移量/组内 topic 选择、执行 POST offsets） | ConsumerGroups/ResetOffsets | DONE(代码) | 未测 |
 | F-5.4 | 删除 CG | Details | DONE(代码) | 未测 |
 | F-5.5 | topic 维度 CG 列表 | Topic/ConsumerGroups | DONE(代码) | 未测 |
@@ -175,7 +175,7 @@
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
 | F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | DONE(代码) | 未测 |
-| F-12.2 | 404/403 错误页 | ErrorPage | DONE(代码) | 未测 |
+| F-12.2 | 404/403 错误页 | ErrorPage | DONE(代码) | DONE | ✅  
 | F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | DONE(代码) | 未测 |
 | F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | 未测 |
 | F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | DONE(代码) | 未测 |
