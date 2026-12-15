@@ -8,6 +8,33 @@ import { clustersApiClient, appConfigApiClient } from '@/api/client';
 import { useSettingsStore } from '@/stores/settings';
 import UserInfo from '@/components/UserInfo.vue';
 import UserTimezone from '@/components/UserTimezone.vue';
+import {
+  Odometer,
+  Cpu,
+  Files,
+  User,
+  SetUp,
+  Connection,
+  DataAnalysis,
+  Lock,
+  Setting,
+  Sunny,
+  Moon,
+  ArrowDown,
+  ArrowRight,
+} from '@element-plus/icons-vue';
+
+const navIcons = {
+  dashboard: Odometer,
+  brokers: Cpu,
+  topics: Files,
+  consumers: User,
+  schemas: SetUp,
+  connect: Connection,
+  ksqldb: DataAnalysis,
+  acl: Lock,
+  config: Setting,
+};
 
 const route = useRoute();
 const router = useRouter();
@@ -92,10 +119,10 @@ const clusterPaths = (name: string) => ({
 
 <template>
   <el-container class="app-layout">
-    <el-header class="app-header" height="48px">
+    <el-header class="app-header" height="52px">
       <div class="app-header__logo" @click="router.push('/')">
         <span class="app-header__logo-text">Kafbat UI</span>
-        <el-tag size="small" type="warning" effect="plain">Vue</el-tag>
+        <span class="app-header__logo-badge">Vue</span>
       </div>
       <div class="app-header__actions">
         <AppVersion />
@@ -103,19 +130,20 @@ const clusterPaths = (name: string) => ({
         <el-tooltip
           :content="settings.themeMode === 'dark' ? 'Light mode' : 'Dark mode'"
         >
-          <el-button text @click="settings.toggleTheme()">
-            {{ settings.themeMode === 'dark' ? '☀' : '☾' }}
+          <el-button text class="app-header__icon-button" @click="settings.toggleTheme()">
+            <el-icon :size="16"><component :is="settings.themeMode === 'dark' ? Sunny : Moon" /></el-icon>
           </el-button>
         </el-tooltip>
         <UserInfo />
       </div>
     </el-header>
     <el-container class="app-body">
-      <el-aside width="220px" class="app-sidebar">
+      <el-aside width="240px" class="app-sidebar">
         <ul class="nav-list">
           <li>
             <router-link to="/" class="nav-item" :class="{ 'is-active': route.fullPath === '/' }">
-              Dashboard
+              <el-icon class="nav-item__icon" :size="16"><Odometer /></el-icon>
+              <span>Dashboard</span>
             </router-link>
           </li>
           <li v-for="cluster in clusters" :key="cluster.name" class="nav-cluster">
@@ -127,38 +155,41 @@ const clusterPaths = (name: string) => ({
               >
                 {{ cluster.name }}
               </span>
-              <el-tag
-                size="small"
-                :type="cluster.status === 'ONLINE' ? 'success' : 'info'"
+              <span
+                class="nav-cluster__status"
+                :class="{ 'is-online': cluster.status === 'ONLINE' }"
+                :title="cluster.status === 'ONLINE' ? 'online' : 'offline'"
               >
-                {{ cluster.status === 'ONLINE' ? 'online' : 'offline' }}
-              </el-tag>
-              <span class="nav-cluster__toggle">{{ isMenuOpen(cluster.name, 0) ? '▾' : '▸' }}</span>
+                <span class="ui-dot" :class="{ 'ui-dot--online': cluster.status === 'ONLINE' }"></span>
+              </span>
+              <el-icon class="nav-cluster__toggle" :size="14">
+                <component :is="isMenuOpen(cluster.name, 0) ? ArrowDown : ArrowRight" />
+              </el-icon>
             </div>
             <ul v-if="isMenuOpen(cluster.name, 0)" class="nav-list nav-list--nested">
               <li>
-                <router-link :to="clusterPaths(cluster.name).brokers" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).brokers) }">Brokers</router-link>
+                <router-link :to="clusterPaths(cluster.name).brokers" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).brokers) }"><el-icon class="nav-item__icon" :size="16"><Cpu /></el-icon><span>Brokers</span></router-link>
               </li>
               <li>
-                <router-link :to="clusterPaths(cluster.name).topics" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).topics) }">Topics</router-link>
+                <router-link :to="clusterPaths(cluster.name).topics" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).topics) }"><el-icon class="nav-item__icon" :size="16"><Files /></el-icon><span>Topics</span></router-link>
               </li>
               <li>
-                <router-link :to="clusterPaths(cluster.name).consumers" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).consumers) }">Consumers</router-link>
+                <router-link :to="clusterPaths(cluster.name).consumers" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).consumers) }"><el-icon class="nav-item__icon" :size="16"><User /></el-icon><span>Consumers</span></router-link>
               </li>
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.SCHEMA_REGISTRY)">
-                <router-link :to="clusterPaths(cluster.name).schemas" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).schemas) }">Schema Registry</router-link>
+                <router-link :to="clusterPaths(cluster.name).schemas" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).schemas) }"><el-icon class="nav-item__icon" :size="16"><SetUp /></el-icon><span>Schema Registry</span></router-link>
               </li>
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.KAFKA_CONNECT)">
-                <router-link :to="clusterPaths(cluster.name).connect" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).connect) }">Kafka Connect</router-link>
+                <router-link :to="clusterPaths(cluster.name).connect" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).connect) }"><el-icon class="nav-item__icon" :size="16"><Connection /></el-icon><span>Kafka Connect</span></router-link>
               </li>
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.KSQL_DB)">
-                <router-link :to="clusterPaths(cluster.name).ksqldb" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).ksqldb) }">KSQL DB</router-link>
+                <router-link :to="clusterPaths(cluster.name).ksqldb" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).ksqldb) }"><el-icon class="nav-item__icon" :size="16"><DataAnalysis /></el-icon><span>KSQL DB</span></router-link>
               </li>
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.KAFKA_ACL_VIEW) || hasFeature(cluster.name, ClusterFeaturesEnum.KAFKA_ACL_EDIT)">
-                <router-link :to="clusterPaths(cluster.name).acl" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).acl) }">ACL</router-link>
+                <router-link :to="clusterPaths(cluster.name).acl" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).acl) }"><el-icon class="nav-item__icon" :size="16"><Lock /></el-icon><span>ACL</span></router-link>
               </li>
               <li v-if="hasDynamicConfig">
-                <router-link :to="clusterPaths(cluster.name).config" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).config) }">Config</router-link>
+                <router-link :to="clusterPaths(cluster.name).config" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).config) }"><el-icon class="nav-item__icon" :size="16"><Setting /></el-icon><span>Config</span></router-link>
               </li>
             </ul>
           </li>
@@ -179,8 +210,9 @@ const clusterPaths = (name: string) => ({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--el-border-color-light);
-  background: var(--el-bg-color);
+  border-bottom: 1px solid var(--ui-hairline);
+  background: var(--ui-header-bg);
+  padding: 0 20px;
 }
 .app-header__logo {
   display: flex;
@@ -191,59 +223,115 @@ const clusterPaths = (name: string) => ({
 .app-header__logo-text {
   font-size: 16px;
   font-weight: 600;
-  color: var(--el-color-primary);
+  letter-spacing: -0.01em;
+  color: var(--el-text-color-primary);
+}
+.app-header__logo-badge {
+  font-family: var(--ui-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--el-text-color-secondary);
+  padding: 0 6px;
+  border: 1px solid var(--ui-hairline);
+  border-radius: 4px;
+}
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-header__icon-button {
+  padding: 6px;
 }
 .app-body {
-  height: calc(100% - 48px);
+  height: calc(100% - 52px);
 }
 .app-sidebar {
-  border-right: 1px solid var(--el-border-color-light);
-  background: var(--el-bg-color);
+  border-right: 1px solid var(--ui-hairline);
+  background: var(--ui-sidebar-bg);
   overflow-y: auto;
-  padding: 8px;
+  padding: 12px 12px 24px;
 }
 .nav-list {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .nav-list--nested {
-  padding-left: 8px;
+  margin-top: 2px;
 }
 .nav-item {
-  display: block;
-  padding: 6px 10px;
-  color: var(--el-text-color-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--el-text-color-secondary);
   text-decoration: none;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 13px;
+  transition: background-color 0.16s var(--ui-ease), color 0.16s var(--ui-ease);
+}
+.nav-item__icon {
+  flex: none;
+  color: var(--el-text-color-secondary);
+  transition: color 0.16s var(--ui-ease);
 }
 .nav-item:hover {
   background: var(--el-fill-color-light);
+  color: var(--el-text-color-primary);
 }
 .nav-item.is-active {
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
 }
+.nav-item.is-active .nav-item__icon {
+  color: var(--el-color-primary);
+}
+.nav-cluster {
+  margin-top: 16px;
+}
+.nav-list > li:first-child.nav-cluster {
+  margin-top: 8px;
+}
 .nav-cluster__header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 4px;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
   cursor: pointer;
+  border-radius: 6px;
+}
+.nav-cluster__header:hover {
+  background: var(--el-fill-color-light);
 }
 .nav-cluster__name {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 13px;
+  color: var(--el-text-color-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.nav-cluster__name.is-active {
+  color: var(--el-color-primary);
+}
+.nav-cluster__status {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
 .nav-cluster__toggle {
+  margin-left: auto;
+  flex: none;
   color: var(--el-text-color-secondary);
 }
 .app-main {
-  padding: 16px;
+  padding: 24px;
   background: var(--el-bg-color-page);
   overflow-y: auto;
 }

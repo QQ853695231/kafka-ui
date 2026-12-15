@@ -39,13 +39,22 @@ const currentVersion = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  opacity: 0.75;
+  font-family: var(--ui-mono);
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+  font-variant-numeric: tabular-nums;
 }
 .app-version a {
   color: inherit;
 }
+.app-version a:hover {
+  color: var(--el-color-primary);
+}
 .app-version__tag {
-  opacity: 0.7;
+  color: var(--el-text-color-secondary);
+  border: 1px solid var(--ui-hairline);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 16px;
 }
 </style>

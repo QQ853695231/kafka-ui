@@ -101,27 +101,33 @@ const partitions = computed(() => topic.value?.partitions || []);
 
 <style scoped>
 .metrics-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--ui-hairline);
+  border: 1px solid var(--ui-hairline);
+  border-radius: 12px;
+  overflow: hidden;
 }
 .metric {
   background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 4px;
-  padding: 8px 14px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 130px;
+  gap: 4px;
 }
 .metric__label {
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--el-text-color-secondary);
 }
 .metric__value {
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--el-text-color-primary);
 }
 .metric__value--danger {
   color: var(--el-color-danger);
@@ -129,6 +135,7 @@ const partitions = computed(() => topic.value?.partitions || []);
 .metric__light {
   color: var(--el-text-color-secondary);
   font-size: 12px;
+  font-family: var(--el-font-family);
 }
 .replica-badges {
   display: flex;

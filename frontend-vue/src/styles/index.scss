@@ -1,22 +1,368 @@
+// Design tokens — "ops-room ink" direction:
+// ink-tinted neutral surfaces, one cobalt accent, ledger mono figures,
+// status dots for liveness. All Element Plus theming flows through CSS vars.
+
+// ---------------------------------------------------------------- type
+:root {
+  --el-font-family: 'Inter', -apple-system, 'Segoe UI', system-ui, Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --ui-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SF Mono',
+    'Menlo', 'Consolas', monospace;
+
+  // one easing curve for the whole app
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --el-transition-duration: 0.16s;
+
+  // ------------------------------------------------------------ light
+  // ink ramp (cool paper)
+  --el-bg-color-page: #f5f7fa;
+  --el-bg-color: #ffffff;
+  --el-bg-color-overlay: #ffffff;
+  --el-fill-color: #eceff4;
+  --el-fill-color-light: #f0f3f7;
+  --el-fill-color-lighter: #f5f7fa;
+  --el-fill-color-extra-light: #fafbfd;
+  --el-fill-color-dark: #e2e7ee;
+  --el-fill-color-darker: #d5dbe4;
+  --el-fill-color-blank: #ffffff;
+
+  --el-text-color-primary: #111827;
+  --el-text-color-regular: #374151;
+  --el-text-color-secondary: #4b5565;
+  --el-text-color-placeholder: #9aa2b1;
+  --el-text-color-disabled: #b3bac6;
+
+  --el-border-color: #dde2ea;
+  --el-border-color-light: #e4e8ef;
+  --el-border-color-lighter: #ebeef4;
+  --el-border-color-extra-light: #f2f4f8;
+  --el-border-color-dark: #cfd5de;
+  --el-border-color-darker: #c0c7d2;
+
+  // cobalt accent
+  --el-color-primary: #1d4ed8;
+  --el-color-primary-dark-2: #173da8;
+  --el-color-primary-light-3: #4f75e0;
+  --el-color-primary-light-5: #8aa6ec;
+  --el-color-primary-light-7: #b8c8f3;
+  --el-color-primary-light-8: #d2ddf7;
+  --el-color-primary-light-9: #e9eefb;
+
+  // semantic, toned to sit inside the ramp
+  --el-color-success: #16a34a;
+  --el-color-danger: #dc2626;
+  --el-color-error: #dc2626;
+  --el-color-warning: #b45309;
+  --el-color-info: #6b7487;
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+
+  --el-box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+  --el-box-shadow-light: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --el-box-shadow-lighter: 0 1px 2px rgba(17, 24, 39, 0.04);
+
+  // shared surface vocabulary
+  --ui-sidebar-bg: #ffffff;
+  --ui-header-bg: #ffffff;
+  --ui-hairline: rgba(17, 24, 39, 0.08);
+  --ui-dot-online: #16a34a;
+  --ui-dot-offline: #9aa2b1;
+}
+
+html.dark {
+  // ------------------------------------------------------------ dark
+  // ink ramp (ops room at night)
+  --el-bg-color-page: #0b0d14;
+  --el-bg-color: #11141c;
+  --el-bg-color-overlay: #151924;
+  --el-fill-color: #1a1e28;
+  --el-fill-color-light: #171b25;
+  --el-fill-color-lighter: #141822;
+  --el-fill-color-extra-light: #12151e;
+  --el-fill-color-dark: #202532;
+  --el-fill-color-darker: #262c3b;
+  --el-fill-color-blank: #11141c;
+
+  --el-text-color-primary: #eef0f5;
+  --el-text-color-regular: #c6cbd6;
+  --el-text-color-secondary: #a3a9b8;
+  --el-text-color-placeholder: #6f7688;
+  --el-text-color-disabled: #596072;
+
+  --el-border-color: #262c3b;
+  --el-border-color-light: #202532;
+  --el-border-color-lighter: #1b202c;
+  --el-border-color-extra-light: #171c27;
+  --el-border-color-dark: #2c3345;
+  --el-border-color-darker: #333b52;
+
+  // accent as ink on dark; fills invert per component below
+  --el-color-primary: #8fb0f9;
+  --el-color-primary-dark-2: #6d8fd6;
+  --el-color-primary-light-3: #46609c;
+  --el-color-primary-light-5: #333f60;
+  --el-color-primary-light-7: #232b44;
+  --el-color-primary-light-8: #1c2237;
+  --el-color-primary-light-9: #161b2b;
+
+  --el-color-success: #4cc38a;
+  --el-color-danger: #e5484d;
+  --el-color-error: #e5484d;
+  --el-color-warning: #e2a336;
+  --el-color-info: #8a91a3;
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+
+  --el-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --el-box-shadow-light: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --el-box-shadow-lighter: 0 1px 2px rgba(0, 0, 0, 0.25);
+
+  --ui-sidebar-bg: #0f1118;
+  --ui-header-bg: #0f1118;
+  --ui-hairline: rgba(238, 240, 245, 0.08);
+  --ui-dot-online: #4cc38a;
+  --ui-dot-offline: #6f7688;
+
+  // dark primary button: off-white fill, dark text (accent stays as ink)
+  .el-button--primary {
+    --el-button-bg-color: #ededed;
+    --el-button-border-color: #ededed;
+    --el-button-text-color: #0b0d14;
+    --el-button-hover-bg-color: #f5f5f6;
+    --el-button-hover-border-color: #f5f5f6;
+    --el-button-hover-text-color: #0b0d14;
+    --el-button-active-bg-color: #d9d9db;
+    --el-button-active-border-color: #d9d9db;
+    --el-button-active-text-color: #0b0d14;
+    --el-button-disabled-bg-color: #3a3f4d;
+    --el-button-disabled-border-color: #3a3f4d;
+    --el-button-disabled-text-color: #8a91a3;
+
+    &.is-plain,
+    &.is-text,
+    &.is-link {
+      // plain/text/link primary buttons keep the accent ink
+      --el-button-text-color: #8fb0f9;
+      --el-button-hover-text-color: #b3c9fb;
+      --el-button-bg-color: transparent;
+      --el-button-hover-bg-color: var(--el-color-primary-light-9);
+      --el-button-border-color: transparent;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- base
 html,
 body {
   height: 100%;
 }
 
-/* Compact admin look matching the legacy UI density */
-.el-table {
-  --el-table-header-bg-color: var(--el-fill-color-light);
+body {
+  font-feature-settings: 'tnum' 0;
+  transition: background-color 0.16s var(--ui-ease),
+    color 0.16s var(--ui-ease);
 }
 
+// ledger figures: every number column reads on one grid
+.el-table {
+  --el-table-header-bg-color: var(--el-fill-color-light);
+  --el-table-header-text-color: var(--el-text-color-secondary);
+  --el-table-border-color: var(--ui-hairline);
+  --el-table-row-hover-bg-color: var(--el-fill-color-lighter);
+  --el-table-bg-color: var(--el-bg-color);
+  --el-table-tr-bg-color: var(--el-bg-color);
+  font-variant-numeric: tabular-nums;
+
+  .el-table__header th {
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.01em;
+  }
+}
+
+// tables sit on a raised surface, not naked on the page background
+.el-table {
+  background: var(--el-bg-color);
+  border: 1px solid var(--ui-hairline);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.el-table .el-table__inner-wrapper::before {
+  display: none;
+}
+.el-table .el-table__border-left-patch,
+.el-table .el-table__border-right-patch {
+  background: transparent;
+}
+
+// links stay quiet until hovered
+a {
+  color: var(--el-color-primary);
+  text-decoration: none;
+  transition: color 0.16s var(--ui-ease);
+}
+a:hover {
+  text-decoration: underline;
+}
+
+// the copy affordance on topic rows: quiet, discovers on hover
+.topic-copy-link {
+  color: var(--el-text-color-muted, var(--el-text-color-secondary));
+  text-decoration: none;
+  margin-left: 8px;
+  font-size: 12px;
+}
+.topic-copy-link:hover {
+  color: var(--el-color-primary);
+  text-decoration: underline;
+}
+
+// liveness dot — the signature detail for anything that has a state
+.ui-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ui-dot-offline);
+  flex: none;
+}
+.ui-dot--online {
+  background: var(--ui-dot-online);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-dot-online) 18%, transparent);
+}
+
+// ledger mono for figures, offsets, hashes
+.ui-mono {
+  font-family: var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+// compact stat strip — labels muted above ledger values, hairline dividers
+.ui-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1px;
+  background: var(--ui-hairline);
+  border: 1px solid var(--ui-hairline);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ui-stat-strip__item {
+  background: var(--el-bg-color);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ui-stat-strip__label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--el-text-color-secondary);
+}
+.ui-stat-strip__value {
+  font-family: var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--el-text-color-primary);
+  white-space: nowrap;
+}
+.ui-stat-strip__value--danger {
+  color: var(--el-color-danger);
+}
+.ui-stat-strip__light {
+  font-weight: 400;
+  color: var(--el-text-color-secondary);
+}
+
+// ---------------------------------------------------------------- page
+/* Compact admin look matching the legacy UI density */
 .page-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .page-section {
   background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 4px;
-  padding: 12px;
+  border: 1px solid var(--ui-hairline);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+// shared page title voice: size for hierarchy, not weight
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--el-text-color-primary);
+}
+
+// visible focus ring for keyboard users
+.el-button:focus-visible,
+.el-input__inner:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+// pagination: quiet meta, ledger digits
+.el-pagination {
+  --el-pagination-font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+// tabs: quieter voice, accent only on the active one
+.el-tabs {
+  --el-tabs-header-height: 40px;
+}
+.el-tabs__item {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+.el-tabs__item.is-active {
+  color: var(--el-color-primary);
+  font-weight: 500;
+}
+
+// form labels: secondary voice, sentence case already in copy
+.el-form-item__label {
+  color: var(--el-text-color-secondary);
+}
+
+// section dividers inside long forms: quiet section marks
+.el-divider__text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--el-text-color-secondary);
+}
+
+// code surfaces (CEL filter, ksql editor, connector config): mono voice
+.el-textarea__inner,
+.el-input__inner {
+  font-variant-numeric: tabular-nums;
+}
+textarea[placeholder*='record.value'],
+textarea[placeholder*='SELECT'],
+textarea[placeholder*='connector.class'] {
+  font-family: var(--ui-mono);
+  font-size: 13px;
+}
+
+// dialogs and popovers sit on the overlay surface with hairlines
+.el-dialog {
+  border: 1px solid var(--ui-hairline);
+}
+.el-popper.is-light {
+  border: 1px solid var(--ui-hairline);
+}
+
+// messages/toasts inherit the ramp
+.el-message {
+  border: 1px solid var(--ui-hairline);
 }

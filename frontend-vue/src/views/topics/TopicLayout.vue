@@ -12,6 +12,7 @@ import {
   useTopicDetails,
 } from '@/composables/topics';
 import SendMessageDialog from './messages/SendMessageDialog.vue';
+import { ArrowLeft, ArrowDown } from '@element-plus/icons-vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -137,7 +138,8 @@ provide('clusterName', clusterName);
     <div class="topic-header">
       <div class="topic-header__title">
         <el-button text @click="router.push(`/clusters/${clusterName}/all-topics`)">
-          ← Topics
+          <el-icon :size="14"><ArrowLeft /></el-icon>
+          <span>Topics</span>
         </el-button>
         <h2 class="page-title">{{ topicName }}</h2>
         <el-tag v-if="topic?.internal" size="small" type="info">internal</el-tag>
@@ -152,7 +154,8 @@ provide('clusterName', clusterName);
         </el-button>
         <el-dropdown v-if="!isReadOnly && !Boolean(topic?.internal)">
           <el-button :disabled="isReadOnly || Boolean(topic?.internal)">
-            Actions ▾
+            Actions
+            <el-icon class="topic-header__caret" :size="12"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
@@ -204,6 +207,16 @@ provide('clusterName', clusterName);
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.topic-header__title :deep(.el-button) {
+  color: var(--el-text-color-secondary);
+  padding: 0 6px;
+}
+.topic-header__title :deep(.el-button):hover {
+  color: var(--el-color-primary);
+}
+.topic-header__caret {
+  margin-left: 6px;
 }
 .topic-header__actions {
   display: flex;

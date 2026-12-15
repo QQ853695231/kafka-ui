@@ -15,6 +15,15 @@ const clustersQuery = useQuery({
 const cluster = computed(() =>
   clustersQuery.data.value?.find((c) => c.name === clusterName.value)
 );
+
+const stats = computed(() => [
+  { label: 'Version', value: cluster.value?.version || 'n/a' },
+  { label: 'Brokers', value: cluster.value?.brokerCount ?? 'n/a' },
+  { label: 'Partitions', value: cluster.value?.onlinePartitionCount ?? 'n/a' },
+  { label: 'Topics', value: cluster.value?.topicCount ?? 'n/a' },
+  { label: 'Production', value: cluster.value?.bytesInPerSec ?? 'n/a' },
+  { label: 'Consumption', value: cluster.value?.bytesOutPerSec ?? 'n/a' },
+]);
 </script>
 
 <template>
@@ -24,18 +33,12 @@ const cluster = computed(() =>
       <el-breadcrumb-item>{{ clusterName }}</el-breadcrumb-item>
     </el-breadcrumb>
 
-    <el-descriptions v-if="cluster" :column="6" size="small" class="cluster-summary" border>
-      <el-descriptions-item label="Version">{{ cluster.version || 'n/a' }}</el-descriptions-item>
-      <el-descriptions-item label="Brokers">{{ cluster.brokerCount ?? 'n/a' }}</el-descriptions-item>
-      <el-descriptions-item label="Partitions">{{ cluster.onlinePartitionCount ?? 'n/a' }}</el-descriptions-item>
-      <el-descriptions-item label="Topics">{{ cluster.topicCount ?? 'n/a' }}</el-descriptions-item>
-      <el-descriptions-item label="Production">
-        {{ cluster.bytesInPerSec ?? 'n/a' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="Consumption">
-        {{ cluster.bytesOutPerSec ?? 'n/a' }}
-      </el-descriptions-item>
-    </el-descriptions>
+    <div v-if="cluster" class="ui-stat-strip cluster-summary">
+      <div v-for="stat in stats" :key="stat.label" class="ui-stat-strip__item">
+        <span class="ui-stat-strip__label">{{ stat.label }}</span>
+        <span class="ui-stat-strip__value">{{ stat.value }}</span>
+      </div>
+    </div>
 
     <router-view />
   </div>
@@ -43,9 +46,6 @@ const cluster = computed(() =>
 
 <style scoped>
 .cluster-breadcrumb {
-  margin-bottom: 8px;
-}
-.cluster-summary {
-  margin-bottom: 12px;
+  margin-bottom: -4px;
 }
 </style>

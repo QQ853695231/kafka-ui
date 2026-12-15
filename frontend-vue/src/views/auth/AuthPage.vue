@@ -91,13 +91,17 @@ async function submit() {
 .auth-card {
   width: 380px;
   background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border: 1px solid var(--ui-hairline);
+  border-radius: 12px;
   padding: 28px;
+  box-shadow: var(--el-box-shadow-light);
 }
 .auth-card__title {
   margin: 0 0 4px;
-  color: var(--el-color-primary);
+  color: var(--el-text-color-primary);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .auth-card__subtitle {
   margin: 0 0 16px;
