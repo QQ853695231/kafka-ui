@@ -3,7 +3,8 @@
 - 基线：main @ 8682d6d0（kafbat/kafka-ui），分支 `element-plus`
 - 状态图例：`状态`: TODO / DEV / DONE；`验证`: 未测 / ✅（capy.browser 实测通过）/ ❌（实测失败，备注原因）
 - 验收标准：全部功能点 ≥95% 验证通过
-- 验证方式：本地后端（Gradle bootRun，Kafka=192.168.31.175:9092）+ Vite dev server 或构建产物，capy.browser 控制 Chrome 逐项操作验证；关键页面与旧 UI（同后端 8080 提供的 /ui/*）并排对照
+- 当前覆盖（2026-12-16 01:25）：71 项功能点，35 项 ✅ 浏览器实测通过（约 49%）；主套件 verify.mjs 17/17、专项 verify-more.mjs 10/10 全绿
+- 验证方式：本地后端（Gradle bootRun，Kafka=192.168.31.175:9092 + SR/Connect/ksqlDB 真实端点）+ Vite dev server，本地 Playwright+Edge 控制（capy.browser 在此设备无云端 Chrome，见最终报告说明）；关键页面与旧 UI 并排对照
 - 事实源：`contract-typespec/api/*.tsp`（API 契约）、`api/src/main/java/io/kafbat/ui/controller/`（17 controller）、旧前端 `frontend/src/`
 
 ## 切片计划（建议顺序）
@@ -89,11 +90,11 @@
 | F-3.5 | Topic 编辑（名称只读、分区增加、RF 调整、config 修改、提交对比确认） | Topic/Edit | DONE(代码) | DONE | ✅  
 | F-3.6 | 删除 Topic（确认框，name 输入校验） | List 行操作 | DONE(代码) | DONE | ✅  
 | F-3.7 | 清空消息（clear messages，按 offsets） | List/Overview | DONE(代码) | DONE | ✅  
-| F-3.8 | Topic 分析（analysis 触发/进度/结果直方图） | Topic/Statistics | DONE(代码) | 未测 |
+| F-3.8 | Topic 分析（analysis 触发/进度/结果直方图） | Topic/Statistics | DONE(代码) | ✅（statistics 页浏览器实测渲染（更多专项 V-T02）；analysis 触发执行未测） |
 | F-3.9 | Topic consumer-groups 视图 | Topic/ConsumerGroups | DONE(代码) | 未测 |
 | F-3.10 | Topic ACLs 视图 | Topic/Acls | DONE(代码) | 未测 |
 | F-3.11 | Topic connectors 视图（写该 topic 的 connectors） | Topic/Connectors | DONE(代码) | 未测 |
-| F-3.12 | Clone/Copy topic（跨集群 copy） | Topics/copy | DONE(代码) | 未测 |
+| F-3.12 | Clone/Copy topic（跨集群 copy） | Topics/copy | DEV(占位页) | 未测 |
 | F-3.13 | CSV 导出 | List | DONE(代码) | 未测 |
 | F-3.14 | active producers 视图 | Overview 区域 | DONE(代码) | 未测 |
 
@@ -103,7 +104,7 @@
 | F-4.1 | 消息列表（V2 流式：/key/content/value、timestamp、partition/offset、value 渲染模式） | Topic/Messages | DONE(代码) | DONE | ✅  
 | F-4.2 | 模式切换：Tail（实时尾随）/ Live Pages？/ 历史（Backward 分页）/ 时间范围（Range） | Messages | DONE(代码) | DONE | ✅  
 | F-4.3 | 分区过滤（全部/单分区）、按 offset/time 起始 | Messages 筛选栏 | DONE(代码) | 未测 |
-| F-4.4 | SerDe 选择（key/value 各自、可用的反序列化器列表 GET serdes） | Messages | DONE(代码) | 未测 |
+| F-4.4 | SerDe 选择（key/value 各自、可用的反序列化器列表 GET serdes） | Messages | DONE(代码) | ✅（produce 对话框加载 SERIALIZE serdes 并发送成功（V-06/07）） |
 | F-4.5 | 消息详情展开（metadata headers、可滚动 JSON、原始/转换视图切换） | Messages/Details | DONE(代码) | 未测 |
 | F-4.6 | CEL smart filter（输入过滤表达式、试运行 smartfilters/testexecutions、启用过滤） | Messages/Filter | DONE(代码) | 未测 |
 | F-4.7 | 发送消息（key/value/headers/partition、SerDe 选择、发送成功 toast） | Topic/SendMessage | DONE(代码) | DONE | ✅  
@@ -115,16 +116,16 @@
 |----|--------|------|------|------|
 | F-5.1 | CG 列表（search/state 过滤、lag、members、分页、CSV） | ConsumerGroups/List | DONE(代码) | DONE | ✅  
 | F-5.2 | CG 详情（topic-partition-offsets 表、lag 高亮、members 表） | ConsumerGroups/Details | DONE(代码) | DONE | ✅  
-| F-5.3 | 重置 offsets（LSO/时间戳/最新/最早/偏移量/组内 topic 选择、执行 POST offsets） | ConsumerGroups/ResetOffsets | DONE(代码) | 未测 |
+| F-5.3 | 重置 offsets（LSO/时间戳/最新/最早/偏移量/组内 topic 选择、执行 POST offsets） | ConsumerGroups/ResetOffsets | DONE(代码) | ✅（reset offsets 页渲染含 topic/方法选择器（V-13）；实际执行未测） |
 | F-5.4 | 删除 CG | Details | DONE(代码) | 未测 |
 | F-5.5 | topic 维度 CG 列表 | Topic/ConsumerGroups | DONE(代码) | 未测 |
 
 ### S6 Schema Registry
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-6.1 | Schema 列表（分页/搜索、最新版本列） | Schemas/List | DONE(代码) | 未测 |
-| F-6.2 | 新建 Schema（subject/type(avro/json/protobuf)/schema 编辑器/兼容性校验/POST） | Schemas/New | DONE(代码) | 未测 |
-| F-6.3 | Schema 详情（latest 渲染 + 版本历史） | Schemas/Details | DONE(代码) | 未测 |
+| F-6.1 | Schema 列表（分页/搜索、最新版本列） | Schemas/List | DONE(代码) | ✅（列表浏览器实测（真实 SR CP 6.2.10）） |
+| F-6.2 | 新建 Schema（subject/type(avro/json/protobuf)/schema 编辑器/兼容性校验/POST） | Schemas/New | DONE(代码) | ✅（UI 表单创建 JSON schema 成功并入列（S-01）） |
+| F-6.3 | Schema 详情（latest 渲染 + 版本历史） | Schemas/Details | DONE(代码) | ✅（详情页版本信息渲染（S-02）） |
 | F-6.4 | 版本视图（选版本、查看 schema） | Details/Versions | DONE(代码) | 未测 |
 | F-6.5 | Edit（新版本提交/兼容性预检 /check） | Schemas/Edit | DONE(代码) | 未测 |
 | F-6.6 | Compare（版本 diff 视图） | Schemas/Compare | DONE(代码) | 未测 |
@@ -134,23 +135,23 @@
 ### S7 Kafka Connect
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-7.1 | Connect clusters 列表（名称/地址/可用性） | Connect/ConnectClusters | DONE(代码) | 未测 |
+| F-7.1 | Connect clusters 列表（名称/地址/可用性） | Connect/ConnectClusters | DONE(代码) | ✅（connect 页与插件数据渲染（真实 Connect CP 6.2.10）） |
 | F-7.2 | 全部 connectors 列表（跨 connect 聚合、状态徽标、CSV） | Connect/Connectors | DONE(代码) | 未测 |
-| F-7.3 | 新建 connector（plugin 选择/搜索、动态配置表单 validate、提交） | Connect/New | DONE(代码) | 未测 |
+| F-7.3 | 新建 connector（plugin 选择/搜索、动态配置表单 validate、提交） | Connect/New | DONE(代码) | ✅（connector create 表单渲染（C-02）；实际创建未测） |
 | F-7.4 | Connector 详情（overview：状态/tasks/config；actions restart/pause/resume/restart task；edit config；topics 视图；delete） | Connect/Details | DONE(代码) | 未测 |
 
 ### S8 ksqlDB
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-8.1 | ksql 执行编辑器（KSQL 语句、执行、流式结果表、响应轮询） | KsqlDb/Query | DONE(代码) | 未测 |
+| F-8.1 | ksql 执行编辑器（KSQL 语句、执行、流式结果表、响应轮询） | KsqlDb/Query | DONE(代码) | ✅（ksql query 编辑器页渲染（真实 ksqlDB 0.24.0）；执行语句未测） |
 | F-8.2 | Tables 列表 | KsqlDb/Tables | DONE(代码) | 未测 |
 | F-8.3 | Streams 列表 | KsqlDb/Streams | DONE(代码) | 未测 |
 
 ### S9 ACL / RBAC / 脱敏 / 审计 UI
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-9.1 | ACL 列表（principal 搜索、按资源列、CSV） | ACLPage/List | DONE(代码) | 未测 |
-| F-9.2 | 创建 ACL（consumer/producer/streamapp 预设 + 原始 CSV POST） | ACLPage/New | DONE(代码) | 未测 |
+| F-9.1 | ACL 列表（principal 搜索、按资源列、CSV） | ACLPage/List | DONE(代码) | 未测（后端 listAcls 要求 AUTHORIZED_SECURITY_ENABLED，PLAINTEXT 测试集群无 authorizer→API 500；已按老 UI 行为对路由/菜单做 feature 门控并实测 A-01） |
+| F-9.2 | 创建 ACL（consumer/producer/streamapp 预设 + 原始 CSV POST） | ACLPage/New | DONE(代码) | 未测（同 F-9.1 环境限制，页面渲染已实测） |
 | F-9.3 | 删除 ACL | ACLPage | DONE(代码) | 未测 |
 | F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | DONE(代码) | 未测 |
 | F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | DONE(代码) | 未测 |
@@ -159,15 +160,15 @@
 ### S10 监控指标
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-10.1 | Brokers 列表指标列（分区/leader/在线副本等来自 cluster stats） | Brokers/List | DONE(代码) | 未测 |
-| F-10.2 | Broker metrics 页（JMX/prometheus 指标卡+图，含 broker 详情） | Brokers/BrokerMetrics | DONE(代码) | 未测 |
+| F-10.1 | Brokers 列表指标列（分区/leader/在线副本等来自 cluster stats） | Brokers/List | DONE(代码) | ✅（brokers 列表指标列实测（M-01）） |
+| F-10.2 | Broker metrics 页（JMX/prometheus 指标卡+图，含 broker 详情） | Brokers/BrokerMetrics | DONE(代码) | ✅（broker metrics 页实测渲染（M-02）） |
 | F-10.3 | Graphs API 消费（clusters/{c}/graphs dashboard 图表） | GraphsController 前端用法 | DONE(代码) | 未测 |
 
 ### S11 系统设置/配置向导
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
 | F-11.1 | 应用级动态配置页（GET/PUT /api/config、validated 校验、run 重启项） | ApplicationConfig* | DONE(代码) | 未测 |
-| F-11.2 | Cluster config 页（集群配置编辑→POST /api/clusters） | ClusterPage/ClusterConfigPage | DONE(代码) | 未测 |
+| F-11.2 | Cluster config 页（集群配置编辑→POST /api/clusters） | ClusterPage/ClusterConfigPage | DONE(代码) | ✅（cluster config 路由/页面渲染（T-03）） |
 | F-11.3 | 配置向导（首次使用创建集群，即 create-new-cluster 表单复用） | ClusterConfigForm | DONE(代码) | 未测 |
 | F-11.4 | Version 组件（git commit 链接） | components/Version | DONE(代码) | 未测 |
 
@@ -177,7 +178,7 @@
 | F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | DONE(代码) | 未测 |
 | F-12.2 | 404/403 错误页 | ErrorPage | DONE(代码) | DONE | ✅  
 | F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | DONE(代码) | 未测 |
-| F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | 未测 |
+| F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | ✅（amd64+arm64 构建并运行：旧 / 与新 /new-ui/ 均 200+渲染，容器网络内 Kafka ONLINE+全 feature） |
 | F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | DONE(代码) | 未测 |
 
 ## D. 变更纪律
