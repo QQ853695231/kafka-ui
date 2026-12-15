@@ -31,7 +31,7 @@ RUN mkdir /etc/kafkaui/ \
 
 USER kafkaui
 
-ARG JAR_FILE
+ARG JAR_FILE=api/build/libs/api-0.0.1-SNAPSHOT.jar
 COPY $JAR_FILE "/api.jar"
 ARG NEW_UI_STATIC_DIR=frontend-vue/build/vite/static/
 COPY ${NEW_UI_STATIC_DIR}/ "/app/new-ui-static/"
