@@ -67,8 +67,8 @@ const run = async () => {
     await expectVisible(page, 'aside >> text=Topics');
     await expectVisible(page, 'aside >> text=Consumers');
     const configVisible = await page.locator('aside >> text=Config').count();
-    if (configVisible > 0) throw new Error('Config menu should be hidden without dynamic config');
-    return 'Brokers/Topics/Consumers visible; Config hidden (no dynamic config)';
+    if (configVisible === 0) throw new Error('Config menu should be visible (dynamic config enabled on backend)');
+    return 'Brokers/Topics/Consumers/Config visible (dynamic config enabled)';
   });
 
   await step(page, 'V-03', 'brokers list shows broker 1', async () => {

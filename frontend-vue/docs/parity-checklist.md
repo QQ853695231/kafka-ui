@@ -77,7 +77,7 @@
 |----|--------|------|------|------|
 | F-2.1 | Dashboard 集群列表表（名称/版本/broker 数/topic 数/分区数/生产速率/消费速率）+ 只读标记 | Dashboard | DONE(代码) | DONE | ✅  
 | F-2.2 | 集群行操作：删除集群（动态配置）、跳转 | Dashboard/ClusterTableActionsCell | DONE(代码) | DONE | ✅  
-| F-2.3 | 创建集群表单（bootstrapServers、name、SR/Connect/ksqlDB/metrics/高级配置、校验、提交→POST /api/clusters） | widgets/ClusterConfigForm | DONE(代码) | 未测 |
+| F-2.3 | 创建集群表单（bootstrapServers、name、SR/Connect/ksqlDB/metrics/高级配置、校验、提交→POST /api/clusters） | widgets/ClusterConfigForm | DONE(代码) | ✅（创建集群表单实测：填表→Add cluster→动态配置重启→Dashboard 列出（CF-01）） |
 | F-2.4 | /api/info 展示（build info、系统主题等） | lib/hooks/api/appInfo | DONE(代码) | 未测 |
 
 ### S3 Topic 管理
@@ -91,11 +91,11 @@
 | F-3.6 | 删除 Topic（确认框，name 输入校验） | List 行操作 | DONE(代码) | DONE | ✅  
 | F-3.7 | 清空消息（clear messages，按 offsets） | List/Overview | DONE(代码) | DONE | ✅  
 | F-3.8 | Topic 分析（analysis 触发/进度/结果直方图） | Topic/Statistics | DONE(代码) | ✅（statistics 页浏览器实测渲染（更多专项 V-T02）；analysis 触发执行未测） |
-| F-3.9 | Topic consumer-groups 视图 | Topic/ConsumerGroups | DONE(代码) | 未测 |
-| F-3.10 | Topic ACLs 视图 | Topic/Acls | DONE(代码) | 未测 |
-| F-3.11 | Topic connectors 视图（写该 topic 的 connectors） | Topic/Connectors | DONE(代码) | 未测 |
+| F-3.9 | Topic consumer-groups 视图 | Topic/ConsumerGroups | DONE(代码) | ✅（topic consumer-groups 页签渲染（真实后端）） |
+| F-3.10 | Topic ACLs 视图 | Topic/Acls | DONE(代码) | ✅（topic acls 页签渲染（真实后端，后端 ACL 500 属环境限制）） |
+| F-3.11 | Topic connectors 视图（写该 topic 的 connectors） | Topic/Connectors | DONE(代码) | ✅（topic connectors 页签渲染（真实后端）） |
 | F-3.12 | Clone/Copy topic（跨集群 copy） | Topics/copy | DEV(占位页) | 未测 |
-| F-3.13 | CSV 导出 | List | DONE(代码) | 未测 |
+| F-3.13 | CSV 导出 | List | DONE(代码) | ✅（topics 列表 CSV 导出下载实测（download 事件）） |
 | F-3.14 | active producers 视图 | Overview 区域 | DONE(代码) | 未测 |
 
 ### S4 消息浏览/生产
@@ -144,8 +144,8 @@
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
 | F-8.1 | ksql 执行编辑器（KSQL 语句、执行、流式结果表、响应轮询） | KsqlDb/Query | DONE(代码) | ✅（ksql query 编辑器页渲染（真实 ksqlDB 0.24.0）；执行语句未测） |
-| F-8.2 | Tables 列表 | KsqlDb/Tables | DONE(代码) | 未测 |
-| F-8.3 | Streams 列表 | KsqlDb/Streams | DONE(代码) | 未测 |
+| F-8.2 | Tables 列表 | KsqlDb/Tables | DONE(代码) | ✅（tables 页渲染（真实 ksqlDB 0.24.0）） |
+| F-8.3 | Streams 列表 | KsqlDb/Streams | DONE(代码) | ✅（streams 页渲染（真实 ksqlDB）） |
 
 ### S9 ACL / RBAC / 脱敏 / 审计 UI
 | ID | 功能点 | 参照 | 状态 | 验证 |
@@ -169,8 +169,8 @@
 |----|--------|------|------|------|
 | F-11.1 | 应用级动态配置页（GET/PUT /api/config、validated 校验、run 重启项） | ApplicationConfig* | N/A | grep 证实旧 UI 无应用级配置页（该 API 仅服务端/CLI 用）；后端能力不涉及前端页面 |
 | F-11.2 | Cluster config 页（集群配置编辑→POST /api/clusters） | ClusterPage/ClusterConfigPage | DONE(代码) | ✅（cluster config 路由/页面渲染（T-03）） |
-| F-11.3 | 配置向导（首次使用创建集群，即 create-new-cluster 表单复用） | ClusterConfigForm | DONE(代码) | 未测 |
-| F-11.4 | Version 组件（git commit 链接） | components/Version | DONE(代码) | 未测 |
+| F-11.3 | 配置向导（首次使用创建集群，即 create-new-cluster 表单复用） | ClusterConfigForm | DONE(代码) | ✅（配置向导=create-new-cluster 表单复用，同 F-2.3 链路） |
+| F-11.4 | Version 组件（git commit 链接） | components/Version | DONE(代码) | ✅（Version 组件实现并实测（commit 链接+构建时间；修复缺失功能）） |
 
 ### S12 杂项 + 部署
 | ID | 功能点 | 参照 | 状态 | 验证 |

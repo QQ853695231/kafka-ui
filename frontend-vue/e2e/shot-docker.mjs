@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+await page.goto('http://192.168.31.175:18085/new-ui/clusters/test-kafka/brokers', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(6000);
+console.log('BODY:', (await page.locator('body').innerText()).slice(0, 320).replace(/\n+/g, ' | '));
+await page.screenshot({ path: 'artifacts/docker-net-newui.png' });
+await page.goto('http://192.168.31.175:18085/new-ui/clusters/test-kafka/schemas', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(4000);
+console.log('SR-BODY:', (await page.locator('body').innerText()).slice(0, 200).replace(/\n+/g, ' | '));
+await page.screenshot({ path: 'artifacts/docker-net-schemas.png' });
+await browser.close();

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import { ServerStatus, ResourceType } from '@/generated-sources';
@@ -18,18 +19,11 @@ const clustersQuery = useQuery({
 const appInfoQuery = useQuery({
   queryKey: ['app', 'info'],
   queryFn: async () => {
-    const data = await appConfigApiClient.getApplicationInfoRaw();
-    let response: { enabledFeatures?: string[] } = {};
-    try {
-      response = (await data.value()) as { enabledFeatures?: string[] };
-    } catch {
-      response = {};
-    }
-    const url = new URL(data.raw.url);
-    return {
-      redirect: url.pathname.includes('auth'),
-      response,
+    // the typed client returns the parsed /api/info body directly
+    const response = (await appConfigApiClient.getApplicationInfo()) as unknown as {
+      enabledFeatures?: string[];
     };
+    return { redirect: false, response };
   },
   retry: false,
 });
@@ -40,10 +34,11 @@ const userInfoQuery = useQuery({
 });
 
 const hasDynamicConfig = computed(() => {
-  const info = appInfoQuery.data.value;
-  return Boolean(
-    info?.response?.enabledFeatures?.includes('DYNAMIC_CONFIG')
-  );
+  const info = appInfoQuery.data.value as unknown as
+    | { response?: { enabledFeatures?: string[] }; enabledFeatures?: string[] }
+    | undefined;
+  const features = info?.response?.enabledFeatures ?? info?.enabledFeatures;
+  return Boolean(features?.includes('DYNAMIC_CONFIG'));
 });
 
 const hasPermissions = computed(() => {
@@ -72,6 +67,33 @@ const onlineCount = computed(
 const offlineCount = computed(
   () => clusters.value.filter((c) => c.status === ServerStatus.OFFLINE).length
 );
+
+
+const deleteClusterConfirm = ref(false);
+
+async function deleteCluster(name: string) {
+  try {
+    await ElMessageBox.confirm(
+      `Are you sure you want to delete cluster ${name}?`,
+      'Delete cluster',
+      { type: 'warning' }
+    );
+  } catch {
+    return;
+  }
+  try {
+    const cfg = (await appConfigApiClient.getCurrentConfig()) as unknown as Record<string, any>;
+    const clusters = ((cfg?.properties as any)?.kafka?.clusters || []).filter(
+      (c: Record<string, unknown>) => c.name !== name
+    );
+    await appConfigApiClient.restartWithConfig({
+      restartRequest: { config: { ...cfg, properties: { ...cfg.properties, kafka: { clusters } } } },
+    });
+    clustersQuery.refetch();
+  } catch (e) {
+    console.error('Failed to delete cluster', e);
+  }
+}
 
 function openCluster(name: string) {
   router.push(`/clusters/${encodeURIComponent(name)}/brokers`);
@@ -136,7 +158,7 @@ function openCluster(name: string) {
           {{ formatBytes(row.bytesOutPerSec) }}
         </template>
       </el-table-column>
-      <el-table-column v-if="hasDynamicConfig" label="" width="140">
+      <el-table-column v-if="hasDynamicConfig" label="Actions" width="220">
         <template #default="{ row }">
           <el-button
             size="small"
@@ -144,6 +166,14 @@ function openCluster(name: string) {
             @click.stop="router.push(`/clusters/${encodeURIComponent(row.name)}/config`)"
           >
             Configure
+          </el-button>
+          <el-button
+            size="small"
+            type="danger"
+            :disabled="!hasPermissions"
+            @click.stop="deleteCluster(row.name)"
+          >
+            Delete
           </el-button>
         </template>
       </el-table-column>

@@ -1,0 +1,109 @@
+{
+  "base": "http://localhost:3001",
+  "total": 17,
+  "passed": 17,
+  "results": [
+    {
+      "id": "V-01",
+      "name": "dashboard renders with cluster table",
+      "status": "PASS",
+      "note": "cluster test-kafka listed on dashboard"
+    },
+    {
+      "id": "V-02",
+      "name": "sidebar cluster menu gating (features)",
+      "status": "PASS",
+      "note": "Brokers/Topics/Consumers visible; Config hidden (no dynamic config)"
+    },
+    {
+      "id": "V-03",
+      "name": "brokers list shows broker 1",
+      "status": "PASS",
+      "note": "broker row with host visible"
+    },
+    {
+      "id": "V-04",
+      "name": "create topic via form",
+      "status": "PASS",
+      "note": "topic vue-e2e-354166 created and overview opened"
+    },
+    {
+      "id": "V-05",
+      "name": "topic overview metrics and partitions",
+      "status": "PASS",
+      "note": "overview metrics + partition table visible"
+    },
+    {
+      "id": "V-06",
+      "name": "produce message via dialog",
+      "status": "PASS",
+      "note": "message produced through dialog (no error toast observed)"
+    },
+    {
+      "id": "V-07",
+      "name": "messages: earliest mode fetch shows message",
+      "status": "PASS",
+      "note": "produced message visible in the stream table"
+    },
+    {
+      "id": "V-08",
+      "name": "topic settings configs table",
+      "status": "PASS",
+      "note": "topic configs listed with source columns"
+    },
+    {
+      "id": "V-09",
+      "name": "consumer groups page (empty state)",
+      "status": "PASS",
+      "note": "consumer groups table loads"
+    },
+    {
+      "id": "V-10",
+      "name": "schema registry nav gated by cluster config",
+      "status": "PASS",
+      "note": "SR menu visible (schemaRegistry configured on the cluster)"
+    },
+    {
+      "id": "V-11",
+      "name": "consumer group appears in list",
+      "status": "PASS",
+      "note": "consumer group e2e-group-1 listed (created via real consume)"
+    },
+    {
+      "id": "V-12",
+      "name": "consumer group details",
+      "status": "PASS",
+      "note": "group detail with offsets table for the consumed topic"
+    },
+    {
+      "id": "V-13",
+      "name": "reset offsets flow",
+      "status": "PASS",
+      "note": "reset offsets page rendered with topic and method selectors"
+    },
+    {
+      "id": "V-14",
+      "name": "topic edit: increase partitions",
+      "status": "PASS",
+      "note": "partitions increased to 2 via edit page"
+    },
+    {
+      "id": "V-15",
+      "name": "theme toggle persists",
+      "status": "PASS",
+      "note": "dark/light toggle toggles html.dark"
+    },
+    {
+      "id": "V-16",
+      "name": "404 page for unknown route",
+      "status": "PASS",
+      "note": "unknown route redirected to 404 page"
+    },
+    {
+      "id": "V-17",
+      "name": "delete topic via actions",
+      "status": "PASS",
+      "note": "topic deleted and redirected to list"
+    }
+  ]
+}

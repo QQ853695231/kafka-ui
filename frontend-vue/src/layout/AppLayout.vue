@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppVersion from '@/components/Version.vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
@@ -96,6 +97,7 @@ const clusterPaths = (name: string) => ({
         <el-tag size="small" type="warning" effect="plain">Vue</el-tag>
       </div>
       <div class="app-header__actions">
+        <AppVersion />
         <UserTimezone />
         <el-tooltip
           :content="settings.themeMode === 'dark' ? 'Light mode' : 'Dark mode'"
