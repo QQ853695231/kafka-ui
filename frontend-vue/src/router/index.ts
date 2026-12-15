@@ -113,7 +113,7 @@ export const routes: RouteRecordRaw[] = [
             path: 'connects/:connectName/connectors/:connectorName',
             component: () => import('@/views/connect/ConnectorDetailsLayout.vue'),
             children: [
-              { path: '', redirect: 'config' },
+              { path: '', redirect: { name: 'connector-config' } },
               { path: 'config', name: 'connector-config', component: () => import('@/views/connect/ConnectorConfig.vue') },
               { path: 'edit', name: 'connector-edit', component: () => import('@/views/connect/ConnectorEdit.vue') },
               { path: 'tasks', name: 'connector-tasks', component: () => import('@/views/connect/ConnectorTasks.vue') },

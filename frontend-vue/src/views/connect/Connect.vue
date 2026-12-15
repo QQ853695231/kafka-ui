@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import { kafkaConnectApiClient } from '@/api/client';
 
 const route = useRoute();
+const router = useRouter();
 const clusterName = computed(() => String(route.params.clusterName));
 
 const connectsQuery = useQuery({
@@ -55,6 +56,17 @@ const connectors = computed(
       <el-table-column prop="status" label="Status" width="130" />
       <el-table-column label="Topics" min-width="180">
         <template #default="{ row }">{{ (row.topics || []).join(', ') }}</template>
+      </el-table-column>
+      <el-table-column label="Actions" width="170">
+        <template #default="{ row }">
+          <el-button
+            text
+            type="primary"
+            @click="router.push(`/clusters/${clusterName}/kafka-connect/connectors/create-new?connect=${encodeURIComponent(row.name)}`)"
+          >
+            Create connector
+          </el-button>
+        </template>
       </el-table-column>
     </el-table>
   </div>

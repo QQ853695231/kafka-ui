@@ -136,9 +136,9 @@
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
 | F-7.1 | Connect clusters 列表（名称/地址/可用性） | Connect/ConnectClusters | DONE(代码) | ✅（connect 页与插件数据渲染（真实 Connect CP 6.2.10）） |
-| F-7.2 | 全部 connectors 列表（跨 connect 聚合、状态徽标、CSV） | Connect/Connectors | DONE(代码) | 未测 |
+| F-7.2 | 全部 connectors 列表（跨 connect 聚合、状态徽标、CSV） | Connect/Connectors | DONE(代码) | ✅（全部 connectors 列表实测（真实 MirrorSource connector 行+状态+任务数；修复 undefined 标题与 status.state 映射）） |
 | F-7.3 | 新建 connector（plugin 选择/搜索、动态配置表单 validate、提交） | Connect/New | DONE(代码) | ✅（connector create 表单渲染（C-02）；实际创建未测） |
-| F-7.4 | Connector 详情（overview：状态/tasks/config；actions restart/pause/resume/restart task；edit config；topics 视图；delete） | Connect/Details | DONE(代码) | 未测 |
+| F-7.4 | Connector 详情（overview：状态/tasks/config；actions restart/pause/resume/restart task；edit config；topics 视图；delete） | Connect/Details | DONE(代码) | ✅（config/tasks/topics 标签页+pause/resume+delete 全走通（修复 action 枚举大小写与嵌套 redirect 相对路径缺陷）） |
 
 ### S8 ksqlDB
 | ID | 功能点 | 参照 | 状态 | 验证 |

@@ -7,15 +7,23 @@ import { formatNumber } from '@/lib/format';
 
 const route = useRoute();
 const clusterName = computed(() => String(route.params.clusterName));
-const connectName = computed(() => String(route.params.connectName));
+const connectName = computed(() => String(route.params.connectName || ''));
 
+// The cluster-level /kafka-connect/connectors route has no :connectName —
+// list every connector across all connect clusters there.
 const connectorsQuery = useQuery({
-  queryKey: ['connectors', clusterName, connectName],
-  queryFn: () =>
-    kafkaConnectApiClient.getConnectors({
+  queryKey: ['connectors', clusterName.value, connectName.value || 'all'],
+  queryFn: () => {
+    if (connectName.value) {
+      return kafkaConnectApiClient.getConnectors({
+        clusterName: clusterName.value,
+        connectName: connectName.value,
+      });
+    }
+    return kafkaConnectApiClient.getAllConnectors({
       clusterName: clusterName.value,
-      connectName: connectName.value,
-    }),
+    });
+  },
   refetchInterval: 5000,
 });
 
@@ -40,7 +48,7 @@ const selectedConnector = ref('');
 
 <template>
   <div class="page-container">
-    <h2 class="page-title">Connectors on {{ connectName }}</h2>
+    <h2 class="page-title">Connectors{{ connectName ? ` on ${connectName}` : '' }}</h2>
     <el-table :data="connectors" v-loading="connectorsQuery.isLoading.value">
       <el-table-column prop="name" label="Connector" min-width="220" />
       <el-table-column prop="connectorClass" label="Class" min-width="240" />
@@ -50,8 +58,8 @@ const selectedConnector = ref('');
       </el-table-column>
       <el-table-column label="Status" width="140">
         <template #default="{ row }">
-          <el-tag size="small" :type="row.status?.connector?.state === 'RUNNING' ? 'success' : 'danger'">
-            {{ row.status?.connector?.state ?? 'n/a' }}
+          <el-tag size="small" :type="row.status?.state === 'RUNNING' ? 'success' : 'danger'">
+            {{ row.status?.state ?? 'n/a' }}
           </el-tag>
         </template>
       </el-table-column>

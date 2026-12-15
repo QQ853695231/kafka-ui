@@ -59,19 +59,29 @@ async function saveConfig() {
   }
 }
 
+async function errorBodyText(e: unknown): Promise<string> {
+  try {
+    const body = await (e as Response).clone().json();
+    return body?.message ?? JSON.stringify(body).slice(0, 200);
+  } catch {
+    return String(e);
+  }
+}
+
 async function runAction(action: 'restart' | 'pause' | 'resume') {
   try {
     await kafkaConnectApiClient.updateConnectorState({
       clusterName: clusterName.value,
       connectName: connectName.value,
       connectorName: connectorName.value,
-      action: action as never,
+      // backend enum is uppercase (RESTART/PAUSE/RESUME)
+      action: action.toUpperCase() as never,
     });
     ElMessage.success(`Action ${action} executed`);
     connectorQuery.refetch();
   } catch (e) {
     ElMessage.error(
-      `Failed to run action: ${e instanceof Error ? e.message : String(e)}`
+      `Failed to run action: ${e instanceof Error ? e.message : await errorBodyText(e)}`
     );
   }
 }

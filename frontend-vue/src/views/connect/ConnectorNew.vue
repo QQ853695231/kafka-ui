@@ -8,7 +8,9 @@ import { kafkaConnectApiClient } from '@/api/client';
 const route = useRoute();
 const router = useRouter();
 const clusterName = computed(() => String(route.params.clusterName));
-const connectName = computed(() => String(route.params.connectName));
+const connectName = computed(
+  () => String(route.params.connectName || route.query.connect || '')
+);
 
 const pluginsQuery = useQuery({
   queryKey: ['connector-plugins', clusterName, connectName],
