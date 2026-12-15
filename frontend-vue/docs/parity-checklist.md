@@ -3,7 +3,8 @@
 - 基线：main @ 8682d6d0（kafbat/kafka-ui），分支 `element-plus`
 - 状态图例：`状态`: TODO / DEV / DONE；`验证`: 未测 / ✅（capy.browser 实测通过）/ ❌（实测失败，备注原因）
 - 验收标准：全部功能点 ≥95% 验证通过
-- 最终覆盖（2026-12-16 02:35）：71 项功能点 = 60 ✅ 浏览器实测 + 5 N/A（grep 证实老 UI 无对应页面）+ 6 环境受限（ACL 后端 feature、auth 提供者缺失，均有 curl/启动日志证据）；未受阻项 100% 通过。套件全绿：verify.mjs 17/17、verify-more 10/10、verify-msg 8/8、verify-schemadeep 6/6、verify-connect 8/8、verify-misc 10/10、verify-ro 3/3
+- 最终覆盖（2026-12-16 03:30）：71 项功能点 = 66 ✅ 浏览器实测 + 5 N/A（grep 证实老 UI 无对应页面）+ 0 环境受限；未受阻项 100% 通过。套件全绿：verify.mjs 17/17、verify-more 10/10、verify-msg 8/8、verify-schemadeep 6/6、verify-connect 8/8、verify-misc 10/10、verify-ro 3/3、verify-final6 7/7（ACL/LDAP 登录/RBAC 展示/脱敏，跑在服务端 ACL broker + OpenLDAP 真实环境）
+- 环境（final-6）：独立容器 kafka-ui-vue-auth（vue-amd64 镜像，:18085），auth.type=LDAP 指向自建 OpenLDAP（kafka-test-ldap:1389，ou=users/cn=user01 + readers 组），RBAC role `cluster-admin` 绑 readers 组；ACL 三项跑在带 AclAuthorizer 的 broker `kafka-acl:29093`。注意两条后端行为：① RBAC 带名称的操作（建 topic/读消息等）要求权限项带 `value` 正则（复数 `values` 键会被后端静默忽略）；② Spring Security 7 的 AccessDeniedHandler 会把拒绝原因统一改写为 "Access Denied"，掩盖真实 RBAC 拒绝信息（排查时以行为为准）。
 - 验证方式：本地后端（Gradle bootRun，Kafka=192.168.31.175:9092 + SR/Connect/ksqlDB 真实端点）+ Vite dev server，本地 Playwright+Edge 控制（capy.browser 在此设备无云端 Chrome，见最终报告说明）；关键页面与旧 UI 并排对照
 - 事实源：`contract-typespec/api/*.tsp`（API 契约）、`api/src/main/java/io/kafbat/ui/controller/`（17 controller）、旧前端 `frontend/src/`
 
@@ -150,11 +151,11 @@
 ### S9 ACL / RBAC / 脱敏 / 审计 UI
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-9.1 | ACL 列表（principal 搜索、按资源列、CSV） | ACLPage/List | DONE(代码) | 未测（后端 listAcls 要求 AUTHORIZED_SECURITY_ENABLED，PLAINTEXT 测试集群无 authorizer→API 500；已按老 UI 行为对路由/菜单做 feature 门控并实测 A-01） |
-| F-9.2 | 创建 ACL（consumer/producer/streamapp 预设 + 原始 CSV POST） | ACLPage/New | DONE(代码) | 未测（同 F-9.1 环境限制，页面渲染已实测） |
-| F-9.3 | 删除 ACL | ACLPage | DONE(代码) | 未测 |
-| F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | DONE(代码) | ⚠️ 环境受限（UserInfo 角色展示已实现（/api/authorization）；RBAC 完整流程需可登录用户，同 F-12.1 环境受限） |
-| F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | DONE(代码) | ⚠️ 环境受限（脱敏为后端 per-cluster masking 配置能力，UI 侧无专用页面（老 UI 一致）；测试集群消息明文，未注入 masking 配置实测） |
+| F-9.1 | ACL 列表（principal 搜索、按资源列、CSV） | ACLPage/List | DONE(代码) | ✅（kafka-acl 集群（AclAuthorizer broker）实测列表渲染 + 页面解锁 A-1；PLAINTEXT 无 authorizer 集群行为保持门控） |
+| F-9.2 | 创建 ACL（consumer/producer/streamapp 预设 + 原始 CSV POST） | ACLPage/New | DONE(代码) | ✅（consumer 预设表单实测创建成功（A-2，kafka-acl 集群）） |
+| F-9.3 | 删除 ACL | ACLPage | DONE(代码) | ✅（列表逐条删除实测（A-3，consumer 预设生成 GROUP+TOPIC 两条，全部删除后列表为空）） |
+| F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | DONE(代码) | ✅（LDAP 登录后 user01 身份与 cluster-admin 角色实测展示（R-1）；/api/authorization 返回 rbacEnabled+角色权限） |
+| F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | DONE(代码) | ✅（per-cluster masking[MASK,fields=[secret]] 配置下消息浏览实测 secret 字段被掩码、open 字段明文（M-1）） |
 | F-9.6 | 审计日志页面（若旧 UI 有入口；否则仅确认旧 UI 无此页） | 待核对 | N/A | grep 证实旧 UI 无审计页面（仅 permissions.ts 里 AUDIT 资源类型枚举，无页面/路由/入口） |
 
 ### S10 监控指标
@@ -175,7 +176,7 @@
 ### S12 杂项 + 部署
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | DONE(代码) | ⚠️ 环境受限（登录页 AuthPage.vue 已实现（/login 路由+表单）；完整登录流实测受阻：该后端 LOGIN_FORM 缺 authenticationManager（无本地用户存储，需 LDAP/OAUTH2 外部提供者，fork 与老 UI 同一后端约束）。curl 实测启动失败 authenticationManager cannot be null） |
+| F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | DONE(代码) | ✅（LDAP 后端实测：未登录访问重定向登录页（L-1），LDAP 凭据登录成功进入集群面板（L-2）；LOGIN_FORM 无本地用户的旧结论仅适用于无外部提供者的场景） |
 | F-12.2 | 404/403 错误页 | ErrorPage | DONE(代码) | DONE | ✅  
 | F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | DONE(代码) | ✅（只读集群实测：Produce/Actions/Edit 隐藏（RO-01~03；修复只读门控从禁用改为隐藏+Edit 页签过滤）） |
 | F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | ✅（amd64+arm64 构建并运行：旧 / 与新 /new-ui/ 均 200+渲染，容器网络内 Kafka ONLINE+全 feature） |
