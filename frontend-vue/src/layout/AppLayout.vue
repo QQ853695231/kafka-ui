@@ -71,10 +71,11 @@ const appInfoQuery = useQuery({
 });
 
 const hasDynamicConfig = computed(() => {
-  const info = appInfoQuery.data.value as
-    | { response?: { enabledFeatures?: string[] } }
+  const info = appInfoQuery.data.value as unknown as
+    | { response?: { enabledFeatures?: string[] }; enabledFeatures?: string[] }
     | undefined;
-  return Boolean(info?.response?.enabledFeatures?.includes('DYNAMIC_CONFIG'));
+  const features = info?.response?.enabledFeatures ?? info?.enabledFeatures;
+  return Boolean(features?.includes('DYNAMIC_CONFIG'));
 });
 
 const clusterPaths = (name: string) => ({
