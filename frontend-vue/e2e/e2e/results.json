@@ -13,7 +13,7 @@
       "id": "V-02",
       "name": "sidebar cluster menu gating (features)",
       "status": "PASS",
-      "note": "Brokers/Topics/Consumers visible; Config hidden (no dynamic config)"
+      "note": "Brokers/Topics/Consumers/Config visible (dynamic config enabled)"
     },
     {
       "id": "V-03",
@@ -25,7 +25,7 @@
       "id": "V-04",
       "name": "create topic via form",
       "status": "PASS",
-      "note": "topic vue-e2e-354166 created and overview opened"
+      "note": "topic vue-e2e-359560 created and overview opened"
     },
     {
       "id": "V-05",
