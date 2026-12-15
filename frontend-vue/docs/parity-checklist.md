@@ -162,7 +162,7 @@
 |----|--------|------|------|------|
 | F-10.1 | Brokers 列表指标列（分区/leader/在线副本等来自 cluster stats） | Brokers/List | DONE(代码) | ✅（brokers 列表指标列实测（M-01）） |
 | F-10.2 | Broker metrics 页（JMX/prometheus 指标卡+图，含 broker 详情） | Brokers/BrokerMetrics | DONE(代码) | ✅（broker metrics 页实测渲染（M-02）） |
-| F-10.3 | Graphs API 消费（clusters/{c}/graphs dashboard 图表） | GraphsController 前端用法 | DONE(代码) | 未测 |
+| F-10.3 | Graphs API 消费（clusters/{c}/graphs dashboard 图表） | GraphsController 前端用法 | N/A | grep 证实旧 UI 应用代码从未调用 graphs API（仅生成客户端存在）；两端一致，无页面消费 |
 
 ### S11 系统设置/配置向导
 | ID | 功能点 | 参照 | 状态 | 验证 |
