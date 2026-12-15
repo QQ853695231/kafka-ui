@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { useCreateTopic } from '@/composables/topics';
+import { Close } from '@element-plus/icons-vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -149,7 +150,7 @@ function cancel() {
       >
         <el-input v-model="param.name" placeholder="Config name (e.g. compression.type)" />
         <el-input v-model="param.value" placeholder="Value" />
-        <el-button text type="danger" @click="removeCustomParam(index)">✕</el-button>
+        <el-button text type="danger" @click="removeCustomParam(index)"><el-icon :size="12"><Close /></el-icon></el-button>
       </div>
       <el-button text type="primary" @click="addCustomParam">
         + Add custom parameter

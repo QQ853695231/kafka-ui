@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { aclApiClient } from '@/api/client';
+import { Close } from '@element-plus/icons-vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -140,7 +141,7 @@ function removeTopic(index: number) {
             <el-option label="LITERAL" value="LITERAL" />
             <el-option label="PREFIXED" value="PREFIXED" />
           </el-select>
-          <el-button text type="danger" @click="removeTopic(index)">✕</el-button>
+          <el-button text type="danger" @click="removeTopic(index)"><el-icon :size="12"><Close /></el-icon></el-button>
         </div>
         <el-button text type="primary" @click="addTopic">+ Add topic</el-button>
       </template>

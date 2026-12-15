@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { appConfigApiClient } from '@/api/client';
 import type { ClusterConfigFormModel } from './types';
 import { CLUSTER_CONFIG_FORM_DEFAULTS } from './types';
+import { Close } from '@element-plus/icons-vue';
 import { transformFormDataToPayload } from './utils/transformFormDataToPayload';
 
 const props = defineProps<{
@@ -231,7 +232,7 @@ function removeMasking(index: number) {
             :disabled="form.bootstrapServers.length === 1"
             @click="removeBootstrapServer(index)"
           >
-            ✕
+            <el-icon :size="12"><Close /></el-icon>
           </el-button>
         </div>
         <el-button text type="primary" @click="addBootstrapServer">+ Add bootstrap server</el-button>
@@ -334,7 +335,7 @@ function removeMasking(index: number) {
       <div v-for="(connect, index) in form.kafkaConnect" :key="index" class="list-row">
         <el-input v-model="connect.name" placeholder="Connect name" />
         <el-input v-model="connect.address" placeholder="http://connect:8083" />
-        <el-button text type="danger" @click="removeKafkaConnect(index)">✕</el-button>
+        <el-button text type="danger" @click="removeKafkaConnect(index)"><el-icon :size="12"><Close /></el-icon></el-button>
       </div>
       <el-button text type="primary" @click="addKafkaConnect">+ Add Kafka Connect</el-button>
 
@@ -360,7 +361,7 @@ function removeMasking(index: number) {
         <el-input v-model="serde.name" placeholder="Name" />
         <el-input v-model="serde.className" placeholder="Fully-qualified class name" />
         <el-input v-model="serde.filePath" placeholder="File path (optional)" />
-        <el-button text type="danger" @click="removeSerde(index)">✕</el-button>
+        <el-button text type="danger" @click="removeSerde(index)"><el-icon :size="12"><Close /></el-icon></el-button>
       </div>
       <el-button text type="primary" @click="addSerde">+ Add serde</el-button>
 
@@ -372,7 +373,7 @@ function removeMasking(index: number) {
         </el-select>
         <el-input v-model="mask.fieldsNamePattern" placeholder="Fields name pattern" />
         <el-input v-model="mask.replacement" placeholder="Replacement" />
-        <el-button text type="danger" @click="removeMasking(index)">✕</el-button>
+        <el-button text type="danger" @click="removeMasking(index)"><el-icon :size="12"><Close /></el-icon></el-button>
       </div>
       <el-button text type="primary" @click="addMasking">+ Add masking rule</el-button>
 
