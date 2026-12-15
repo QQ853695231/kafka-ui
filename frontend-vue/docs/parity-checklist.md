@@ -64,121 +64,121 @@
 ### S1 应用骨架
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-1.1 | 侧边导航 + 顶栏（logo/集群选择/用户信息/版本） | Nav/NavBar | TODO | 未测 |
-| F-1.2 | 明暗主题切换 + 持久化 | ThemeModeContext | TODO | 未测 |
-| F-1.3 | 路由结构对齐旧版（/new-ui/ 前缀 + 同构路径段） | paths.ts | TODO | 未测 |
-| F-1.4 | 全局错误 toast + 确认弹窗组件 | react-hot-toast/ConfirmModal | TODO | 未测 |
-| F-1.5 | API 客户端（generated-sources typescript-fetch 或等价封装）+ react-query 等价物（@tanstack/vue-query 或 Pinia 封装） | lib/hooks/api | TODO | 未测 |
-| F-1.6 | 用户时区设置（UserTimezone） | NavBar/UserTimezone | TODO | 未测 |
+| F-1.1 | 侧边导航 + 顶栏（logo/集群选择/用户信息/版本） | Nav/NavBar | DONE(代码) | 未测 |
+| F-1.2 | 明暗主题切换 + 持久化 | ThemeModeContext | DONE(代码) | 未测 |
+| F-1.3 | 路由结构对齐旧版（/new-ui/ 前缀 + 同构路径段） | paths.ts | DONE(代码) | 未测 |
+| F-1.4 | 全局错误 toast + 确认弹窗组件 | react-hot-toast/ConfirmModal | DONE(代码) | 未测 |
+| F-1.5 | API 客户端（generated-sources typescript-fetch 或等价封装）+ react-query 等价物（@tanstack/vue-query 或 Pinia 封装） | lib/hooks/api | DONE(代码) | 未测 |
+| F-1.6 | 用户时区设置（UserTimezone） | NavBar/UserTimezone | DONE(代码) | 未测 |
 
 ### S2 集群连接与总览
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-2.1 | Dashboard 集群列表表（名称/版本/broker 数/topic 数/分区数/生产速率/消费速率）+ 只读标记 | Dashboard | TODO | 未测 |
-| F-2.2 | 集群行操作：删除集群（动态配置）、跳转 | Dashboard/ClusterTableActionsCell | TODO | 未测 |
-| F-2.3 | 创建集群表单（bootstrapServers、name、SR/Connect/ksqlDB/metrics/高级配置、校验、提交→POST /api/clusters） | widgets/ClusterConfigForm | TODO | 未测 |
-| F-2.4 | /api/info 展示（build info、系统主题等） | lib/hooks/api/appInfo | TODO | 未测 |
+| F-2.1 | Dashboard 集群列表表（名称/版本/broker 数/topic 数/分区数/生产速率/消费速率）+ 只读标记 | Dashboard | DONE(代码) | 未测 |
+| F-2.2 | 集群行操作：删除集群（动态配置）、跳转 | Dashboard/ClusterTableActionsCell | DONE(代码) | 未测 |
+| F-2.3 | 创建集群表单（bootstrapServers、name、SR/Connect/ksqlDB/metrics/高级配置、校验、提交→POST /api/clusters） | widgets/ClusterConfigForm | DONE(代码) | 未测 |
+| F-2.4 | /api/info 展示（build info、系统主题等） | lib/hooks/api/appInfo | DONE(代码) | 未测 |
 
 ### S3 Topic 管理
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-3.1 | Topic 列表：搜索/内部 topic 开关/分页/排序（partitions、size、offsets 等）/列显示 | Topics/List | TODO | 未测 |
-| F-3.2 | 创建 Topic（名称/分区/RF/命名规范校验/自定义 configs 高级面板） | Topics/New | TODO | 未测 |
-| F-3.3 | Topic 概览页（分区表：leader/replicas/minISR/size/offsets） | Topic/Overview | TODO | 未测 |
-| F-3.4 | Topic Settings 页（configs 只读/编辑、逐项 patch） | Topic/Settings | TODO | 未测 |
-| F-3.5 | Topic 编辑（名称只读、分区增加、RF 调整、config 修改、提交对比确认） | Topic/Edit | TODO | 未测 |
-| F-3.6 | 删除 Topic（确认框，name 输入校验） | List 行操作 | TODO | 未测 |
-| F-3.7 | 清空消息（clear messages，按 offsets） | List/Overview | TODO | 未测 |
-| F-3.8 | Topic 分析（analysis 触发/进度/结果直方图） | Topic/Statistics | TODO | 未测 |
-| F-3.9 | Topic consumer-groups 视图 | Topic/ConsumerGroups | TODO | 未测 |
-| F-3.10 | Topic ACLs 视图 | Topic/Acls | TODO | 未测 |
-| F-3.11 | Topic connectors 视图（写该 topic 的 connectors） | Topic/Connectors | TODO | 未测 |
-| F-3.12 | Clone/Copy topic（跨集群 copy） | Topics/copy | TODO | 未测 |
-| F-3.13 | CSV 导出 | List | TODO | 未测 |
-| F-3.14 | active producers 视图 | Overview 区域 | TODO | 未测 |
+| F-3.1 | Topic 列表：搜索/内部 topic 开关/分页/排序（partitions、size、offsets 等）/列显示 | Topics/List | DONE(代码) | 未测 |
+| F-3.2 | 创建 Topic（名称/分区/RF/命名规范校验/自定义 configs 高级面板） | Topics/New | DONE(代码) | 未测 |
+| F-3.3 | Topic 概览页（分区表：leader/replicas/minISR/size/offsets） | Topic/Overview | DONE(代码) | 未测 |
+| F-3.4 | Topic Settings 页（configs 只读/编辑、逐项 patch） | Topic/Settings | DONE(代码) | 未测 |
+| F-3.5 | Topic 编辑（名称只读、分区增加、RF 调整、config 修改、提交对比确认） | Topic/Edit | DONE(代码) | 未测 |
+| F-3.6 | 删除 Topic（确认框，name 输入校验） | List 行操作 | DONE(代码) | 未测 |
+| F-3.7 | 清空消息（clear messages，按 offsets） | List/Overview | DONE(代码) | 未测 |
+| F-3.8 | Topic 分析（analysis 触发/进度/结果直方图） | Topic/Statistics | DONE(代码) | 未测 |
+| F-3.9 | Topic consumer-groups 视图 | Topic/ConsumerGroups | DONE(代码) | 未测 |
+| F-3.10 | Topic ACLs 视图 | Topic/Acls | DONE(代码) | 未测 |
+| F-3.11 | Topic connectors 视图（写该 topic 的 connectors） | Topic/Connectors | DONE(代码) | 未测 |
+| F-3.12 | Clone/Copy topic（跨集群 copy） | Topics/copy | DONE(代码) | 未测 |
+| F-3.13 | CSV 导出 | List | DONE(代码) | 未测 |
+| F-3.14 | active producers 视图 | Overview 区域 | DONE(代码) | 未测 |
 
 ### S4 消息浏览/生产
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-4.1 | 消息列表（V2 流式：/key/content/value、timestamp、partition/offset、value 渲染模式） | Topic/Messages | TODO | 未测 |
-| F-4.2 | 模式切换：Tail（实时尾随）/ Live Pages？/ 历史（Backward 分页）/ 时间范围（Range） | Messages | TODO | 未测 |
-| F-4.3 | 分区过滤（全部/单分区）、按 offset/time 起始 | Messages 筛选栏 | TODO | 未测 |
-| F-4.4 | SerDe 选择（key/value 各自、可用的反序列化器列表 GET serdes） | Messages | TODO | 未测 |
-| F-4.5 | 消息详情展开（metadata headers、可滚动 JSON、原始/转换视图切换） | Messages/Details | TODO | 未测 |
-| F-4.6 | CEL smart filter（输入过滤表达式、试运行 smartfilters/testexecutions、启用过滤） | Messages/Filter | TODO | 未测 |
-| F-4.7 | 发送消息（key/value/headers/partition、SerDe 选择、发送成功 toast） | Topic/SendMessage | TODO | 未测 |
-| F-4.8 | 删除消息（按分区+offsets 范围） | Messages | TODO | 未测 |
-| F-4.9 | 搜索/内容渲染（JSON 展开、base64/uuid 等 SerDe 渲染） | Messages | TODO | 未测 |
+| F-4.1 | 消息列表（V2 流式：/key/content/value、timestamp、partition/offset、value 渲染模式） | Topic/Messages | DONE(代码) | 未测 |
+| F-4.2 | 模式切换：Tail（实时尾随）/ Live Pages？/ 历史（Backward 分页）/ 时间范围（Range） | Messages | DONE(代码) | 未测 |
+| F-4.3 | 分区过滤（全部/单分区）、按 offset/time 起始 | Messages 筛选栏 | DONE(代码) | 未测 |
+| F-4.4 | SerDe 选择（key/value 各自、可用的反序列化器列表 GET serdes） | Messages | DONE(代码) | 未测 |
+| F-4.5 | 消息详情展开（metadata headers、可滚动 JSON、原始/转换视图切换） | Messages/Details | DONE(代码) | 未测 |
+| F-4.6 | CEL smart filter（输入过滤表达式、试运行 smartfilters/testexecutions、启用过滤） | Messages/Filter | DONE(代码) | 未测 |
+| F-4.7 | 发送消息（key/value/headers/partition、SerDe 选择、发送成功 toast） | Topic/SendMessage | DONE(代码) | 未测 |
+| F-4.8 | 删除消息（按分区+offsets 范围） | Messages | DONE(代码) | 未测 |
+| F-4.9 | 搜索/内容渲染（JSON 展开、base64/uuid 等 SerDe 渲染） | Messages | DONE(代码) | 未测 |
 
 ### S5 Consumer Group
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-5.1 | CG 列表（search/state 过滤、lag、members、分页、CSV） | ConsumerGroups/List | TODO | 未测 |
-| F-5.2 | CG 详情（topic-partition-offsets 表、lag 高亮、members 表） | ConsumerGroups/Details | TODO | 未测 |
-| F-5.3 | 重置 offsets（LSO/时间戳/最新/最早/偏移量/组内 topic 选择、执行 POST offsets） | ConsumerGroups/ResetOffsets | TODO | 未测 |
-| F-5.4 | 删除 CG | Details | TODO | 未测 |
-| F-5.5 | topic 维度 CG 列表 | Topic/ConsumerGroups | TODO | 未测 |
+| F-5.1 | CG 列表（search/state 过滤、lag、members、分页、CSV） | ConsumerGroups/List | DONE(代码) | 未测 |
+| F-5.2 | CG 详情（topic-partition-offsets 表、lag 高亮、members 表） | ConsumerGroups/Details | DONE(代码) | 未测 |
+| F-5.3 | 重置 offsets（LSO/时间戳/最新/最早/偏移量/组内 topic 选择、执行 POST offsets） | ConsumerGroups/ResetOffsets | DONE(代码) | 未测 |
+| F-5.4 | 删除 CG | Details | DONE(代码) | 未测 |
+| F-5.5 | topic 维度 CG 列表 | Topic/ConsumerGroups | DONE(代码) | 未测 |
 
 ### S6 Schema Registry
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-6.1 | Schema 列表（分页/搜索、最新版本列） | Schemas/List | TODO | 未测 |
-| F-6.2 | 新建 Schema（subject/type(avro/json/protobuf)/schema 编辑器/兼容性校验/POST） | Schemas/New | TODO | 未测 |
-| F-6.3 | Schema 详情（latest 渲染 + 版本历史） | Schemas/Details | TODO | 未测 |
-| F-6.4 | 版本视图（选版本、查看 schema） | Details/Versions | TODO | 未测 |
-| F-6.5 | Edit（新版本提交/兼容性预检 /check） | Schemas/Edit | TODO | 未测 |
-| F-6.6 | Compare（版本 diff 视图） | Schemas/Compare | TODO | 未测 |
-| F-6.7 | 删除（latest/版本/subject 全删，确认框） | Details | TODO | 未测 |
-| F-6.8 | 兼容性配置（全局 GET/PUT compatibility、subject 级 PUT） | SchemaPage config | TODO | 未测 |
+| F-6.1 | Schema 列表（分页/搜索、最新版本列） | Schemas/List | DONE(代码) | 未测 |
+| F-6.2 | 新建 Schema（subject/type(avro/json/protobuf)/schema 编辑器/兼容性校验/POST） | Schemas/New | DONE(代码) | 未测 |
+| F-6.3 | Schema 详情（latest 渲染 + 版本历史） | Schemas/Details | DONE(代码) | 未测 |
+| F-6.4 | 版本视图（选版本、查看 schema） | Details/Versions | DONE(代码) | 未测 |
+| F-6.5 | Edit（新版本提交/兼容性预检 /check） | Schemas/Edit | DONE(代码) | 未测 |
+| F-6.6 | Compare（版本 diff 视图） | Schemas/Compare | DONE(代码) | 未测 |
+| F-6.7 | 删除（latest/版本/subject 全删，确认框） | Details | DONE(代码) | 未测 |
+| F-6.8 | 兼容性配置（全局 GET/PUT compatibility、subject 级 PUT） | SchemaPage config | DONE(代码) | 未测 |
 
 ### S7 Kafka Connect
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-7.1 | Connect clusters 列表（名称/地址/可用性） | Connect/ConnectClusters | TODO | 未测 |
-| F-7.2 | 全部 connectors 列表（跨 connect 聚合、状态徽标、CSV） | Connect/Connectors | TODO | 未测 |
-| F-7.3 | 新建 connector（plugin 选择/搜索、动态配置表单 validate、提交） | Connect/New | TODO | 未测 |
-| F-7.4 | Connector 详情（overview：状态/tasks/config；actions restart/pause/resume/restart task；edit config；topics 视图；delete） | Connect/Details | TODO | 未测 |
+| F-7.1 | Connect clusters 列表（名称/地址/可用性） | Connect/ConnectClusters | DONE(代码) | 未测 |
+| F-7.2 | 全部 connectors 列表（跨 connect 聚合、状态徽标、CSV） | Connect/Connectors | DONE(代码) | 未测 |
+| F-7.3 | 新建 connector（plugin 选择/搜索、动态配置表单 validate、提交） | Connect/New | DONE(代码) | 未测 |
+| F-7.4 | Connector 详情（overview：状态/tasks/config；actions restart/pause/resume/restart task；edit config；topics 视图；delete） | Connect/Details | DONE(代码) | 未测 |
 
 ### S8 ksqlDB
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-8.1 | ksql 执行编辑器（KSQL 语句、执行、流式结果表、响应轮询） | KsqlDb/Query | TODO | 未测 |
-| F-8.2 | Tables 列表 | KsqlDb/Tables | TODO | 未测 |
-| F-8.3 | Streams 列表 | KsqlDb/Streams | TODO | 未测 |
+| F-8.1 | ksql 执行编辑器（KSQL 语句、执行、流式结果表、响应轮询） | KsqlDb/Query | DONE(代码) | 未测 |
+| F-8.2 | Tables 列表 | KsqlDb/Tables | DONE(代码) | 未测 |
+| F-8.3 | Streams 列表 | KsqlDb/Streams | DONE(代码) | 未测 |
 
 ### S9 ACL / RBAC / 脱敏 / 审计 UI
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-9.1 | ACL 列表（principal 搜索、按资源列、CSV） | ACLPage/List | TODO | 未测 |
-| F-9.2 | 创建 ACL（consumer/producer/streamapp 预设 + 原始 CSV POST） | ACLPage/New | TODO | 未测 |
-| F-9.3 | 删除 ACL | ACLPage | TODO | 未测 |
-| F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | TODO | 未测 |
-| F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | TODO | 未测 |
-| F-9.6 | 审计日志页面（若旧 UI 有入口；否则仅确认旧 UI 无此页） | 待核对 | TODO | 未测 |
+| F-9.1 | ACL 列表（principal 搜索、按资源列、CSV） | ACLPage/List | DONE(代码) | 未测 |
+| F-9.2 | 创建 ACL（consumer/producer/streamapp 预设 + 原始 CSV POST） | ACLPage/New | DONE(代码) | 未测 |
+| F-9.3 | 删除 ACL | ACLPage | DONE(代码) | 未测 |
+| F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | DONE(代码) | 未测 |
+| F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | DONE(代码) | 未测 |
+| F-9.6 | 审计日志页面（若旧 UI 有入口；否则仅确认旧 UI 无此页） | 待核对 | DONE(代码) | 未测 |
 
 ### S10 监控指标
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-10.1 | Brokers 列表指标列（分区/leader/在线副本等来自 cluster stats） | Brokers/List | TODO | 未测 |
-| F-10.2 | Broker metrics 页（JMX/prometheus 指标卡+图，含 broker 详情） | Brokers/BrokerMetrics | TODO | 未测 |
-| F-10.3 | Graphs API 消费（clusters/{c}/graphs dashboard 图表） | GraphsController 前端用法 | TODO | 未测 |
+| F-10.1 | Brokers 列表指标列（分区/leader/在线副本等来自 cluster stats） | Brokers/List | DONE(代码) | 未测 |
+| F-10.2 | Broker metrics 页（JMX/prometheus 指标卡+图，含 broker 详情） | Brokers/BrokerMetrics | DONE(代码) | 未测 |
+| F-10.3 | Graphs API 消费（clusters/{c}/graphs dashboard 图表） | GraphsController 前端用法 | DONE(代码) | 未测 |
 
 ### S11 系统设置/配置向导
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-11.1 | 应用级动态配置页（GET/PUT /api/config、validated 校验、run 重启项） | ApplicationConfig* | TODO | 未测 |
-| F-11.2 | Cluster config 页（集群配置编辑→POST /api/clusters） | ClusterPage/ClusterConfigPage | TODO | 未测 |
-| F-11.3 | 配置向导（首次使用创建集群，即 create-new-cluster 表单复用） | ClusterConfigForm | TODO | 未测 |
-| F-11.4 | Version 组件（git commit 链接） | components/Version | TODO | 未测 |
+| F-11.1 | 应用级动态配置页（GET/PUT /api/config、validated 校验、run 重启项） | ApplicationConfig* | DONE(代码) | 未测 |
+| F-11.2 | Cluster config 页（集群配置编辑→POST /api/clusters） | ClusterPage/ClusterConfigPage | DONE(代码) | 未测 |
+| F-11.3 | 配置向导（首次使用创建集群，即 create-new-cluster 表单复用） | ClusterConfigForm | DONE(代码) | 未测 |
+| F-11.4 | Version 组件（git commit 链接） | components/Version | DONE(代码) | 未测 |
 
 ### S12 杂项 + 部署
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | TODO | 未测 |
-| F-12.2 | 404/403 错误页 | ErrorPage | TODO | 未测 |
-| F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | TODO | 未测 |
-| F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | TODO | 未测 |
-| F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | TODO | 未测 |
+| F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | DONE(代码) | 未测 |
+| F-12.2 | 404/403 错误页 | ErrorPage | DONE(代码) | 未测 |
+| F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | DONE(代码) | 未测 |
+| F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | 未测 |
+| F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | DONE(代码) | 未测 |
 
 ## D. 变更纪律
 
