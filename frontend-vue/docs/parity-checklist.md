@@ -96,7 +96,7 @@
 | F-3.11 | Topic connectors 视图（写该 topic 的 connectors） | Topic/Connectors | DONE(代码) | ✅（topic connectors 页签渲染（真实后端）） |
 | F-3.12 | Clone/Copy topic（同集群 copy：预填表单→新 topic） | Topics/copy | DONE(代码) | ✅（列表行 Copy 链接→预填 Copy 表单→Create copy 成功；真实后端。注：老 UI 的 copy 也是同集群预填表单，无跨集群数据拷贝） |
 | F-3.13 | CSV 导出 | List | DONE(代码) | ✅（topics 列表 CSV 导出下载实测（download 事件）） |
-| F-3.14 | active producers 视图 | Overview 区域 | DONE(代码) | 未测 |
+| F-3.14 | active producers 视图 | Overview 区域 | N/A | grep 证实旧 UI 无 active producers 界面（后端有 /activeproducers 端点但旧前端未消费）；两端一致 |
 
 ### S4 消息浏览/生产
 | ID | 功能点 | 参照 | 状态 | 验证 |
