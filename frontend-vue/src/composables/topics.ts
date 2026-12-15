@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import type { Ref } from 'vue';
-import { topicsApiClient as api } from '@/api/client';
+import { topicsApiClient as api, messagesApiClient } from '@/api/client';
 import type {
   GetTopicsRequest,
   TopicCreation,
@@ -132,6 +132,75 @@ export function useChangeReplicationFactor(
         clusterName: clusterName.value,
         topicName: topicName.value,
         replicationFactorChange: { totalReplicationFactor },
+      }),
+    onSuccess: () => {
+      client.invalidateQueries({
+        queryKey: topicKeys.details(clusterName.value, topicName.value),
+      });
+    },
+  });
+}
+
+export function useRecreateTopic(
+  clusterName: Ref<string>,
+  topicName: Ref<string>
+) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      api.recreateTopic({
+        clusterName: clusterName.value,
+        topicName: topicName.value,
+      }),
+    onSuccess: () => {
+      client.invalidateQueries({
+        queryKey: topicKeys.details(clusterName.value, topicName.value),
+      });
+    },
+  });
+}
+
+export function useTopicConnectors(
+  clusterName: Ref<string>,
+  topicName: Ref<string>
+) {
+  return useQuery({
+    queryKey: [
+      ...topicKeys.details(clusterName.value, topicName.value),
+      'connectors',
+    ],
+    queryFn: () =>
+      api.getTopicConnectors({
+        clusterName: clusterName.value,
+        topicName: topicName.value,
+      }),
+  });
+}
+
+export function useTopicAcls(
+  clusterName: Ref<string>,
+  topicName: Ref<string>
+) {
+  return useQuery({
+    queryKey: [...topicKeys.details(clusterName.value, topicName.value), 'acls'],
+    queryFn: () =>
+      api.listTopicAcls({
+        clusterName: clusterName.value,
+        topicName: topicName.value,
+      }),
+  });
+}
+
+export function useClearTopicMessages(
+  clusterName: Ref<string>,
+  topicName: Ref<string>
+) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      messagesApiClient.deleteTopicMessages({
+        clusterName: clusterName.value,
+        topicName: topicName.value,
       }),
     onSuccess: () => {
       client.invalidateQueries({
