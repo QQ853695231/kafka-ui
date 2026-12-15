@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import AppLayout from '@/layout/AppLayout.vue';
+import { clustersApiClient } from '@/api/client';
+import { ClusterFeaturesEnum } from '@/generated-sources';
 
 // Route segments intentionally mirror the legacy React UI paths
 // (frontend/src/lib/paths.ts) with the `/ui` prefix swapped for this app's
@@ -161,4 +163,28 @@ function resolveBase(): string {
 export const router = createRouter({
   history: createWebHistory(resolveBase()),
   routes,
+});
+
+// The legacy React UI only registers cluster ACL routes when the backend
+// reports the KAFKA_ACL_VIEW/KAFKA_ACL_EDIT feature (ClusterPage.tsx
+// hasAclViewConfigured). Mirror that behavior so navigating to the ACL pages
+// on a cluster without an authorizer lands on the not-found page.
+let aclFeaturesCache: { at: number; byName: Map<string, string[]> } | null = null;
+async function aclConfigured(clusterName: string): Promise<boolean> {
+  if (!aclFeaturesCache || Date.now() - aclFeaturesCache.at > 10_000) {
+    const clusters = (await clustersApiClient.getClusters()) as unknown as Array<{ name: string; features?: string[] }>;
+    aclFeaturesCache = { at: Date.now(), byName: new Map(clusters.map((c) => [c.name, c.features ?? []])) };
+  }
+  const features = aclFeaturesCache.byName.get(clusterName) ?? [];
+  return features.includes(ClusterFeaturesEnum.KAFKA_ACL_VIEW) || features.includes(ClusterFeaturesEnum.KAFKA_ACL_EDIT);
+}
+
+router.beforeEach(async (to) => {
+  const clusterName = to.params.clusterName as string | undefined;
+  if (clusterName && (to.name === 'acls' || to.name === 'acl-new')) {
+    if (!(await aclConfigured(clusterName).catch(() => false))) {
+      return { path: '/404' };
+    }
+  }
+  return true;
 });
