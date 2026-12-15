@@ -26,6 +26,8 @@ abstract class AbstractAuthSecurityConfig {
 
       "/static/**",
       "/resources/**",
+      "/new-ui",
+      "/new-ui/**",
       "/metrics",
 
       /* ACTUATOR */
