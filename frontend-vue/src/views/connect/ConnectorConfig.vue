@@ -1,5 +1,150 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { useQuery } from '@tanstack/vue-query';
+import { kafkaConnectApiClient } from '@/api/client';
+
+const route = useRoute();
+const router = useRouter();
+const clusterName = computed(() => String(route.params.clusterName));
+const connectName = computed(() => String(route.params.connectName));
+const connectorName = computed(() => String(route.params.connectorName));
+
+const connectorQuery = useQuery({
+  queryKey: ['connector', clusterName, connectName, connectorName],
+  queryFn: () =>
+    kafkaConnectApiClient.getConnector({
+      clusterName: clusterName.value,
+      connectName: connectName.value,
+      connectorName: connectorName.value,
+    }),
+  refetchInterval: 5000,
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const connector = computed(() => connectorQuery.data.value as any);
+
+const editingName = ref('');
+const editingValue = ref('');
+const saving = ref(false);
+
+function editConfig(name: string, value: string) {
+  editingName.value = name;
+  editingValue.value = value;
+}
+
+async function saveConfig() {
+  saving.value = true;
+  try {
+    const config: Record<string, unknown> = {
+      ...connector.value?.config,
+      [editingName.value]: editingValue.value,
+    };
+    await kafkaConnectApiClient.setConnectorConfig({
+      clusterName: clusterName.value,
+      connectName: connectName.value,
+      connectorName: connectorName.value,
+      requestBody: config,
+    });
+    editingName.value = '';
+    ElMessage.success('Connector config updated');
+    connectorQuery.refetch();
+  } catch (e) {
+    ElMessage.error(
+      `Failed to update config: ${e instanceof Error ? e.message : String(e)}`
+    );
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function runAction(action: 'restart' | 'pause' | 'resume') {
+  try {
+    await kafkaConnectApiClient.updateConnectorState({
+      clusterName: clusterName.value,
+      connectName: connectName.value,
+      connectorName: connectorName.value,
+      action: action as never,
+    });
+    ElMessage.success(`Action ${action} executed`);
+    connectorQuery.refetch();
+  } catch (e) {
+    ElMessage.error(
+      `Failed to run action: ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
+}
+
+async function deleteConnector() {
+  await ElMessageBox.confirm(
+    `Delete connector ${connectorName.value}?`,
+    'Delete connector',
+    { type: 'warning' }
+  );
+  await kafkaConnectApiClient.deleteConnector({
+    clusterName: clusterName.value,
+    connectName: connectName.value,
+    connectorName: connectorName.value,
+  });
+  ElMessage.success('Connector deleted');
+  router.push(`/clusters/${clusterName.value}/kafka-connect`);
+}
+
+const configRows = computed(() =>
+  Object.entries(connector.value?.config || {}).map(([name, value]) => ({
+    name,
+    value,
+  }))
+);
+</script>
+
 <template>
   <div class="page-container">
-    <el-empty :description="'ConnectorConfig — coming in a later slice'" />
+    <div class="config-actions">
+      <el-button @click="runAction('restart')">Restart</el-button>
+      <el-button @click="runAction('pause')">Pause</el-button>
+      <el-button @click="runAction('resume')">Resume</el-button>
+      <el-button type="danger" @click="deleteConnector">Delete</el-button>
+    </div>
+
+    <el-table :data="configRows" v-loading="connectorQuery.isLoading.value">
+      <el-table-column prop="name" label="Config name" min-width="220" />
+      <el-table-column label="Value" min-width="300">
+        <template #default="{ row }">
+          <span v-if="editingName !== row.name">{{ row.value }}</span>
+          <el-input v-else v-model="editingValue" size="small" />
+        </template>
+      </el-table-column>
+      <el-table-column label="Actions" width="140">
+        <template #default="{ row }">
+          <el-button
+            v-if="editingName !== row.name"
+            size="small"
+            text
+            @click="editConfig(row.name, String(row.value ?? ''))"
+          >
+            Edit
+          </el-button>
+          <el-button
+            v-else
+            size="small"
+            type="primary"
+            :loading="saving"
+            @click="saveConfig"
+          >
+            Save
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
   </div>
 </template>
+
+<style scoped>
+.config-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+</style>
