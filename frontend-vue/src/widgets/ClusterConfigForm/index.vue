@@ -198,9 +198,9 @@ function removeMasking(index: number) {
 
 <template>
   <div class="page-container">
-    <h2 class="page-title">
+    <h3 class="config-form-title">
       {{ props.initialValues?.name ? 'Edit cluster' : 'Add a new cluster' }}
-    </h2>
+    </h3>
 
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="cluster-form">
       <el-divider content-position="left">Kafka cluster</el-divider>
@@ -396,6 +396,13 @@ function removeMasking(index: number) {
 <style scoped>
 .page-title {
   margin: 0 0 12px;
+}
+.config-form-title {
+  margin: 4px 0 16px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--el-text-color-secondary);
 }
 .cluster-form {
   max-width: 960px;

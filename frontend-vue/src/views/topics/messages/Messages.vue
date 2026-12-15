@@ -330,13 +330,16 @@ export default { name: 'MessagesPage' };
   padding: 8px 16px;
 }
 .message-detail__section pre {
-  background: var(--el-fill-color-light);
-  padding: 8px;
-  border-radius: 4px;
+  background: var(--el-fill-color-lighter);
+  border: 1px solid var(--ui-hairline);
+  padding: 12px;
+  border-radius: 8px;
   max-height: 300px;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-all;
+  font-family: var(--ui-mono);
+  font-size: 12px;
 }
 .messages-footer {
   display: flex;
