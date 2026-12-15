@@ -125,12 +125,12 @@
 |----|--------|------|------|------|
 | F-6.1 | Schema 列表（分页/搜索、最新版本列） | Schemas/List | DONE(代码) | ✅（列表浏览器实测（真实 SR CP 6.2.10）） |
 | F-6.2 | 新建 Schema（subject/type(avro/json/protobuf)/schema 编辑器/兼容性校验/POST） | Schemas/New | DONE(代码) | ✅（UI 表单创建 JSON schema 成功并入列（S-01）） |
-| F-6.3 | Schema 详情（latest 渲染 + 版本历史） | Schemas/Details | DONE(代码) | ✅（详情页版本信息渲染（S-02）） |
-| F-6.4 | 版本视图（选版本、查看 schema） | Details/Versions | DONE(代码) | 未测 |
-| F-6.5 | Edit（新版本提交/兼容性预检 /check） | Schemas/Edit | DONE(代码) | 未测 |
-| F-6.6 | Compare（版本 diff 视图） | Schemas/Compare | DONE(代码) | 未测 |
-| F-6.7 | 删除（latest/版本/subject 全删，确认框） | Details | DONE(代码) | 未测 |
-| F-6.8 | 兼容性配置（全局 GET/PUT compatibility、subject 级 PUT） | SchemaPage config | DONE(代码) | 未测 |
+| F-6.3 | Schema 详情（latest 渲染 + 版本历史） | Schemas/Details | DONE(代码) | ✅（详情页 latest+版本历史渲染（S-02/SD-01）；修复 SchemaEdit 表单 focus 竞争与缓存失效缺陷） |
+| F-6.4 | 版本视图（选版本、查看 schema） | Details/Versions | DONE(代码) | ✅（版本表 2 行+行点击切换视图（真实 SR，SD-01）） |
+| F-6.5 | Edit（新版本提交/兼容性预检 /check） | Schemas/Edit | DONE(代码) | ✅（Edit 页 Check compatibility 判定+Create new version 走通（SD-02；AVRO BACKWARD 兼容 v2）） |
+| F-6.6 | Compare（版本 diff 视图） | Schemas/Compare | DONE(代码) | ✅（compare 左右版本 diff 渲染（SD-03）） |
+| F-6.7 | 删除（latest/版本/subject 全删，确认框） | Details | DONE(代码) | ✅（Delete version+Delete subject 走通且列表消失（SD-05）） |
+| F-6.8 | 兼容性配置（全局 GET/PUT compatibility、subject 级 PUT） | SchemaPage config | DONE(代码) | ✅（全局兼容级别 BACKWARD 显示（SD-04）；subject 级 PUT 未逐项实测） |
 
 ### S7 Kafka Connect
 | ID | 功能点 | 参照 | 状态 | 验证 |

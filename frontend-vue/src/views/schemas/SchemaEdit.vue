@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { schemasApiClient } from '@/api/client';
-import { useLatestSchema } from '@/composables/schemas';
+import { useCreateSchema, useLatestSchema } from '@/composables/schemas';
 
 const route = useRoute();
 const router = useRouter();
@@ -11,6 +11,7 @@ const clusterName = computed(() => String(route.params.clusterName));
 const subject = computed(() => String(route.params.subject));
 
 const latestQuery = useLatestSchema(clusterName, subject);
+const createSchemaMutation = useCreateSchema(clusterName);
 
 const form = reactive({
   schema: '',
@@ -21,13 +22,22 @@ const creating = ref(false);
 const checking = ref(false);
 const checkResult = ref<string>('');
 
-function initFromLatest() {
-  const latest = latestQuery.data.value;
-  if (latest && !form.schema) {
-    form.schema = latest.schema ?? '';
-    form.schemaType = latest.schemaType ?? 'AVRO';
-  }
-}
+// Initialize the editor once, when the latest schema arrives. Binding this
+// to @focus raced with programmatic/keyboard input and corrupted the draft
+// (old + new schema concatenated), so the "new version" POST could silently
+// re-register the existing schema.
+const initialized = ref(false);
+watch(
+  () => latestQuery.data.value,
+  (latest) => {
+    if (latest && !initialized.value && !form.schema) {
+      initialized.value = true;
+      form.schema = latest.schema ?? '';
+      form.schemaType = latest.schemaType ?? 'AVRO';
+    }
+  },
+  { immediate: true }
+);
 
 async function checkCompatibility() {
   checking.value = true;
@@ -68,13 +78,10 @@ async function submit() {
         schemaType: form.schemaType as never,
       },
     });
-    await schemasApiClient.createNewSchema({
-      clusterName: clusterName.value,
-      newSchemaSubject: {
-        subject: subject.value,
-        schema: form.schema,
-        schemaType: form.schemaType as never,
-      },
+    await createSchemaMutation.mutateAsync({
+      subject: subject.value,
+      schema: form.schema,
+      schemaType: form.schemaType as never,
     });
     ElMessage.success(`New version of ${subject.value} created`);
     router.push(
@@ -89,7 +96,6 @@ async function submit() {
   }
 }
 
-void initFromLatest;
 </script>
 
 <template>
@@ -113,7 +119,6 @@ void initFromLatest;
           v-model="form.schema"
           type="textarea"
           :rows="16"
-          @focus="initFromLatest"
         />
       </el-form-item>
 
