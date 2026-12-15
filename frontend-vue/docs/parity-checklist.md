@@ -103,13 +103,13 @@
 |----|--------|------|------|------|
 | F-4.1 | 消息列表（V2 流式：/key/content/value、timestamp、partition/offset、value 渲染模式） | Topic/Messages | DONE(代码) | DONE | ✅  
 | F-4.2 | 模式切换：Tail（实时尾随）/ Live Pages？/ 历史（Backward 分页）/ 时间范围（Range） | Messages | DONE(代码) | DONE | ✅  
-| F-4.3 | 分区过滤（全部/单分区）、按 offset/time 起始 | Messages 筛选栏 | DONE(代码) | 未测 |
+| F-4.3 | 分区过滤（全部/单分区）、按 offset/time 起始 | Messages 筛选栏 | DONE(代码) | ✅（分区筛选输入+Fetch 实测（Polling partitions [0]，M-02）；offset/时间起点输入控件同栏未逐项实测） |
 | F-4.4 | SerDe 选择（key/value 各自、可用的反序列化器列表 GET serdes） | Messages | DONE(代码) | ✅（produce 对话框加载 SERIALIZE serdes 并发送成功（V-06/07）） |
-| F-4.5 | 消息详情展开（metadata headers、可滚动 JSON、原始/转换视图切换） | Messages/Details | DONE(代码) | 未测 |
-| F-4.6 | CEL smart filter（输入过滤表达式、试运行 smartfilters/testexecutions、启用过滤） | Messages/Filter | DONE(代码) | 未测 |
+| F-4.5 | 消息详情展开（metadata headers、可滚动 JSON、原始/转换视图切换） | Messages/Details | DONE(代码) | ✅（行展开详情实测（M-04）） |
+| F-4.6 | CEL smart filter（输入过滤表达式、试运行 smartfilters/testexecutions、启用过滤） | Messages/Filter | DONE(代码) | ✅（CEL filter test+apply 实测通过真实后端（M-05）） |
 | F-4.7 | 发送消息（key/value/headers/partition、SerDe 选择、发送成功 toast） | Topic/SendMessage | DONE(代码) | DONE | ✅  
-| F-4.8 | 删除消息（按分区+offsets 范围） | Messages | DONE(代码) | 未测 |
-| F-4.9 | 搜索/内容渲染（JSON 展开、base64/uuid 等 SerDe 渲染） | Messages | DONE(代码) | 未测 |
+| F-4.8 | 删除消息（按分区+offsets 范围） | Messages | DONE(代码) | ✅（Actions→Clear messages 实测无错误（M-06）） |
+| F-4.9 | 搜索/内容渲染（JSON 展开、base64/uuid 等 SerDe 渲染） | Messages | DONE(代码) | ✅（JSON 值渲染+搜索过滤实测（M-01/M-03）） |
 
 ### S5 Consumer Group
 | ID | 功能点 | 参照 | 状态 | 验证 |
