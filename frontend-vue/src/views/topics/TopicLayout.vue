@@ -11,6 +11,7 @@ import {
   useRecreateTopic,
   useTopicDetails,
 } from '@/composables/topics';
+import SendMessageDialog from './messages/SendMessageDialog.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -181,15 +182,11 @@ provide('clusterName', clusterName);
 
     <router-view />
 
-    <el-dialog
+    <SendMessageDialog
       v-model="produceDialogVisible"
-      title="Produce Message"
-      width="640px"
-    >
-      <el-alert type="info" :closable="false">
-        Message production will be implemented in the messages slice.
-      </el-alert>
-    </el-dialog>
+      :cluster-name="clusterName"
+      :topic-name="topicName"
+    />
   </div>
 </template>
 
