@@ -49,10 +49,10 @@ const MODES = [
   { label: 'To timestamp', value: PollingMode.TO_TIMESTAMP },
 ];
 
-const mode = ref<PollingMode>(PollingMode.TAILING);
-const limit = ref(100);
-const partitionsInput = ref('');
-const stringFilter = ref('');
+const mode = ref<PollingMode>((route.query.mode as PollingMode) || PollingMode.TAILING);
+const limit = ref(Number(route.query.limit) || 100);
+const partitionsInput = ref(String(route.query.partitions || ''));
+const stringFilter = ref(String(route.query.stringFilter || ''));
 const keySerde = ref('');
 const valueSerde = ref('');
 const offsetInput = ref(0);

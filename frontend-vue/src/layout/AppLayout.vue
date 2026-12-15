@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import { ClusterFeaturesEnum } from '@/generated-sources';
-import { clustersApiClient } from '@/api/client';
+import { clustersApiClient, appConfigApiClient } from '@/api/client';
 import { useSettingsStore } from '@/stores/settings';
 import UserInfo from '@/components/UserInfo.vue';
 import UserTimezone from '@/components/UserTimezone.vue';
@@ -56,6 +56,25 @@ function hasFeature(clusterName: string, feature: ClusterFeaturesEnum) {
   const cluster = clusters.value.find((c) => c.name === clusterName);
   return Boolean(cluster?.features?.includes(feature));
 }
+
+const appInfoQuery = useQuery({
+  queryKey: ['app', 'info'],
+  queryFn: async () => {
+    try {
+      return await appConfigApiClient.getApplicationInfo();
+    } catch {
+      return undefined;
+    }
+  },
+  staleTime: 60_000,
+});
+
+const hasDynamicConfig = computed(() => {
+  const info = appInfoQuery.data.value as
+    | { response?: { enabledFeatures?: string[] } }
+    | undefined;
+  return Boolean(info?.response?.enabledFeatures?.includes('DYNAMIC_CONFIG'));
+});
 
 const clusterPaths = (name: string) => ({
   brokers: `/clusters/${encodeURIComponent(name)}/brokers`,
@@ -135,7 +154,7 @@ const clusterPaths = (name: string) => ({
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.KAFKA_ACL_VIEW) || hasFeature(cluster.name, ClusterFeaturesEnum.KAFKA_ACL_EDIT)">
                 <router-link :to="clusterPaths(cluster.name).acl" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).acl) }">ACL</router-link>
               </li>
-              <li>
+              <li v-if="hasDynamicConfig">
                 <router-link :to="clusterPaths(cluster.name).config" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).config) }">Config</router-link>
               </li>
             </ul>

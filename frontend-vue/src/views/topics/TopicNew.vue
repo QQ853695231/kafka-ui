@@ -15,7 +15,7 @@ const form = reactive({
   partitions: Number(route.query.partitionCount) || 1,
   replicationFactor: Number(route.query.replicationFactor) || 1,
   minInSyncReplicas: Number(route.query.inSyncReplicas) || 1,
-  cleanupPolicy: String(route.query.cleanUpPolicy || 'Delete'),
+  cleanupPolicy: String(route.query.cleanUpPolicy || 'delete'),
   retentionMs: 604800000,
   maxMessageBytes: 1048588,
   customParams: [] as { name: string; value: string }[],
@@ -120,9 +120,9 @@ function cancel() {
         <el-col :span="6">
           <el-form-item label="Cleanup policy">
             <el-select v-model="form.cleanupPolicy">
-              <el-option label="Delete" value="Delete" />
-              <el-option label="Compact" value="Compact" />
-              <el-option label="Compact,Delete" value="Compact,Delete" />
+              <el-option label="Delete" value="delete" />
+              <el-option label="Compact" value="compact" />
+              <el-option label="Compact,Delete" value="compact,delete" />
             </el-select>
           </el-form-item>
         </el-col>

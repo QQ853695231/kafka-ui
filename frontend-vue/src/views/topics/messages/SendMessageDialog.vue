@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
-import type { CreateTopicMessage, TopicSerdeSuggestion } from '@/generated-sources';
+import type { CreateTopicMessage } from '@/generated-sources';
 import { messagesApiClient } from '@/api/client';
 
 const props = defineProps<{
@@ -19,49 +19,63 @@ const visible = computed({
   set: (value: boolean) => emit('update:modelValue', value),
 });
 
+interface SerdeOption {
+  name: string;
+  preferred?: boolean;
+}
+
 const form = reactive({
   partition: undefined as number | undefined,
   key: '',
   value: '',
   headers: '',
-  keySerde: '',
-  valueSerde: '',
+  keySerde: 'String',
+  valueSerde: 'String',
 });
 
+const keySerdeOptions = ref<SerdeOption[]>([]);
+const valueSerdeOptions = ref<SerdeOption[]>([]);
 const sending = ref(false);
 
-const serdesQuery = watch(visible, (open) => {
+function pickPreferred(options: SerdeOption[]): string {
+  const preferred = options.find((o) => o.preferred);
+  return preferred?.name || options[0]?.name || 'String';
+}
+
+async function loadSerdes() {
+  try {
+    const response = (await messagesApiClient.getSerdes({
+      clusterName: props.clusterName,
+      topicName: props.topicName,
+      use: 'SERIALIZE' as never,
+    })) as unknown as { key?: SerdeOption[]; value?: SerdeOption[] };
+    keySerdeOptions.value = response?.key || [];
+    valueSerdeOptions.value = response?.value || [];
+    form.keySerde = pickPreferred(keySerdeOptions.value);
+    form.valueSerde = pickPreferred(valueSerdeOptions.value);
+  } catch {
+    // serdes endpoint is optional
+  }
+}
+
+watch(visible, (open) => {
   if (open) {
     form.partition = props.initialMessage?.partition ?? undefined;
     form.key = props.initialMessage?.key ?? '';
     form.value = props.initialMessage?.value ?? '';
+    form.headers = '';
+    loadSerdes();
   }
 });
 
-const serdes = ref<TopicSerdeSuggestion | undefined>(undefined);
-void serdes;
-
-async function loadSerdes() {
+function parseHeaders(): Record<string, string> {
+  if (!form.headers.trim()) return {};
   try {
-    const [keySerdes, valueSerdes] = await Promise.all([
-      messagesApiClient.getSerdes({
-        clusterName: props.clusterName,
-        topicName: props.topicName,
-        use: 'SERIALIZE' as never,
-      }),
-      messagesApiClient.getSerdes({
-        clusterName: props.clusterName,
-        topicName: props.topicName,
-        use: 'SERIALIZE' as never,
-      }),
-    ]);
-    void keySerdes;
-    void valueSerdes;
+    return JSON.parse(form.headers);
   } catch {
-    // serdes endpoint optional
+    throw new Error('Headers must be a valid JSON object');
   }
 }
-void loadSerdes;
 
 async function send() {
   if (!form.value) {
@@ -70,12 +84,15 @@ async function send() {
   }
   sending.value = true;
   try {
-    const entry = {
+    const headers = parseHeaders();
+    const entry: CreateTopicMessage = {
+      partition: form.partition ?? 0,
       key: form.key || undefined,
       value: form.value,
-      headers: {},
-      ...(form.partition !== undefined ? { partition: form.partition } : {}),
-    } as CreateTopicMessage;
+      headers,
+      keySerde: form.keySerde || undefined,
+      valueSerde: form.valueSerde || undefined,
+    };
     await messagesApiClient.sendTopicMessages({
       clusterName: props.clusterName,
       topicName: props.topicName,
@@ -101,6 +118,32 @@ async function send() {
     :close-on-click-modal="false"
   >
     <el-form label-position="top">
+      <el-row :gutter="12">
+        <el-col :span="12">
+          <el-form-item label="Value serde">
+            <el-select v-model="form.valueSerde" style="width: 100%">
+              <el-option
+                v-for="o in valueSerdeOptions"
+                :key="o.name"
+                :label="o.name"
+                :value="o.name"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="Key serde">
+            <el-select v-model="form.keySerde" style="width: 100%">
+              <el-option
+                v-for="o in keySerdeOptions"
+                :key="o.name"
+                :label="o.name"
+                :value="o.name"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
       <el-form-item label="Partition">
         <el-select
           v-model="form.partition"

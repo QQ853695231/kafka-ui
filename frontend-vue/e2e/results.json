@@ -1,0 +1,67 @@
+{
+  "base": "http://localhost:3001",
+  "total": 10,
+  "passed": 10,
+  "results": [
+    {
+      "id": "V-01",
+      "name": "dashboard renders with cluster table",
+      "status": "PASS",
+      "note": "cluster test-kafka listed on dashboard"
+    },
+    {
+      "id": "V-02",
+      "name": "sidebar cluster menu gating (features)",
+      "status": "PASS",
+      "note": "Brokers/Topics/Consumers visible; Config hidden (no dynamic config)"
+    },
+    {
+      "id": "V-03",
+      "name": "brokers list shows broker 1",
+      "status": "PASS",
+      "note": "broker row with host visible"
+    },
+    {
+      "id": "V-04",
+      "name": "create topic via form",
+      "status": "PASS",
+      "note": "topic vue-e2e-347303 created and overview opened"
+    },
+    {
+      "id": "V-05",
+      "name": "topic overview metrics and partitions",
+      "status": "PASS",
+      "note": "overview metrics + partition table visible"
+    },
+    {
+      "id": "V-06",
+      "name": "produce message via dialog",
+      "status": "PASS",
+      "note": "message produced through dialog (no error toast observed)"
+    },
+    {
+      "id": "V-07",
+      "name": "messages: earliest mode fetch shows message",
+      "status": "PASS",
+      "note": "produced message visible in the stream table"
+    },
+    {
+      "id": "V-08",
+      "name": "topic settings configs table",
+      "status": "PASS",
+      "note": "topic configs listed with source columns"
+    },
+    {
+      "id": "V-09",
+      "name": "consumer groups page (empty state)",
+      "status": "PASS",
+      "note": "consumer groups table loads"
+    },
+    {
+      "id": "V-10",
+      "name": "schema registry nav hidden without SR",
+      "status": "PASS",
+      "note": "SR menu correctly hidden (feature not configured)"
+    }
+  ]
+}

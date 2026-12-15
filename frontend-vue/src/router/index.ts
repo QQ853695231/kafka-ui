@@ -29,7 +29,7 @@ export const routes: RouteRecordRaw[] = [
           { path: '', redirect: { name: 'brokers' } },
           {
             path: 'brokers',
-            component: () => import('@/views/brokers/BrokersList.vue'),
+            component: () => import('@/views/common/Outlet.vue'),
             children: [
               { path: '', name: 'brokers', component: () => import('@/views/brokers/BrokersList.vue') },
               {
@@ -45,7 +45,7 @@ export const routes: RouteRecordRaw[] = [
           },
           {
             path: 'all-topics',
-            component: () => import('@/views/topics/TopicsList.vue'),
+            component: () => import('@/views/common/Outlet.vue'),
             children: [
               { path: '', name: 'topics', component: () => import('@/views/topics/TopicsList.vue') },
               { path: 'create-new-topic', name: 'topic-new', component: () => import('@/views/topics/TopicNew.vue') },
@@ -68,12 +68,12 @@ export const routes: RouteRecordRaw[] = [
           },
           {
             path: 'consumer-groups',
-            component: () => import('@/views/consumer-groups/ConsumerGroupsList.vue'),
+            component: () => import('@/views/common/Outlet.vue'),
             children: [
               { path: '', name: 'consumer-groups', component: () => import('@/views/consumer-groups/ConsumerGroupsList.vue') },
               {
                 path: ':consumerGroupId',
-                component: () => import('@/views/consumer-groups/ConsumerGroupDetails.vue'),
+                component: () => import('@/views/common/Outlet.vue'),
                 children: [
                   { path: '', name: 'consumer-group-details', component: () => import('@/views/consumer-groups/ConsumerGroupDetails.vue') },
                   { path: 'reset-offsets', name: 'consumer-group-reset-offsets', component: () => import('@/views/consumer-groups/ConsumerGroupResetOffsets.vue') },
@@ -83,18 +83,24 @@ export const routes: RouteRecordRaw[] = [
           },
           {
             path: 'schemas',
-            component: () => import('@/views/schemas/SchemasList.vue'),
+            component: () => import('@/views/common/Outlet.vue'),
             children: [
               { path: '', name: 'schemas', component: () => import('@/views/schemas/SchemasList.vue') },
               { path: 'create-new', name: 'schema-new', component: () => import('@/views/schemas/SchemaNew.vue') },
-              { path: ':subject', name: 'schema-details', component: () => import('@/views/schemas/SchemaDetails.vue') },
-              { path: ':subject/edit', name: 'schema-edit', component: () => import('@/views/schemas/SchemaEdit.vue') },
-              { path: ':subject/compare', name: 'schema-compare', component: () => import('@/views/schemas/SchemaCompare.vue') },
+              {
+                path: ':subject',
+                component: () => import('@/views/common/Outlet.vue'),
+                children: [
+                  { path: '', name: 'schema-details', component: () => import('@/views/schemas/SchemaDetails.vue') },
+                  { path: 'edit', name: 'schema-edit', component: () => import('@/views/schemas/SchemaEdit.vue') },
+                  { path: 'compare', name: 'schema-compare', component: () => import('@/views/schemas/SchemaCompare.vue') },
+                ],
+              },
             ],
           },
           {
             path: 'kafka-connect',
-            component: () => import('@/views/connect/Connect.vue'),
+            component: () => import('@/views/common/Outlet.vue'),
             children: [
               { path: '', name: 'connect', component: () => import('@/views/connect/Connect.vue') },
               { path: 'connectors', name: 'connectors', component: () => import('@/views/connect/ConnectorsList.vue') },
@@ -114,7 +120,7 @@ export const routes: RouteRecordRaw[] = [
           },
           {
             path: 'ksqldb',
-            component: () => import('@/views/ksqldb/KsqlDb.vue'),
+            component: () => import('@/views/common/Outlet.vue'),
             children: [
               { path: '', redirect: 'query' },
               { path: 'query', name: 'ksql-query', component: () => import('@/views/ksqldb/KsqlQuery.vue') },
@@ -124,7 +130,7 @@ export const routes: RouteRecordRaw[] = [
           },
           {
             path: 'acl',
-            component: () => import('@/views/acl/AclPage.vue'),
+            component: () => import('@/views/common/Outlet.vue'),
             children: [
               { path: '', name: 'acls', component: () => import('@/views/acl/AclPage.vue') },
               { path: 'create-new-acl', name: 'acl-new', component: () => import('@/views/acl/AclNew.vue') },
