@@ -3,13 +3,13 @@ import { reactive, ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { appConfigApiClient } from '@/api/client';
-import type { ClusterConfigFormValues } from './types';
+import type { ClusterConfigFormModel } from './types';
 import { CLUSTER_CONFIG_FORM_DEFAULTS } from './types';
 import { transformFormDataToPayload } from './utils/transformFormDataToPayload';
 
 const props = defineProps<{
   hasCustomConfig?: boolean;
-  initialValues?: Partial<ClusterConfigFormValues>;
+  initialValues?: Partial<ClusterConfigFormModel>;
 }>();
 
 const router = useRouter();
@@ -30,7 +30,7 @@ const AUTH_METHODS = [
   'mTLS',
 ];
 
-const form = reactive<ClusterConfigFormValues>({
+const form = reactive<ClusterConfigFormModel>({
   name: '',
   readOnly: false,
   ...CLUSTER_CONFIG_FORM_DEFAULTS,
@@ -44,10 +44,10 @@ const form = reactive<ClusterConfigFormValues>({
   },
   schemaRegistry: { isActive: '', isAuth: false, url: '', username: '', password: '' },
   ksql: { isActive: '', isAuth: false, url: '', username: '', password: '' },
-  metrics: { isActive: '', type: '', port: '' },
+  metrics: { isActive: '', type: '', port: '', isAuth: false, username: '', password: '' },
   customAuth: {},
   ...props.initialValues,
-} as ClusterConfigFormValues);
+} as ClusterConfigFormModel);
 
 const formRef = ref();
 const rules = {
@@ -93,7 +93,11 @@ async function submit() {
 
   submitting.value = true;
   try {
-    const cluster = transformFormDataToPayload(form);
+    const normalized: ClusterConfigFormModel = {
+      ...form,
+      bootstrapServers: form.bootstrapServers ?? [{ host: '', port: '' }],
+    };
+    const cluster = transformFormDataToPayload(normalized);
     const existingConfig = await fetchCurrentConfig();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const cfg = existingConfig as unknown as Record<string, any>;

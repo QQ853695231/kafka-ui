@@ -1,5 +1,5 @@
 import type {
-  ClusterConfigFormValues,
+  ClusterConfigFormModel,
   Serde,
 } from '../types';
 import { getJaasConfig, type JaasMethodName } from './getJaasConfig';
@@ -46,7 +46,7 @@ const transformSerdeProperties = (properties: Serde['properties']) => {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const transformFormDataToPayload = (data: ClusterConfigFormValues): any => {
+export const transformFormDataToPayload = (data: ClusterConfigFormModel): Record<string, unknown> => {
   const config: Record<string, unknown> = {
     name: data.name,
     bootstrapServers: data.bootstrapServers

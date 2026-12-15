@@ -100,3 +100,46 @@ export type ClusterConfigFormValues = {
 export const CLUSTER_CONFIG_FORM_DEFAULTS: Partial<ClusterConfigFormValues> = {
   bootstrapServers: [{ host: '', port: '' }],
 };
+
+export type ClusterConfigFormModel = {
+  name: string;
+  readOnly: boolean;
+  bootstrapServers: BootstrapServer[];
+  truststore: { location: string; password: string };
+  auth: {
+    isActive: string;
+    method: AuthMethod;
+    securityProtocol: SecurityProtocol;
+    props: Record<string, string>;
+    keystore: { location: string; password: string };
+  };
+  schemaRegistry: {
+    isActive: string;
+    isAuth: boolean;
+    url: string;
+    username: string;
+    password: string;
+    keystore?: { location: string; password: string };
+  };
+  ksql: {
+    isActive: string;
+    isAuth: boolean;
+    url: string;
+    username: string;
+    password: string;
+    keystore?: { location: string; password: string };
+  };
+  metrics: {
+    isActive: string;
+    type: string;
+    port: string;
+    isAuth: boolean;
+    username: string;
+    password: string;
+    keystore?: { location: string; password: string };
+  };
+  serde: Serde[];
+  kafkaConnect: KafkaConnectEntry[];
+  customAuth: Record<string, string>;
+  masking: MaskingEntry[];
+};

@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import { appConfigApiClient } from '@/api/client';
 import ClusterConfigForm from '@/widgets/ClusterConfigForm/index.vue';
-import type { ClusterConfigFormValues } from '@/widgets/ClusterConfigForm/types';
+import type { ClusterConfigFormModel } from '@/widgets/ClusterConfigForm/types';
 
 const route = useRoute();
 const clusterName = computed(() => String(route.params.clusterName));
@@ -40,7 +40,7 @@ const initialValues = computed(() => {
       };
     });
 
-  const values: Partial<ClusterConfigFormValues> = {
+  const values: Partial<ClusterConfigFormModel> = {
     name: c.name,
     readOnly: Boolean(c.readOnly),
     bootstrapServers: bootstrapServers.length ? bootstrapServers : [{ host: '', port: '' }],
