@@ -155,7 +155,7 @@
 | F-9.3 | 删除 ACL | ACLPage | DONE(代码) | 未测 |
 | F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | DONE(代码) | 未测 |
 | F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | DONE(代码) | 未测 |
-| F-9.6 | 审计日志页面（若旧 UI 有入口；否则仅确认旧 UI 无此页） | 待核对 | DONE(代码) | 未测 |
+| F-9.6 | 审计日志页面（若旧 UI 有入口；否则仅确认旧 UI 无此页） | 待核对 | N/A | grep 证实旧 UI 无审计页面（仅 permissions.ts 里 AUDIT 资源类型枚举，无页面/路由/入口） |
 
 ### S10 监控指标
 | ID | 功能点 | 参照 | 状态 | 验证 |
@@ -167,7 +167,7 @@
 ### S11 系统设置/配置向导
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-11.1 | 应用级动态配置页（GET/PUT /api/config、validated 校验、run 重启项） | ApplicationConfig* | DONE(代码) | 未测 |
+| F-11.1 | 应用级动态配置页（GET/PUT /api/config、validated 校验、run 重启项） | ApplicationConfig* | N/A | grep 证实旧 UI 无应用级配置页（该 API 仅服务端/CLI 用）；后端能力不涉及前端页面 |
 | F-11.2 | Cluster config 页（集群配置编辑→POST /api/clusters） | ClusterPage/ClusterConfigPage | DONE(代码) | ✅（cluster config 路由/页面渲染（T-03）） |
 | F-11.3 | 配置向导（首次使用创建集群，即 create-new-cluster 表单复用） | ClusterConfigForm | DONE(代码) | 未测 |
 | F-11.4 | Version 组件（git commit 链接） | components/Version | DONE(代码) | 未测 |
@@ -179,7 +179,7 @@
 | F-12.2 | 404/403 错误页 | ErrorPage | DONE(代码) | DONE | ✅  
 | F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | DONE(代码) | 未测 |
 | F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | ✅（amd64+arm64 构建并运行：旧 / 与新 /new-ui/ 均 200+渲染，容器网络内 Kafka ONLINE+全 feature） |
-| F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | DONE(代码) | 未测 |
+| F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | N/A | grep 证实旧 UI 前端无任何 MCP 页面/入口 |
 
 ## D. 变更纪律
 
