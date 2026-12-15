@@ -8,9 +8,11 @@
 # target platform with:
 #   docker buildx build --platform linux/amd64  -f Dockerfile.vue -t <image>:amd64 .
 #   docker buildx build --platform linux/arm64  -f Dockerfile.vue -t <image>:arm64 .
-# (no RUN steps are executed per-platform, so QEMU is not required)
+# (only the small apk/adduser RUN steps run per-platform; Gradle/frontend
+#  builds are never emulated)
 
-ARG BASE_IMAGE=azul-zulu:25.38-25.0.5.1-jre-headless-alpine3.23@sha256:668eb9149588e2b0321fac071c254626087c7d373f574d395954cfa6d4aa50db
+# multi-arch index resolves the right variant per target platform
+ARG BASE_IMAGE=eclipse-temurin:25-jre-alpine
 
 FROM ${BASE_IMAGE}
 
