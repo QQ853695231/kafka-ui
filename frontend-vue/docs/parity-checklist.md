@@ -94,7 +94,7 @@
 | F-3.9 | Topic consumer-groups 视图 | Topic/ConsumerGroups | DONE(代码) | ✅（topic consumer-groups 页签渲染（真实后端）） |
 | F-3.10 | Topic ACLs 视图 | Topic/Acls | DONE(代码) | ✅（topic acls 页签渲染（真实后端，后端 ACL 500 属环境限制）） |
 | F-3.11 | Topic connectors 视图（写该 topic 的 connectors） | Topic/Connectors | DONE(代码) | ✅（topic connectors 页签渲染（真实后端）） |
-| F-3.12 | Clone/Copy topic（跨集群 copy） | Topics/copy | DEV(占位页) | 未测 |
+| F-3.12 | Clone/Copy topic（同集群 copy：预填表单→新 topic） | Topics/copy | DONE(代码) | ✅（列表行 Copy 链接→预填 Copy 表单→Create copy 成功；真实后端。注：老 UI 的 copy 也是同集群预填表单，无跨集群数据拷贝） |
 | F-3.13 | CSV 导出 | List | DONE(代码) | ✅（topics 列表 CSV 导出下载实测（download 事件）） |
 | F-3.14 | active producers 视图 | Overview 区域 | DONE(代码) | 未测 |
 

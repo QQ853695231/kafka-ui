@@ -51,7 +51,7 @@ export const routes: RouteRecordRaw[] = [
             children: [
               { path: '', name: 'topics', component: () => import('@/views/topics/TopicsList.vue') },
               { path: 'create-new-topic', name: 'topic-new', component: () => import('@/views/topics/TopicNew.vue') },
-              { path: 'copy', name: 'topic-copy', component: () => import('@/views/topics/TopicCopy.vue') },
+              { path: 'copy', name: 'topic-copy', component: () => import('@/views/topics/TopicNew.vue') },
               {
                 path: ':topicName',
                 component: () => import('@/views/topics/TopicLayout.vue'),

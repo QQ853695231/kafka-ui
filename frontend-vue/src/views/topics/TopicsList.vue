@@ -138,6 +138,13 @@ function topicsApiClientCsv() {
           >
             {{ row.name }}
           </router-link>
+          <router-link
+            class="topic-copy-link"
+            :to="`/clusters/${clusterName}/all-topics/copy?name=${encodeURIComponent(row.name)}&partitionCount=${row.partitions?.count ?? 1}&replicationFactor=${row.replicationFactor ?? 1}`"
+            title="Copy topic settings into a new topic"
+          >
+            Copy
+          </router-link>
         </template>
       </el-table-column>
       <el-table-column
@@ -203,6 +210,11 @@ function topicsApiClientCsv() {
 }
 .topics-search {
   max-width: 320px;
+}
+.topic-copy-link {
+  margin-left: 8px;
+  font-size: 12px;
+  opacity: 0.7;
 }
 .topic-link {
   color: var(--el-color-primary);
