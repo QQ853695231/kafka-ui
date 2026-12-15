@@ -1,0 +1,22 @@
+html,
+body {
+  height: 100%;
+}
+
+/* Compact admin look matching the legacy UI density */
+.el-table {
+  --el-table-header-bg-color: var(--el-fill-color-light);
+}
+
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.page-section {
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 4px;
+  padding: 12px;
+}

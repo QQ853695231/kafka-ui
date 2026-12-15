@@ -1,0 +1,8 @@
+node_modules/
+build/
+dist/
+src/generated-sources/
+auto-imports.d.ts
+components.d.ts
+*.local
+.DS_Store

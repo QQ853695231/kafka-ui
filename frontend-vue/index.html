@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="icon"
+      href="assets/favicon.svg"
+      type="image/svg+xml"
+    />
+    <title>Kafbat UI (Element Plus)</title>
+    <script type="text/javascript">
+      // Replaced at serve time by the backend with the deployment base path
+      // (context path + /new-ui). Kept in sync with VueStaticController.
+      window.__newUiBase = 'NEWUI-BASE-PATH';
+      window.__assetsPathBuilder = function (importer) {
+        return window.__newUiBase + '/' + importer;
+      };
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
