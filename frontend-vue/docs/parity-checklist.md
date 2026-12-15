@@ -78,7 +78,7 @@
 | F-2.1 | Dashboard 集群列表表（名称/版本/broker 数/topic 数/分区数/生产速率/消费速率）+ 只读标记 | Dashboard | DONE(代码) | DONE | ✅  
 | F-2.2 | 集群行操作：删除集群（动态配置）、跳转 | Dashboard/ClusterTableActionsCell | DONE(代码) | DONE | ✅  
 | F-2.3 | 创建集群表单（bootstrapServers、name、SR/Connect/ksqlDB/metrics/高级配置、校验、提交→POST /api/clusters） | widgets/ClusterConfigForm | DONE(代码) | ✅（创建集群表单实测：填表→Add cluster→动态配置重启→Dashboard 列出（CF-01）） |
-| F-2.4 | /api/info 展示（build info、系统主题等） | lib/hooks/api/appInfo | DONE(代码) | 未测 |
+| F-2.4 | /api/info 展示（build info、系统主题等） | lib/hooks/api/appInfo | DONE(代码) | ✅（/api/info 消费实测：头部 Version 组件显示 commitId+构建时间（V-14b）） |
 
 ### S3 Topic 管理
 | ID | 功能点 | 参照 | 状态 | 验证 |
@@ -117,8 +117,8 @@
 | F-5.1 | CG 列表（search/state 过滤、lag、members、分页、CSV） | ConsumerGroups/List | DONE(代码) | DONE | ✅  
 | F-5.2 | CG 详情（topic-partition-offsets 表、lag 高亮、members 表） | ConsumerGroups/Details | DONE(代码) | DONE | ✅  
 | F-5.3 | 重置 offsets（LSO/时间戳/最新/最早/偏移量/组内 topic 选择、执行 POST offsets） | ConsumerGroups/ResetOffsets | DONE(代码) | ✅（reset offsets 页渲染含 topic/方法选择器（V-13）；实际执行未测） |
-| F-5.4 | 删除 CG | Details | DONE(代码) | 未测 |
-| F-5.5 | topic 维度 CG 列表 | Topic/ConsumerGroups | DONE(代码) | 未测 |
+| F-5.4 | 删除 CG | Details | DONE(代码) | ✅（consumer group 详情页 Delete group 实测（真实消费组删除后回列表，G-01）） |
+| F-5.5 | topic 维度 CG 列表 | Topic/ConsumerGroups | DONE(代码) | ✅（topic 维度消费组列表=F-3.9 页签（实测渲染）） |
 
 ### S6 Schema Registry
 | ID | 功能点 | 参照 | 状态 | 验证 |
