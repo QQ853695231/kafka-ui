@@ -303,6 +303,15 @@ a:hover {
   color: var(--el-text-color-primary);
 }
 
+// section headings inside a page: one step down, same voice
+h3.section-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--el-text-color-primary);
+}
+
 // visible focus ring for keyboard users
 .el-button:focus-visible,
 .el-input__inner:focus-visible,

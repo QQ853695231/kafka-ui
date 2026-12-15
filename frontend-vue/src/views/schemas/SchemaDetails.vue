@@ -86,7 +86,7 @@ function goTo(path: string) {
 
     <div class="schema-columns">
       <div class="schema-columns__versions">
-        <h3>Versions</h3>
+        <h3 class="section-title">Versions</h3>
         <el-table
           :data="versions"
           v-loading="versionsQuery.isLoading.value"
@@ -106,7 +106,7 @@ function goTo(path: string) {
       </div>
 
       <div class="schema-columns__content">
-        <h3>Schema {{ selectedVersion === null ? '(latest)' : `(v${selectedVersion})` }}</h3>
+        <h3 class="section-title">Schema {{ selectedVersion === null ? '(latest)' : `(v${selectedVersion})` }}</h3>
         <el-descriptions :column="2" border size="small" class="schema-meta">
           <el-descriptions-item label="ID">{{ currentSchema?.id }}</el-descriptions-item>
           <el-descriptions-item label="Type">{{ currentSchema?.schemaType ?? 'AVRO' }}</el-descriptions-item>

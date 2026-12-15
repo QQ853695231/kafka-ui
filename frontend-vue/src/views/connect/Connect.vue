@@ -37,7 +37,7 @@ const connectors = computed(
 
 <template>
   <div class="page-container">
-    <h3>Kafka Connect clusters</h3>
+    <h3 class="section-title">Kafka Connect clusters</h3>
     <el-table :data="connectsQuery.data.value || []" v-loading="connectsQuery.isLoading.value">
       <el-table-column prop="name" label="Name" min-width="160" />
       <el-table-column prop="address" label="Address" min-width="220" />
@@ -47,7 +47,7 @@ const connectors = computed(
       <el-table-column prop="failedTasksCount" label="Failed tasks" width="140" />
     </el-table>
 
-    <h3 class="connectors-title">All connectors</h3>
+    <h3 class="section-title connectors-title">All connectors</h3>
     <el-table :data="connectors" v-loading="connectorsQuery.isLoading.value">
       <el-table-column prop="connect" label="Connect" min-width="150" />
       <el-table-column prop="name" label="Connector" min-width="200" />

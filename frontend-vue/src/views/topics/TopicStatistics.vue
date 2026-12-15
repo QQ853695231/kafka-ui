@@ -134,7 +134,7 @@ const totalStats = computed(() => {
     />
 
     <template v-if="result">
-      <h3>Overall</h3>
+      <h3 class="section-title">Overall</h3>
       <el-descriptions v-if="totalStats" :column="3" border size="small">
         <el-descriptions-item label="Total messages">
           {{ formatNumber(totalStats?.totalMsgsScanned) }}
@@ -147,7 +147,7 @@ const totalStats = computed(() => {
         </el-descriptions-item>
       </el-descriptions>
 
-      <h3>Partitions</h3>
+      <h3 class="section-title">Partitions</h3>
       <el-table :data="partitionRows">
         <el-table-column label="Partition" width="120">
           <template #default="{ row }">{{ row.partition ?? row.partitionId }}</template>

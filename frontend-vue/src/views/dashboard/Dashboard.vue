@@ -106,14 +106,14 @@ function openCluster(name: string) {
 
     <div class="dashboard-metrics">
       <div class="dashboard-metric">
-        <el-tag type="success" size="small">Online</el-tag>
+        <span class="ui-dot ui-dot--online"></span>
+        <span class="dashboard-metric__label">Online</span>
         <span class="dashboard-metric__value">{{ onlineCount }}</span>
-        <span class="dashboard-metric__label">clusters</span>
       </div>
       <div class="dashboard-metric">
-        <el-tag type="info" size="small">Offline</el-tag>
+        <span class="ui-dot"></span>
+        <span class="dashboard-metric__label">Offline</span>
         <span class="dashboard-metric__value">{{ offlineCount }}</span>
-        <span class="dashboard-metric__label">clusters</span>
       </div>
     </div>
 
@@ -184,27 +184,33 @@ function openCluster(name: string) {
 <style scoped>
 .page-title {
   margin: 0;
-  font-size: 20px;
 }
 .dashboard-metrics {
   display: flex;
-  gap: 16px;
+  gap: 12px;
 }
 .dashboard-metric {
   background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 4px;
+  border: 1px solid var(--ui-hairline);
+  border-radius: 12px;
   padding: 10px 16px;
   display: flex;
   align-items: baseline;
   gap: 8px;
 }
+.dashboard-metric .ui-dot {
+  align-self: center;
+}
 .dashboard-metric__value {
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
 }
 .dashboard-metric__label {
   color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 .dashboard-toolbar {
   display: flex;
