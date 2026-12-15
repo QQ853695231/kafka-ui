@@ -1,0 +1,186 @@
+# 功能对等清单 — frontend-vue（Vue3 + Element Plus）vs 旧 React UI
+
+- 基线：main @ 8682d6d0（kafbat/kafka-ui），分支 `element-plus`
+- 状态图例：`状态`: TODO / DEV / DONE；`验证`: 未测 / ✅（capy.browser 实测通过）/ ❌（实测失败，备注原因）
+- 验收标准：全部功能点 ≥95% 验证通过
+- 验证方式：本地后端（Gradle bootRun，Kafka=192.168.31.175:9092）+ Vite dev server 或构建产物，capy.browser 控制 Chrome 逐项操作验证；关键页面与旧 UI（同后端 8080 提供的 /ui/*）并排对照
+- 事实源：`contract-typespec/api/*.tsp`（API 契约）、`api/src/main/java/io/kafbat/ui/controller/`（17 controller）、旧前端 `frontend/src/`
+
+## 切片计划（建议顺序）
+
+| # | 切片 | 状态 |
+|---|------|------|
+| S0 | 环境准备（pnpm/JDK25/Gradle）+ 契约 TS 客户端生成 | 进行中 |
+| S1 | 应用骨架：路由/布局/主题/全局状态/集群上下文 | TODO |
+| S2 | 集群连接与总览（Dashboard + 集群配置表单） | TODO |
+| S3 | Topic 管理（列表/创建/编辑/删除/概览/统计/ACL/Connectors） | TODO |
+| S4 | 消息浏览/生产（流式 tailing/历史/区间、SerDe、CEL smart filter、发送/删除消息） | TODO |
+| S5 | Consumer Group（列表/详情/重置 offsets/删除） | TODO |
+| S6 | Schema Registry（列表/创建/版本/对比/兼容性/删除） | TODO |
+| S7 | Kafka Connect（connects/connectors 全流程） | TODO |
+| S8 | ksqlDB（query/tables/streams） | TODO |
+| S9 | ACL/RBAC/脱敏/审计相关 UI | TODO |
+| S10 | 监控指标看板（brokers metrics/graphs） | TODO |
+| S11 | 系统设置/配置向导（dynamic config、/api/info、应用级配置页） | TODO |
+| S12 | 其余（登录页、错误页、主题切换、timezone 等）+ Docker 双 UI 镜像 | TODO |
+
+---
+
+## A. 旧前端路由/页面枚举（frontend/src，事实源 lib/paths.ts + components/）
+
+入口 `/`、`/ui`、`/ui/clusters` → Dashboard；`/ui/clusters/create-new-cluster` → ClusterConfigForm；
+`/ui/clusters/:clusterName/**` → ClusterPage（默认重定向 brokers）：
+- `brokers`、`brokers/:id/configs`、`brokers/:id/metrics`
+- `all-topics`、`all-topics/create-new-topic`、`all-topics/copy`、`all-topics/:topicName/**`（settings/messages/consumer-groups/statistics/connectors/acls/edit）
+- `consumer-groups`、`consumer-groups/:consumerGroupID`、`.../reset-offsets`
+- `schemas`、`schemas/create-new`、`schemas/:subject`、`schemas/:subject/edit`、`schemas/:subject/compare`
+- `connects`、`kafka-connect`（= connects 列表视角）、`kafka-connect/connectors`、`kafka-connect/connectors/create-new`（集群级 create-new）、`connects/:connectName/connectors/:connectorName/**`（config/tasks/topics/edit）
+- `ksqldb`（query/tables/streams）
+- `acl`、`acl/create-new-acl`
+- `config`（动态配置，hasDynamicConfig 时）
+`/login` → AuthPage；`/403`、`/404` → ErrorPage
+
+页面目录：ACLPage、AuthPage、Brokers、ClusterPage(+ClusterConfigPage)、Connect、ConsumerGroups、Dashboard、ErrorPage、KsqlDb、Nav/NavBar(UserInfo/UserTimezone)、PageContainer、Schemas、Topics(List/New/Topic[Overview/Messages/SendMessage/Settings/Statistics/Edit/ConsumerGroups/Connectors/Acls]/shared)、Version、widgets/ClusterConfigForm。
+
+## B. 后端 API 全量枚举（TypeSpec 契约，16 域）
+
+- **clusters**（ClustersController）：GET /api/clusters；POST /api/clusters（updateClusterInfo 改动态配置）；GET /api/clusters/{n}/cache；GET /api/clusters/{n}/metrics；GET /api/clusters/{n}/stats
+- **config**（ApplicationConfigController）：GET /api/info；GET/PUT /api/config；PUT /api/config/run（重启项）；POST /api/config/validated；GET /api/config/relatedfiles；GET /api/config/authentication
+- **topics**（TopicsController）：GET /api/clusters/{c}/topics（分页/搜索/orderBy）；GET …/topics/csv；POST …/topics；GET /{t}/clone 的 POST…/topics；GET/POST/DELETE …/{t}/analysis；GET/POST/PATCH/DELETE …/{t}；GET/PATCH …/{t}/config；PATCH …/{t}/replications；PATCH …/{t}/partitions；GET …/{t}/activeproducers；GET …/{t}/connectors；GET …/{t}/acls
+- **messages**（MessagesController）：GET …/{t}/serdes；GET …/{t}/messages（V2 流式 SSE 风格 Flux）；DELETE …/{t}/messages（按 offsets 清除）；POST …/{t}/messages（发送）；POST …/{t}/smartfilters（CEL 测试）；PUT /api/smartfilters/testexecutions
+- **consumer-groups**（ConsumerGroupsController）：GET …/consumer-groups（分页）；GET …/paged；GET …/lag；GET/POST …/csv；GET/DELETE …/{id}；POST …/{id}/offsets（重置）；DELETE …/{id}/topics/{t}；GET …/topics/{t}/consumer-groups
+- **schemas**（SchemasController）：POST/GET …/schemas；GET …/schemas/compatibility（全局配置）；PUT …/compatibility；PUT …/{s}/compatibility；POST …/{s}/check；GET/DELETE …/{s}；GET/DELETE …/{s}/versions…、latest、DELETE version
+- **brokers**（BrokersController）：GET …/brokers；GET …/brokers/csv；GET …/{id}/configs；PUT …/{id}/configs/{name}；GET …/{id}/metrics；GET/PUT …/logdirs、PATCH …/{id}/logdirs
+- **acls**（AclsController）：GET/POST/DELETE …/acls、…/acls/csv；POST …/acls/consumer|producer|streamapp
+- **quotas**（ClientQuotasController）：GET/POST …/clientquotas；DELETE …/clientquotas（按 principals/constraints）
+- **kafka-connect**（KafkaConnectController）：GET …/connects（列表/详情）；GET …/connects/csv；GET …/{connect}/plugins；PUT …/{connect}/plugins/{plugin}/config/validate；GET …/connectors（全部）；GET …/connectors/csv；POST/GET …/{connect}/connectors；GET/DELETE …/{connect}/connectors/{c}；POST …/{c}/action/{action}（restart/pause/resume）；GET/PUT …/{c}/config；GET …/{c}/tasks；POST …/tasks/{id}/action/restart；DELETE …/{c}/offsets
+- **ksql**（KsqlController）：POST …/ksql（executeKsql）；GET …/ksql/v2（executeKsqlCommand 流式）；GET …/ksql/tables；GET …/ksql/streams；GET …/ksql/response（响应轮询）
+- **graphs**（GraphsController）：GET/POST …/graphs（dashboard 指标图数据）
+- **prometheus**（PrometheusExposeController）：GET /metrics、GET /metrics/{clusterName}
+- **static/auth**（StaticController/AuthenticationController/AuthorizationController）：GET /index.html、/manifest.json；GET /login；GET /api/authorization（当前用户角色）
+
+## C. 功能点矩阵（逐项验收）
+
+### S1 应用骨架
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-1.1 | 侧边导航 + 顶栏（logo/集群选择/用户信息/版本） | Nav/NavBar | TODO | 未测 |
+| F-1.2 | 明暗主题切换 + 持久化 | ThemeModeContext | TODO | 未测 |
+| F-1.3 | 路由结构对齐旧版（/new-ui/ 前缀 + 同构路径段） | paths.ts | TODO | 未测 |
+| F-1.4 | 全局错误 toast + 确认弹窗组件 | react-hot-toast/ConfirmModal | TODO | 未测 |
+| F-1.5 | API 客户端（generated-sources typescript-fetch 或等价封装）+ react-query 等价物（@tanstack/vue-query 或 Pinia 封装） | lib/hooks/api | TODO | 未测 |
+| F-1.6 | 用户时区设置（UserTimezone） | NavBar/UserTimezone | TODO | 未测 |
+
+### S2 集群连接与总览
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-2.1 | Dashboard 集群列表表（名称/版本/broker 数/topic 数/分区数/生产速率/消费速率）+ 只读标记 | Dashboard | TODO | 未测 |
+| F-2.2 | 集群行操作：删除集群（动态配置）、跳转 | Dashboard/ClusterTableActionsCell | TODO | 未测 |
+| F-2.3 | 创建集群表单（bootstrapServers、name、SR/Connect/ksqlDB/metrics/高级配置、校验、提交→POST /api/clusters） | widgets/ClusterConfigForm | TODO | 未测 |
+| F-2.4 | /api/info 展示（build info、系统主题等） | lib/hooks/api/appInfo | TODO | 未测 |
+
+### S3 Topic 管理
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-3.1 | Topic 列表：搜索/内部 topic 开关/分页/排序（partitions、size、offsets 等）/列显示 | Topics/List | TODO | 未测 |
+| F-3.2 | 创建 Topic（名称/分区/RF/命名规范校验/自定义 configs 高级面板） | Topics/New | TODO | 未测 |
+| F-3.3 | Topic 概览页（分区表：leader/replicas/minISR/size/offsets） | Topic/Overview | TODO | 未测 |
+| F-3.4 | Topic Settings 页（configs 只读/编辑、逐项 patch） | Topic/Settings | TODO | 未测 |
+| F-3.5 | Topic 编辑（名称只读、分区增加、RF 调整、config 修改、提交对比确认） | Topic/Edit | TODO | 未测 |
+| F-3.6 | 删除 Topic（确认框，name 输入校验） | List 行操作 | TODO | 未测 |
+| F-3.7 | 清空消息（clear messages，按 offsets） | List/Overview | TODO | 未测 |
+| F-3.8 | Topic 分析（analysis 触发/进度/结果直方图） | Topic/Statistics | TODO | 未测 |
+| F-3.9 | Topic consumer-groups 视图 | Topic/ConsumerGroups | TODO | 未测 |
+| F-3.10 | Topic ACLs 视图 | Topic/Acls | TODO | 未测 |
+| F-3.11 | Topic connectors 视图（写该 topic 的 connectors） | Topic/Connectors | TODO | 未测 |
+| F-3.12 | Clone/Copy topic（跨集群 copy） | Topics/copy | TODO | 未测 |
+| F-3.13 | CSV 导出 | List | TODO | 未测 |
+| F-3.14 | active producers 视图 | Overview 区域 | TODO | 未测 |
+
+### S4 消息浏览/生产
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-4.1 | 消息列表（V2 流式：/key/content/value、timestamp、partition/offset、value 渲染模式） | Topic/Messages | TODO | 未测 |
+| F-4.2 | 模式切换：Tail（实时尾随）/ Live Pages？/ 历史（Backward 分页）/ 时间范围（Range） | Messages | TODO | 未测 |
+| F-4.3 | 分区过滤（全部/单分区）、按 offset/time 起始 | Messages 筛选栏 | TODO | 未测 |
+| F-4.4 | SerDe 选择（key/value 各自、可用的反序列化器列表 GET serdes） | Messages | TODO | 未测 |
+| F-4.5 | 消息详情展开（metadata headers、可滚动 JSON、原始/转换视图切换） | Messages/Details | TODO | 未测 |
+| F-4.6 | CEL smart filter（输入过滤表达式、试运行 smartfilters/testexecutions、启用过滤） | Messages/Filter | TODO | 未测 |
+| F-4.7 | 发送消息（key/value/headers/partition、SerDe 选择、发送成功 toast） | Topic/SendMessage | TODO | 未测 |
+| F-4.8 | 删除消息（按分区+offsets 范围） | Messages | TODO | 未测 |
+| F-4.9 | 搜索/内容渲染（JSON 展开、base64/uuid 等 SerDe 渲染） | Messages | TODO | 未测 |
+
+### S5 Consumer Group
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-5.1 | CG 列表（search/state 过滤、lag、members、分页、CSV） | ConsumerGroups/List | TODO | 未测 |
+| F-5.2 | CG 详情（topic-partition-offsets 表、lag 高亮、members 表） | ConsumerGroups/Details | TODO | 未测 |
+| F-5.3 | 重置 offsets（LSO/时间戳/最新/最早/偏移量/组内 topic 选择、执行 POST offsets） | ConsumerGroups/ResetOffsets | TODO | 未测 |
+| F-5.4 | 删除 CG | Details | TODO | 未测 |
+| F-5.5 | topic 维度 CG 列表 | Topic/ConsumerGroups | TODO | 未测 |
+
+### S6 Schema Registry
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-6.1 | Schema 列表（分页/搜索、最新版本列） | Schemas/List | TODO | 未测 |
+| F-6.2 | 新建 Schema（subject/type(avro/json/protobuf)/schema 编辑器/兼容性校验/POST） | Schemas/New | TODO | 未测 |
+| F-6.3 | Schema 详情（latest 渲染 + 版本历史） | Schemas/Details | TODO | 未测 |
+| F-6.4 | 版本视图（选版本、查看 schema） | Details/Versions | TODO | 未测 |
+| F-6.5 | Edit（新版本提交/兼容性预检 /check） | Schemas/Edit | TODO | 未测 |
+| F-6.6 | Compare（版本 diff 视图） | Schemas/Compare | TODO | 未测 |
+| F-6.7 | 删除（latest/版本/subject 全删，确认框） | Details | TODO | 未测 |
+| F-6.8 | 兼容性配置（全局 GET/PUT compatibility、subject 级 PUT） | SchemaPage config | TODO | 未测 |
+
+### S7 Kafka Connect
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-7.1 | Connect clusters 列表（名称/地址/可用性） | Connect/ConnectClusters | TODO | 未测 |
+| F-7.2 | 全部 connectors 列表（跨 connect 聚合、状态徽标、CSV） | Connect/Connectors | TODO | 未测 |
+| F-7.3 | 新建 connector（plugin 选择/搜索、动态配置表单 validate、提交） | Connect/New | TODO | 未测 |
+| F-7.4 | Connector 详情（overview：状态/tasks/config；actions restart/pause/resume/restart task；edit config；topics 视图；delete） | Connect/Details | TODO | 未测 |
+
+### S8 ksqlDB
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-8.1 | ksql 执行编辑器（KSQL 语句、执行、流式结果表、响应轮询） | KsqlDb/Query | TODO | 未测 |
+| F-8.2 | Tables 列表 | KsqlDb/Tables | TODO | 未测 |
+| F-8.3 | Streams 列表 | KsqlDb/Streams | TODO | 未测 |
+
+### S9 ACL / RBAC / 脱敏 / 审计 UI
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-9.1 | ACL 列表（principal 搜索、按资源列、CSV） | ACLPage/List | TODO | 未测 |
+| F-9.2 | 创建 ACL（consumer/producer/streamapp 预设 + 原始 CSV POST） | ACLPage/New | TODO | 未测 |
+| F-9.3 | 删除 ACL | ACLPage | TODO | 未测 |
+| F-9.4 | RBAC 用户角色展示（/api/authorization → UserInfo 面板、无权限页面 403） | UserInfo/AuthContext | TODO | 未测 |
+| F-9.5 | 脱敏（masking）在消息浏览中的体现（后端能力，UI 无专用页） | — | TODO | 未测 |
+| F-9.6 | 审计日志页面（若旧 UI 有入口；否则仅确认旧 UI 无此页） | 待核对 | TODO | 未测 |
+
+### S10 监控指标
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-10.1 | Brokers 列表指标列（分区/leader/在线副本等来自 cluster stats） | Brokers/List | TODO | 未测 |
+| F-10.2 | Broker metrics 页（JMX/prometheus 指标卡+图，含 broker 详情） | Brokers/BrokerMetrics | TODO | 未测 |
+| F-10.3 | Graphs API 消费（clusters/{c}/graphs dashboard 图表） | GraphsController 前端用法 | TODO | 未测 |
+
+### S11 系统设置/配置向导
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-11.1 | 应用级动态配置页（GET/PUT /api/config、validated 校验、run 重启项） | ApplicationConfig* | TODO | 未测 |
+| F-11.2 | Cluster config 页（集群配置编辑→POST /api/clusters） | ClusterPage/ClusterConfigPage | TODO | 未测 |
+| F-11.3 | 配置向导（首次使用创建集群，即 create-new-cluster 表单复用） | ClusterConfigForm | TODO | 未测 |
+| F-11.4 | Version 组件（git commit 链接） | components/Version | TODO | 未测 |
+
+### S12 杂项 + 部署
+| ID | 功能点 | 参照 | 状态 | 验证 |
+|----|--------|------|------|------|
+| F-12.1 | 登录页（auth.type≠DISABLED 时；表单/跳转、/api/config/authentication） | AuthPage | TODO | 未测 |
+| F-12.2 | 404/403 错误页 | ErrorPage | TODO | 未测 |
+| F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | TODO | 未测 |
+| F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | TODO | 未测 |
+| F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | TODO | 未测 |
+
+## D. 变更纪律
+
+- 原 frontend/ 与 main 代码零改动；新增最小集成点逐项列于最终报告（预计：api 新增 Vue 静态资源服务文件、AbstractAuthSecurityConfig permit 列表加 /new-ui/**、必要时 build.gradle 增加打包开关）。
+- element-plus 分支小步提交；未获 Captain 许可不 push。
