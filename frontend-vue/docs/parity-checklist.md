@@ -10,8 +10,8 @@
 
 | # | 切片 | 状态 |
 |---|------|------|
-| S0 | 环境准备（pnpm/JDK25/Gradle）+ 契约 TS 客户端生成 | 进行中 |
-| S1 | 应用骨架：路由/布局/主题/全局状态/集群上下文 | TODO |
+| S0 | 环境准备（pnpm/JDK25/Gradle）+ 契约 TS 客户端生成 | DONE |
+| S1 | 应用骨架：路由/布局/主题/全局状态/集群上下文 | DONE(代码) |
 | S2 | 集群连接与总览（Dashboard + 集群配置表单） | TODO |
 | S3 | Topic 管理（列表/创建/编辑/删除/概览/统计/ACL/Connectors） | TODO |
 | S4 | 消息浏览/生产（流式 tailing/历史/区间、SerDe、CEL smart filter、发送/删除消息） | TODO |
