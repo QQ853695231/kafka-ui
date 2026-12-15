@@ -9,6 +9,7 @@ import {
   useTopicDetails,
   useUpdateTopic,
 } from '@/composables/topics';
+import { topicsApiClient } from '@/api/client';
 
 const route = useRoute();
 const router = useRouter();
@@ -59,11 +60,18 @@ const updateTopic = useUpdateTopic(clusterName, topicName);
 const increasePartitions = useIncreaseTopicPartitions(clusterName, topicName);
 
 async function apply() {
+  let currentPartitions = topicQuery.data.value?.partitionCount;
+  if (currentPartitions === undefined) {
+    // details may still be loading when the user acts fast; fetch directly
+    const details = await topicsApiClient.getTopicDetails({
+      clusterName: clusterName.value,
+      topicName: topicName.value,
+    });
+    currentPartitions = details.partitionCount;
+  }
   if (partitionsDelta.value > 0) {
     await ElMessageBox.confirm(
-      `Increase partitions from ${
-        topicQuery.data.value?.partitionCount
-      } to ${form.partitions}?`,
+      `Increase partitions from ${currentPartitions} to ${form.partitions}?`,
       'Confirmation',
       { type: 'warning' }
     );
