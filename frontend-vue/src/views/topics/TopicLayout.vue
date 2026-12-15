@@ -45,7 +45,9 @@ const tabs = computed(() => [
   ...(topicConnectorsCount.value > 0
     ? [{ name: 'connectors', label: 'Connectors', path: 'connectors' }]
     : []),
-  { name: 'edit', label: 'Edit', path: 'edit' },
+  ...(isReadOnly.value
+    ? []
+    : [{ name: 'edit', label: 'Edit', path: 'edit' }]),
 ]);
 
 const topicConnectorsQuery = useQuery({
@@ -142,13 +144,13 @@ provide('clusterName', clusterName);
       </div>
       <div class="topic-header__actions">
         <el-button
+          v-if="!isReadOnly"
           type="primary"
-          :disabled="isReadOnly"
           @click="produceDialogVisible = true"
         >
           Produce Message
         </el-button>
-        <el-dropdown :disabled="isReadOnly || Boolean(topic?.internal)">
+        <el-dropdown v-if="!isReadOnly && !Boolean(topic?.internal)">
           <el-button :disabled="isReadOnly || Boolean(topic?.internal)">
             Actions ▾
           </el-button>
