@@ -1,6 +1,12 @@
 import { createApp } from 'vue';
+import { ElMessage } from 'element-plus';
 import { createPinia } from 'pinia';
-import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query';
+import {
+  VueQueryPlugin,
+  QueryClient,
+  QueryCache,
+  MutationCache,
+} from '@tanstack/vue-query';
 import ElementPlus from 'element-plus';
 import 'element-plus/dist/index.css';
 import 'element-plus/theme-chalk/dark/css-vars.css';
@@ -16,6 +22,20 @@ const queryClient = new QueryClient({
       retry: 1,
     },
   },
+  queryCache: new QueryCache({
+    onError: (error) => {
+      const message =
+        (error as { message?: string }).message || 'Request failed';
+      ElMessage.error(message);
+    },
+  }),
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      const message =
+        (error as { message?: string }).message || 'Request failed';
+      ElMessage.error(message);
+    },
+  }),
 });
 
 const app = createApp(App);

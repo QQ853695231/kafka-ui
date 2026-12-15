@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/vue-query';
 import { ClusterFeaturesEnum } from '@/generated-sources';
 import { clustersApiClient } from '@/api/client';
 import { useSettingsStore } from '@/stores/settings';
+import UserInfo from '@/components/UserInfo.vue';
+import UserTimezone from '@/components/UserTimezone.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -75,6 +77,7 @@ const clusterPaths = (name: string) => ({
         <el-tag size="small" type="warning" effect="plain">Vue</el-tag>
       </div>
       <div class="app-header__actions">
+        <UserTimezone />
         <el-tooltip
           :content="settings.themeMode === 'dark' ? 'Light mode' : 'Dark mode'"
         >
@@ -82,6 +85,7 @@ const clusterPaths = (name: string) => ({
             {{ settings.themeMode === 'dark' ? '☀' : '☾' }}
           </el-button>
         </el-tooltip>
+        <UserInfo />
       </div>
     </el-header>
     <el-container class="app-body">
