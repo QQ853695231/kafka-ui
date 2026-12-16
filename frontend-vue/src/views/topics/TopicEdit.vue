@@ -9,8 +9,9 @@ import {
   useTopicDetails,
   useUpdateTopic,
 } from '@/composables/topics';
-import { topicsApiClient } from '@/api/client';
+import { topicsApiClient, clustersApiClient } from '@/api/client';
 import { useI18n } from 'vue-i18n';
+import { useQuery } from '@tanstack/vue-query';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -28,14 +29,26 @@ const configs = computed(
 
 const form = reactive({
   partitions: 1,
+  replicationFactor: 1,
   configs: {} as Record<string, string>,
 });
 
 const expandedEdit = ref(false);
 
+const clustersQuery = useQuery({
+  queryKey: ['clusters'],
+  queryFn: () => clustersApiClient.getClusters(),
+});
+const brokersCount = computed(
+  () =>
+    clustersQuery.data.value?.find((c) => c.name === clusterName.value)
+      ?.brokerCount ?? 0
+);
+
 function startEdit() {
   expandedEdit.value = true;
   form.partitions = topicQuery.data.value?.partitionCount ?? 1;
+  form.replicationFactor = topicQuery.data.value?.replicationFactor ?? 1;
   const initial: Record<string, string> = {};
   configs.value.forEach((c) => {
     initial[c.name] = c.value ?? '';
@@ -57,6 +70,90 @@ const editedConfigs = computed(() => {
 const partitionsDelta = computed(
   () => form.partitions - (topicQuery.data.value?.partitionCount ?? 0)
 );
+const currentRf = computed(() => topicQuery.data.value?.replicationFactor ?? 1);
+const rfDelta = computed(() => form.replicationFactor - currentRf.value);
+
+interface RfPreviewRow {
+  partition: number;
+  current: number[];
+  next: number[];
+}
+
+// client-side simulation of the backend greedy reassignment:
+// for every partition fill up to the target RF picking brokers with the
+// fewest total replicas that do not hold this partition yet
+const rfPreview = computed<RfPreviewRow[]>(() => {
+  if (rfDelta.value <= 0) return [];
+  const target = form.replicationFactor;
+  const rows: RfPreviewRow[] = [];
+  const usage = new Map<number, number>();
+  const partitions = (topicQuery.data.value?.partitions ?? [])
+    .slice()
+    .sort((a, b) => a.partition - b.partition);
+  const known = new Set<number>();
+  for (let id = 1; id <= brokersCount.value; id++) known.add(id);
+  partitions.forEach((p) =>
+    (p.replicas ?? []).forEach((r) => {
+      if (r.broker !== undefined) {
+        known.add(r.broker);
+        usage.set(r.broker, (usage.get(r.broker) ?? 0) + 1);
+      }
+    })
+  );
+  for (const p of partitions) {
+    const current = (p.replicas ?? [])
+      .map((r) => r.broker)
+      .filter((b): b is number => b !== undefined);
+    const next = [...current];
+    for (const broker of [...known].sort(
+      (a, b) => (usage.get(a) ?? 0) - (usage.get(b) ?? 0) || a - b
+    )) {
+      if (next.length >= target) break;
+      if (!next.includes(broker)) {
+        next.push(broker);
+        usage.set(broker, (usage.get(broker) ?? 0) + 1);
+      }
+    }
+    rows.push({ partition: p.partition, current, next });
+  }
+  return rows;
+});
+
+const rfApplicable = computed(
+  () =>
+    rfDelta.value > 0 &&
+    form.replicationFactor <= brokersCount.value &&
+    rfPreview.value.every((r) => r.next.length === form.replicationFactor)
+);
+
+async function applyRf() {
+  const from = currentRf.value;
+  const to = form.replicationFactor;
+  await ElMessageBox.confirm(
+    t('topics.edit.rfConfirm1', { name: topicName.value, from, to }),
+    t('common.confirm'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
+  );
+  await ElMessageBox.prompt(
+    t('topics.edit.rfConfirm2Prompt', { name: topicName.value }),
+    t('common.confirm'),
+    {
+      type: 'warning',
+      confirmButtonText: t('common.ok'),
+      cancelButtonText: t('common.cancel'),
+      inputValidator: (value: string) =>
+        value === topicName.value || t('topics.edit.rfConfirm2Mismatch'),
+    }
+  );
+  await topicsApiClient.changeReplicationFactor({
+    clusterName: clusterName.value,
+    topicName: topicName.value,
+    replicationFactorChange: { totalReplicationFactor: to },
+  });
+  ElMessage.success(t('topics.edit.rfChanged'));
+  topicQuery.refetch();
+}
+
 
 const updateTopic = useUpdateTopic(clusterName, topicName);
 const increasePartitions = useIncreaseTopicPartitions(clusterName, topicName);
@@ -73,8 +170,8 @@ async function apply() {
   }
   if (partitionsDelta.value > 0) {
     await ElMessageBox.confirm(
-      `Increase partitions from ${currentPartitions} to ${form.partitions}?`,
-      'Confirmation',
+      t('topics.edit.increaseConfirm', { from: currentPartitions, to: form.partitions }),
+      t('common.confirm'),
       { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
     );
     await increasePartitions.mutateAsync(form.partitions);
@@ -110,6 +207,44 @@ async function apply() {
           <span v-if="partitionsDelta > 0" class="edit-delta">
             {{ $t('topics.edit.partitionsAdded', { n: partitionsDelta }) }}
           </span>
+        </el-form-item>
+
+        <el-form-item :label="$t('topics.edit.replicationFactor')">
+          <el-input-number
+            v-model="form.replicationFactor"
+            :min="currentRf"
+            :max="brokersCount || undefined"
+          />
+          <span v-if="rfDelta > 0" class="edit-delta">
+            {{ $t('topics.edit.rfDeltaHint', { from: currentRf, to: form.replicationFactor }) }}
+          </span>
+          <el-alert
+            type="info"
+            :closable="false"
+            show-icon
+            class="rf-increase-only"
+          >
+            {{ $t('topics.edit.rfIncreaseOnly') }}
+          </el-alert>
+          <template v-if="rfDelta > 0">
+            <el-table :data="rfPreview" max-height="280" class="rf-preview">
+              <el-table-column prop="partition" :label="$t('topics.edit.rfPreviewPartition')" width="100" />
+              <el-table-column :label="$t('topics.edit.rfPreviewCurrent')" min-width="200">
+                <template #default="{ row }">{{ row.current.join(', ') }}</template>
+              </el-table-column>
+              <el-table-column :label="$t('topics.edit.rfPreviewNew')" min-width="200">
+                <template #default="{ row }">{{ row.next.join(', ') }}</template>
+              </el-table-column>
+            </el-table>
+            <el-button
+              type="primary"
+              class="rf-apply"
+              :disabled="!rfApplicable"
+              @click="applyRf"
+            >
+              {{ $t('topics.edit.applyRf') }}
+            </el-button>
+          </template>
         </el-form-item>
 
         <el-divider content-position="left">{{ $t('topics.settings.topicConfig') }}</el-divider>
@@ -164,3 +299,15 @@ async function apply() {
   justify-content: flex-end;
 }
 </style>
+
+.rf-increase-only {
+  margin-top: 8px;
+  width: 100%;
+}
+.rf-preview {
+  margin-top: 8px;
+  width: 100%;
+}
+.rf-apply {
+  margin-top: 12px;
+}
