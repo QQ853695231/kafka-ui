@@ -62,7 +62,7 @@ await check('M-2', 'partition filter to partition 0', async () => {
   await page.click('button:has-text("Fetch")');
   await page.waitForFunction(() => document.querySelectorAll('.el-table__row').length > 0, { timeout: 15000 });
   await page.waitForTimeout(1500);
-  const parts = await page.locator('.el-table__row td:nth-child(2)').allInnerTexts();
+  const parts = await page.locator('.messages-list .el-table__row td:nth-child(1)').allInnerTexts();
   await shot(page, 'msg-partition-filter');
   const uniq = [...new Set(parts.map(p => p.trim()))];
   if (uniq.length !== 1 || !/0/.test(uniq[0])) throw new Error(`partitions seen: ${uniq.join(',')}`);
@@ -83,40 +83,56 @@ await check('M-3', 'search string filter matches needle', async () => {
   return 'string filter matched';
 });
 
-// M-4: message details expand
-await check('M-4', 'message row expand shows details', async () => {
-  await page.fill('input[placeholder="Search string filter"]', '');
-  await page.click('button:has-text("Fetch")');
-  await page.waitForTimeout(2000);
-  await page.locator('.el-table__expand-icon').first().click();
-  await page.waitForTimeout(1200);
-  const expanded = await page.locator('.el-table__expanded-cell').count();
-  await shot(page, 'msg-details-expand');
-  if (expanded === 0) throw new Error('no expanded cell');
-  return 'expand shows metadata/headers section';
+// M-4: row selection opens master-detail panel
+await check('M-4', 'selecting a row shows details panel', async () => {
+  await page.locator('.messages-list .el-table__row').first().click();
+  await page.waitForTimeout(800);
+  const panel = await page.locator('.message-panel').innerText().catch(() => '');
+  await shot(page, 'msg-select-panel');
+  if (!panel || /Select a message/.test(panel)) throw new Error('details panel not shown');
+  if (!/Partition|分区/.test(panel) || !/Offset|偏移/.test(panel)) throw new Error('panel lacks meta');
+  return 'details panel shows selected message';
 });
 
-// M-4b: expand is per-row, not shared across rows
-await check('M-4b', 'expand toggles only the clicked row', async () => {
-  const icons = page.locator('.el-table__expand-icon');
-  await icons.first().click(); // collapse the row expanded by M-4
+// M-4b: selection switches to the clicked row
+await check('M-4b', 'selection follows clicked row', async () => {
+  await page.locator('.messages-list .el-table__row').nth(1).click();
   await page.waitForTimeout(600);
-  let expanded = await page.locator('.el-table__expanded-cell').count();
-  if (expanded !== 0) throw new Error(`could not collapse, ${expanded} still expanded`);
-  await icons.nth(1).click();
+  const p1 = await page.locator('.message-panel__meta').innerText().catch(() => '');
+  await page.locator('.messages-list .el-table__row').nth(2).click();
+  await page.waitForTimeout(600);
+  const p2 = await page.locator('.message-panel__meta').innerText().catch(() => '');
+  await shot(page, 'msg-select-switch');
+  if (p1 === p2) throw new Error(`panel did not switch: ${p1}`);
+  return 'panel follows selection';
+});
+
+// M-4c: HEX dump + numeric reinterpret from raw bytes
+await check('M-4c', 'format switch renders HEX and numeric reinterpret', async () => {
+  await page.locator('.msg-format-select').first().click();
+  await page.waitForTimeout(600);
+  await page.locator('.el-select-dropdown__item:visible', { hasText: /HEX 转储|HEX dump/ }).first().click();
   await page.waitForTimeout(800);
-  expanded = await page.locator('.el-table__expanded-cell').count();
-  if (expanded !== 1) throw new Error(`expected only row 2 expanded, got ${expanded}`);
-  await icons.nth(2).click();
+  const hex = await page.locator('.message-panel__content').first().innerText().catch(() => '');
+  await shot(page, 'msg-format-hex');
+  if (!/^[0-9a-f]{8}\s{2}/m.test(hex)) throw new Error('no hex dump rendered');
+  // numeric reinterpret: key tab uses bytes "k-2" etc; produce gives string bytes → int32 decode of "k-2" ascii
+  await page.locator('.msg-format-select').first().click();
+  await page.waitForTimeout(600);
+  await page.locator('.el-select-dropdown__item:visible', { hasText: /数值重解释|Numeric reinterpret/ }).first().click();
   await page.waitForTimeout(800);
-  expanded = await page.locator('.el-table__expanded-cell').count();
-  if (expanded !== 2) throw new Error(`expected rows 2+3 coexisting, got ${expanded}`);
-  await icons.nth(1).click();
+  const num = await page.locator('.numeric-grid').innerText().catch(() => '');
+  await shot(page, 'msg-format-numeric');
+  if (!/int32/.test(num)) throw new Error('numeric grid missing');
+  // JSON pretty
+  await page.locator('.msg-format-select').first().click();
+  await page.waitForTimeout(600);
+  await page.locator('.el-select-dropdown__item:visible', { hasText: /JSON/ }).first().click();
   await page.waitForTimeout(800);
-  expanded = await page.locator('.el-table__expanded-cell').count();
-  if (expanded !== 1) throw new Error(`expected only row 3 after collapsing row 2, got ${expanded}`);
-  await shot(page, 'msg-expand-per-row');
-  return 'per-row expand independent';
+  const js = await page.locator('.message-panel__content').first().innerText().catch(() => '');
+  await shot(page, 'msg-format-json');
+  if (!js.includes('"tag"')) throw new Error('json pretty missing');
+  return 'HEX/numeric/JSON formats render';
 });
 
 // M-5: CEL smart filter test + apply

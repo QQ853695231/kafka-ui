@@ -144,6 +144,10 @@ model TopicMessage {
   key?: string;
   headers?: Record<string>;
   value?: string;
+  /** base64-encoded raw bytes of the message key, before any serde deserialization */
+  keyBase64?: bytes;
+  /** base64-encoded raw bytes of the message value, before any serde deserialization */
+  valueBase64?: bytes;
   #deprecated "use 'keySerde' field instead"
   keyFormat?: MessageFormat;
   #deprecated "use 'valueSerde' field instead"

@@ -51,6 +51,12 @@ public class ConsumerRecordDeserializer {
     message.setKeySize(getKeySize(rec));
     message.setValueSize(getValueSize(rec));
     message.setHeadersSize(getHeadersSize(rec));
+    if (rec.key() != null) {
+      message.setKeyBase64(rec.key().get());
+    }
+    if (rec.value() != null) {
+      message.setValueBase64(rec.value().get());
+    }
 
     return masker.apply(message);
   }
