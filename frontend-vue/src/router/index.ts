@@ -124,7 +124,7 @@ export const routes: RouteRecordRaw[] = [
             path: 'ksqldb',
             component: () => import('@/views/common/Outlet.vue'),
             children: [
-              { path: '', redirect: 'query' },
+              { path: '', redirect: { name: 'ksql-query' } },
               { path: 'query', name: 'ksql-query', component: () => import('@/views/ksqldb/KsqlQuery.vue') },
               { path: 'tables', name: 'ksql-tables', component: () => import('@/views/ksqldb/KsqlTables.vue') },
               { path: 'streams', name: 'ksql-streams', component: () => import('@/views/ksqldb/KsqlStreams.vue') },

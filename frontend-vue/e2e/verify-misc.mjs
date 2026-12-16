@@ -147,6 +147,17 @@ await check('CF-2', 'delete dynamically created cluster', async () => {
 });
 
 // V-11.4: version component shows commit
+await check('KS-1', 'sidebar KSQL DB lands on ksql query page', async () => {
+  await page.goto(`${BASE}/clusters/${CLUSTER}/all-topics`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+  await page.locator('.nav-item', { hasText: 'KSQL DB' }).click();
+  await page.waitForURL('**/ksqldb/query', { timeout: 10000 });
+  await page.locator('textarea').waitFor({ state: 'visible', timeout: 10000 });
+  const url = page.url();
+  if (!url.includes('/ksqldb/query')) throw new Error(`landed on ${url}`);
+  return 'ksqldb index redirect fixed (named redirect)';
+});
+
 await check('V-14b', 'version component shows commit hash', async () => {
   await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);

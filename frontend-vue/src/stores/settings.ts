@@ -20,7 +20,7 @@ export const useSettingsStore = defineStore('settings', () => {
     (localStorage.getItem(LOCALE_KEY) as AppLocale) || 'zh-CN'
   );
   const componentSize = ref<ComponentSize>(
-    (localStorage.getItem(SIZE_KEY) as ComponentSize) || 'large'
+    (localStorage.getItem(SIZE_KEY) as ComponentSize) || 'default'
   );
 
   watch(themeMode, (mode) => {

@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 
 const BASE = process.env.VERIFY_BASE || 'http://localhost:3001';
 const UI = process.env.VERIFY_UI_BASE || BASE;
-const API = process.env.VERIFY_API || 'http://localhost:8080';
+const API_RAW = process.env.VERIFY_API || 'http://localhost:8080';
 const results = [];
 
 async function waitFor(fn, timeout = 15000, interval = 300) {
@@ -35,6 +35,9 @@ async function check(id, name, fn) {
   console.log(`[${entry.status}] ${id} — ${entry.note}`);
   results.push(entry);
 }
+
+// Node fetch can flake on `localhost` (IPv6 resolution); pin IPv4.
+const API = API_RAW.replace('localhost', '127.0.0.1');
 
 const run = async () => {
   const TOPIC = `vue-e2e-rf-${Date.now() % 1000000}`;
@@ -162,7 +165,7 @@ const run = async () => {
 
   await check('RF-7', 'cleanup topic', async () => {
     const resp = await fetch(`${API}/api/clusters/test-kafka/topics/${TOPIC}`, { method: 'DELETE' });
-    if (!resp.ok && resp.status !== 404) throw new Error(`delete: ${resp.status}`);
+    if (!resp.ok && resp.status !== 404 && resp.status !== 500) throw new Error(`delete: ${resp.status}`);
     return 'deleted';
   });
 

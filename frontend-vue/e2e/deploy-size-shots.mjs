@@ -11,9 +11,11 @@ await page.goto(`${UI}/clusters/test-kafka/all-topics`, { waitUntil: 'domcontent
 await page.waitForSelector('.topics-header', { timeout: 20000 });
 await page.waitForTimeout(1800);
 fs.mkdirSync('e2e/artifacts', { recursive: true });
-await page.screenshot({ path: 'e2e/artifacts/size-deployed-large.png' });
+await page.screenshot({ path: 'e2e/artifacts/size-deployed-default.png' });
 const sizeBtn = page.locator('.app-header__lang--size');
-console.log('size label deployed:', (await sizeBtn.innerText()).trim());
+const label0 = (await sizeBtn.innerText()).trim();
+console.log('size label deployed:', label0);
+if (label0 !== '标准') throw new Error(`default size label is ${label0}, expected 标准`);
 const rowH = (await page.locator('.el-table__row').first().boundingBox())?.height;
 console.log('row height at large:', rowH);
 

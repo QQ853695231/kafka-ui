@@ -165,6 +165,7 @@
 | F-10.1 | Brokers 列表指标列（分区/leader/在线副本等来自 cluster stats） | Brokers/List | DONE(代码) | ✅（brokers 列表指标列实测（M-01）） |
 | F-10.2 | Broker metrics 页（JMX/prometheus 指标卡+图，含 broker 详情） | Brokers/BrokerMetrics | DONE(代码) | ✅（broker metrics 页实测渲染（M-02）） |
 | F-10.4 | Broker 详情进入路径（列表行点击 → brokers/:id/configs 嵌套路由） | BrokersList/BrokerDetails | DONE(代码) | ✅（修复后实测：Brokers 行点击 → /brokers/1/configs 正常渲染；修复前 `'' → redirect: 'configs'` 相对重定向落错层级跳 404（与缺陷 #8 同族），Devil 部署实测发现） |
+| F-10.5 | 路由 redirect 审计（index 子路由相对串 redirect 按相对 URL 解析 → 末段替换 → 404，与 F-10.4 同族） | router | DONE(代码) | ✅（ksqldb index `redirect:'query'` 解析为 /clusters/:name/query → 404（Devil 实测踩中）；改为具名 redirect {name:'ksql-query'} 修复；/acl 404 为特性门控设计（无 KAFKA_ACL feature 的集群按旧 UI 行为跳 404，非缺陷）；verify-misc 增 KS-1（侧栏点 KSQL DB → ksqldb/query 渲染）11/11）
 | F-10.3 | Graphs API 消费（clusters/{c}/graphs dashboard 图表） | GraphsController 前端用法 | N/A | grep 证实旧 UI 应用代码从未调用 graphs API（仅生成客户端存在）；两端一致，无页面消费 |
 
 ### S11 系统设置/配置向导
@@ -183,6 +184,7 @@
 | F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | DONE(代码) | ✅（只读集群实测：Produce/Actions/Edit 隐藏（RO-01~03；修复只读门控从禁用改为隐藏+Edit 页签过滤）） |
 | F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | ✅（amd64+arm64 构建并运行：旧 / 与新 /new-ui/ 均 200+渲染，容器网络内 Kafka ONLINE+全 feature） |
 | F-12.6 | 全站 i18n（zh-CN 默认 + en，顶栏切换、localStorage 持久化；Kafka 术语按运维圈惯用：Topic→主题、Consumer Group→消费者组、Replication Factor→副本因子） | 新增 | DONE(代码) | ✅（verify-i18n 13/13：zh 默认渲染/切 EN 往返/刷新保持 + 中文 UI 建主题→发消息→删主题主路径；9 个 EN 全套件全绿（verify 17/17、more 10/10、msg 8/8、schemadeep 6/6、connect 8/8、misc 10/10、ro 3/3、copy、final6 7/7）；ElMessageBox 命令式确认框显式传 confirmButtonText 修 locale 不继承） |
+| F-12.7 | 组件尺寸切换（ConfigProvider size 三档：大/标准/紧凑；默认标准；localStorage 持久化；头部下拉） | 新增 | DONE(代码) | ✅（Devil 要求默认档从 large 改为标准后落地；三档目检主题列表/表单/Connect/消息页；部署实测切换与保持；Copy 操作列改 text 按钮同步交付；消息页空态统一 :empty-text、Connect 操作列 230px 适配 large）
 | F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | N/A | grep 证实旧 UI 前端无任何 MCP 页面/入口 |
 
 ## D. 变更纪律
