@@ -138,7 +138,7 @@
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
 | F-7.1 | Connect clusters 列表（名称/地址/可用性） | Connect/ConnectClusters | DONE(代码) | ✅（connect 页与插件数据渲染（真实 Connect CP 6.2.10）） |
-| F-7.2 | 全部 connectors 列表（跨 connect 聚合、状态徽标、CSV） | Connect/Connectors | DONE(代码) | ✅（全部 connectors 列表实测（真实 MirrorSource connector 行+状态+任务数；修复 undefined 标题与 status.state 映射）） |
+| F-7.2 | 全部 connectors 列表（跨 connect 聚合、状态徽标、CSV） | Connect/Connectors | DONE(代码) | ✅（全部 connectors 列表实测（真实 MirrorSource connector 行+状态+任务数；修复 undefined 标题与 status.state 映射；unslop 轮后复查发现并修复 Hub 页 All connectors 查询用空 connectName 打 /connects//connectors→400 的缺陷，改走 getAllConnectors 并修正 status 解包）） |
 | F-7.3 | 新建 connector（plugin 选择/搜索、动态配置表单 validate、提交） | Connect/New | DONE(代码) | ✅（UI 表单 validate+创建真实 MirrorSourceConnector 成功（CC-02）；修复 Connect 列表缺创建入口与 route query connectName） |
 | F-7.4 | Connector 详情（overview：状态/tasks/config；actions restart/pause/resume/restart task；edit config；topics 视图；delete） | Connect/Details | DONE(代码) | ✅（config/tasks/topics 标签页+pause/resume+delete 全走通（修复 action 枚举大小写与嵌套 redirect 相对路径缺陷）） |
 
