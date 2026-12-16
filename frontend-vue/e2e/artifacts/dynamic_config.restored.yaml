@@ -1,0 +1,18 @@
+auth:
+  type: DISABLED
+rbac:
+  roles: []
+webclient: {}
+kafka:
+  cache:
+    enabled: true
+    connectClusterCacheExpiry: PT24H
+  clusters:
+    - name: test-kafka
+      bootstrapServers: kafka-test:29092
+      schemaRegistry: http://kafka-test-sr:8081
+      ksqldbServer: http://kafka-test-ksql:8088
+      kafkaConnect:
+        - name: connect
+          address: http://kafka-test-connect:8083
+      readOnly: false

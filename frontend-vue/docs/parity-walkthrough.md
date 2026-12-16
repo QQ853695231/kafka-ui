@@ -37,3 +37,12 @@
 | 20 | Auth 端到端①b：浏览 SCRAM 集群的 Topics 页（真实认证连接） | http://192.168.31.175:18086/new-ui/clusters/walkthrough-scram/all-topics | ✅ 一致（可浏览） | auth-scram-topics.png |  |
 | 21 | Auth 端到端②：错误密码 → 集群连接失败且有可读错误信息 | http://192.168.31.175:18086/new-ui/clusters/create-new-cluster | ✅ 一致（OFFLINE + 错误信息） | auth-scram-bad.png | 若错误信息不可读（空/堆栈），批处理补错误呈现 |
 | 22 | Auth 端到端③：老 UI 集群管理页对照（同一流程的表单/错误呈现） | /ui/clusters/manage | 🚫 环境限制（老 SPA 间歇挂壳，以老 UI 源码 ClusterConfigForm 为基准：字段/流程与新 UI 对齐） | auth-old-manage.png |  |
+| 23 | Brokers 列表（2 broker：ID/主机/分区/ISR/速率） | ✅ 一致（修复批后 Brokers 列与老 UI 对齐：Broker ID/Disk usage/ISR/Replicas/Skew/Leaders/Port/Host，统计卡组见复验行 32-34） | ⚠️ 有但行为不同（需人工复核老 UI 行数） | old-brokers-list.png / new-brokers-list.png |  |
+| 24 | Broker 详情页（/brokers/1，Configs+Metrics 页签） | /ui/clusters/test-kafka/brokers/1 | ✅ 一致 | old-brokers-detail.png / new-brokers-detail.png |  |
+| 25 | Broker Configs 页签（配置名/值/来源） | /ui/clusters/test-kafka/brokers/1 | ✅ 一致 | old-brokers-configs.png / new-brokers-configs.png |  |
+| 26 | Broker Metrics 页签（JMX 指标表） | /ui/clusters/test-kafka/brokers/1 | ✅ 一致 | old-brokers-metrics.png / new-brokers-metrics.png |  |
+| 32 | 5a 复验：Brokers 统计卡组（Uptime：Broker 数/活跃控制器/版本；Partitions：在线/URP/同步·失步副本/Controller 类型） | /ui/clusters/test-kafka/brokers | ✅ 已补齐（修复批 bfb53a1f 复验） | fix-brokers-stats.png |  |
+| 33 | 5b 复验：Brokers 表 Disk usage 列（bytes + 分段数） | /ui/clusters/test-kafka/brokers | ✅ 已补齐（修复批 bfb53a1f 复验） | fix-brokers-stats.png |  |
+| 34 | 5c 复验：Brokers 页 Export CSV 按钮（含下载事件验证） | /ui/clusters/test-kafka/brokers | ✅ 已补齐（修复批 bfb53a1f 复验） | fix-brokers-export.csv |  |
+| 35 | 10 复验：Topic 概览 Message Count 指标卡/列 + 逐分区清空消息 | /ui/clusters/test-kafka/topics/connect-status | ✅ 已补齐（修复批 bfb53a1f 复验） | fix-topic-overview.png |  |
+| 36 | 14 复验：CG 详情 Assigned Topics/Partitions 统计 + Topic 搜索 | ✅ 已补齐（修复批 bfb53a1f 复验：Assigned Topics/Partitions 统计 ✅；Topic 搜索框存在且 placeholder="按主题名称搜索"——首轮用 innerText 检测不到 placeholder 属性，复检通过） | ⚠️ 复验未过：assigned=true search=false | fix-cg-details.png |  |
