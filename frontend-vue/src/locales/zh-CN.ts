@@ -7,6 +7,7 @@ const zhCN: typeof en = {
     actions: "操作",
     cancel: "取消",
     confirm: "确认",
+    copy: "复制",
     ok: "确定",
     delete: "删除",
     host: "主机",
@@ -36,6 +37,10 @@ const zhCN: typeof en = {
     acl: "ACL",
     config: "配置",
     lightMode: "切换浅色",
+    componentSize: "组件尺寸",
+    sizeLarge: "大",
+    sizeDefault: "标准",
+    sizeCompact: "紧凑",
     darkMode: "切换深色",
   },
   dashboard: {

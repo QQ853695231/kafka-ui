@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/vue-query';
 import { ClusterFeaturesEnum } from '@/generated-sources';
 import { clustersApiClient, appConfigApiClient } from '@/api/client';
 import { useSettingsStore } from '@/stores/settings';
-import type { AppLocale } from '@/stores/settings';
+import type { AppLocale, ComponentSize } from '@/stores/settings';
 import UserInfo from '@/components/UserInfo.vue';
 import UserTimezone from '@/components/UserTimezone.vue';
 import { useI18n } from 'vue-i18n';
@@ -42,6 +42,13 @@ const route = useRoute();
 const router = useRouter();
 const settings = useSettingsStore();
 const { t, locale } = useI18n();
+const sizeLabel = computed(() =>
+  settings.componentSize === 'large'
+    ? t('nav.sizeLarge')
+    : settings.componentSize === 'default'
+      ? t('nav.sizeDefault')
+      : t('nav.sizeCompact')
+);
 
 const clustersQuery = useQuery({
   queryKey: ['clusters'],
@@ -130,8 +137,21 @@ const clusterPaths = (name: string) => ({
       <div class="app-header__actions">
         <AppVersion />
         <UserTimezone />
+        <el-dropdown trigger="click" @command="(cmd: string) => settings.setComponentSize(cmd as ComponentSize)">
+          <span class="app-header__lang app-header__lang--size" :title="t('nav.componentSize')">
+            {{ sizeLabel }}
+            <el-icon :size="12"><ArrowDown /></el-icon>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="large" :disabled="settings.componentSize === 'large'">{{ t('nav.sizeLarge') }}</el-dropdown-item>
+              <el-dropdown-item command="default" :disabled="settings.componentSize === 'default'">{{ t('nav.sizeDefault') }}</el-dropdown-item>
+              <el-dropdown-item command="small" :disabled="settings.componentSize === 'small'">{{ t('nav.sizeCompact') }}</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <el-dropdown trigger="click" @command="(cmd: string) => settings.setLocale(cmd as AppLocale)">
-          <span class="app-header__lang">
+          <span class="app-header__lang app-header__lang--locale">
             {{ locale === 'zh-CN' ? '中文' : 'EN' }}
             <el-icon :size="12"><ArrowDown /></el-icon>
           </span>

@@ -4,6 +4,7 @@ export default {
     actions: "Actions",
     cancel: "Cancel",
     confirm: "Confirmation",
+    copy: "Copy",
     ok: "OK",
     delete: "Delete",
     host: "Host",
@@ -33,6 +34,10 @@ export default {
     acl: "ACL",
     config: "Config",
     lightMode: "Switch to light mode",
+    componentSize: "Component size",
+    sizeLarge: "Large",
+    sizeDefault: "Default",
+    sizeCompact: "Compact",
     darkMode: "Switch to dark mode",
   },
   dashboard: {

@@ -248,7 +248,7 @@ function loadNextPage() {
       </div>
     </div>
 
-    <el-table :data="messages" :expand-row-keys="[]" row-key="__idx">
+    <el-table :data="messages" :expand-row-keys="[]" row-key="__idx" :empty-text="$t('topics.messages.noMessages')">
       <el-table-column type="expand">
         <template #default="{ row }">
           <div class="message-detail">
@@ -289,9 +289,6 @@ function loadNextPage() {
 
     <div class="messages-footer">
       <el-button v-if="nextCursor" @click="loadNextPage">{{ $t('topics.messages.loadNextPage') }}</el-button>
-      <span v-else-if="!isFetching && messages.length === 0" class="messages-empty">
-        No messages found for the current filters
-      </span>
     </div>
   </div>
 </template>
@@ -347,8 +344,5 @@ export default { name: 'MessagesPage' };
   display: flex;
   justify-content: center;
   margin-top: 8px;
-}
-.messages-empty {
-  color: var(--el-text-color-secondary);
 }
 </style>

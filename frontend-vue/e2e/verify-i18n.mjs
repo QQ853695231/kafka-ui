@@ -48,7 +48,7 @@ const run = async () => {
 
   // S2: switch to EN via header dropdown; original strings restored
   await step(page, 'i18n-2', 'switch zh-CN → EN restores English strings', async () => {
-    await page.locator('.app-header__lang').click();
+    await page.locator('.app-header__lang--locale').click();
     await page.waitForTimeout(400);
     await page.getByText('English', { exact: true }).click();
     await page.waitForTimeout(900);
@@ -71,7 +71,7 @@ const run = async () => {
 
   // S4: switch back to zh-CN
   await step(page, 'i18n-4', 'switch EN → zh-CN again', async () => {
-    await page.locator('.app-header__lang').click();
+    await page.locator('.app-header__lang--locale').click();
     await page.waitForTimeout(400);
     await page.locator('.el-dropdown-menu__item', { hasText: '中文' }).first().click();
     await page.waitForTimeout(900);
@@ -165,7 +165,10 @@ const run = async () => {
     await page.waitForTimeout(800);
     await page.locator('.el-dialog textarea').nth(1).fill('{"zh":"中文消息"}');
     await page.getByRole('button', { name: '发送', exact: true }).click();
-    await page.waitForTimeout(1500);
+    // success closes the dialog; the toast is transient and can be missed
+    await page
+      .locator('.el-dialog')
+      .waitFor({ state: 'hidden', timeout: 15000 });
     const toasts = await page.locator('.el-message').allInnerTexts().catch(() => []);
     const ok = toasts.some((t) => t.includes('消息已发送'));
     if (!ok) throw new Error(`no 消息已发送 toast: ${toasts.join('|')}`);

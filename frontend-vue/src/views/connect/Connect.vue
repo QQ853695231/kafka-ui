@@ -54,7 +54,7 @@ const connectors = computed(
       <el-table-column :label="$t('nav.topics')" min-width="180">
         <template #default="{ row }">{{ (row.topics || []).join(', ') }}</template>
       </el-table-column>
-      <el-table-column :label="$t('common.actions')" width="170">
+      <el-table-column :label="$t('common.actions')" width="230">
         <template #default="{ row }">
           <el-button
             text

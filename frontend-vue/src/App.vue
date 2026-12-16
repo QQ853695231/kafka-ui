@@ -10,7 +10,7 @@ const elLocale = computed(() => (settings.locale === 'zh-CN' ? zhCn : enUs));
 </script>
 
 <template>
-  <el-config-provider size="small" :z-index="3000" :locale="elLocale">
+  <el-config-provider :size="settings.componentSize" :z-index="3000" :locale="elLocale">
     <router-view />
   </el-config-provider>
 </template>

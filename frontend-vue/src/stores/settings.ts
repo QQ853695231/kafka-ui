@@ -5,9 +5,11 @@ import { applyLocale } from '@/locales';
 const THEME_KEY = 'vueui.theme-mode';
 const TIMEZONE_KEY = 'vueui.timezone';
 const LOCALE_KEY = 'vueui.locale';
+const SIZE_KEY = 'vueui.component-size';
 
 export type ThemeMode = 'light' | 'dark';
 export type AppLocale = 'zh-CN' | 'en';
+export type ComponentSize = 'large' | 'default' | 'small';
 
 export const useSettingsStore = defineStore('settings', () => {
   const themeMode = ref<ThemeMode>(
@@ -16,6 +18,9 @@ export const useSettingsStore = defineStore('settings', () => {
   const timezone = ref<string>(localStorage.getItem(TIMEZONE_KEY) || '');
   const locale = ref<AppLocale>(
     (localStorage.getItem(LOCALE_KEY) as AppLocale) || 'zh-CN'
+  );
+  const componentSize = ref<ComponentSize>(
+    (localStorage.getItem(SIZE_KEY) as ComponentSize) || 'large'
   );
 
   watch(themeMode, (mode) => {
@@ -36,15 +41,23 @@ export const useSettingsStore = defineStore('settings', () => {
     applyLocale(value);
   }, { immediate: true });
 
+  watch(componentSize, (value) => {
+    localStorage.setItem(SIZE_KEY, value);
+  }, { immediate: true });
+
   function setLocale(value: AppLocale) {
     locale.value = value;
+  }
+
+  function setComponentSize(value: ComponentSize) {
+    componentSize.value = value;
   }
 
   function toggleTheme() {
     themeMode.value = themeMode.value === 'dark' ? 'light' : 'dark';
   }
 
-  return { themeMode, timezone, locale, setLocale, toggleTheme };
+  return { themeMode, timezone, locale, componentSize, setLocale, setComponentSize, toggleTheme };
 });
 
 export function initTheme() {
