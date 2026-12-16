@@ -89,7 +89,7 @@
 | F-3.2 | 创建 Topic（名称/分区/RF/命名规范校验/自定义 configs 高级面板） | Topics/New | DONE(代码) | DONE | ✅  
 | F-3.3 | Topic 概览页（分区表：leader/replicas/minISR/size/offsets） | Topic/Overview | DONE(代码) | DONE | ✅  
 | F-3.4 | Topic Settings 页（configs 只读/编辑、逐项 patch） | Topic/Settings | DONE(代码) | DONE | ✅  
-| F-3.5 | Topic 编辑（名称只读、分区增加、RF 调整、config 修改、提交对比确认） | Topic/Edit | DONE(代码) | DONE | ✅  
+| F-3.5 | Topic 编辑（名称只读、分区增加、RF 调整、config 修改、提交对比确认） | Topic/Edit | DONE(代码) | ✅（verify 17 项含分区增加；RF 编辑按 Devil 规格实现：min=当前值（只增不减+提示条）、max=broker 数、逐分区副本分布预览（与后端同款贪心规则）、双重确认（摘要→输入主题名）；verify-rf 9/9：UI 实操 RF 1→2、API 断言每分区副本分布于 2 个 broker（describeTopics 数据）、zh 抽测；后端配套 50dbe155 副本选择器优先机架多样性/最闲 broker（4 单测））  
 | F-3.6 | 删除 Topic（确认框，name 输入校验） | List 行操作 | DONE(代码) | DONE | ✅  
 | F-3.7 | 清空消息（clear messages，按 offsets） | List/Overview | DONE(代码) | DONE | ✅  
 | F-3.8 | Topic 分析（analysis 触发/进度/结果直方图） | Topic/Statistics | DONE(代码) | ✅（statistics 页浏览器实测渲染（更多专项 V-T02）；analysis 触发执行未测） |

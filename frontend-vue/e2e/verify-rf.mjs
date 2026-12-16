@@ -8,6 +8,21 @@ const UI = process.env.VERIFY_UI_BASE || BASE;
 const API = process.env.VERIFY_API || 'http://localhost:8080';
 const results = [];
 
+async function waitFor(fn, timeout = 15000, interval = 300) {
+  const start = Date.now();
+  let lastErr;
+  while (Date.now() - start < timeout) {
+    try {
+      const v = await fn();
+      if (v) return v;
+    } catch (e) {
+      lastErr = e;
+    }
+    await new Promise((r) => setTimeout(r, interval));
+  }
+  throw lastErr || new Error('waitFor timeout');
+}
+
 async function check(id, name, fn) {
   const entry = { id, name, status: 'PASS', note: '' };
   try {
@@ -42,7 +57,10 @@ const run = async () => {
   await check('RF-1', 'edit page shows RF editor with increase-only notice', async () => {
     await page.goto(`${UI}/clusters/test-kafka/all-topics/${TOPIC}/edit`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'Edit settings' }).click();
-    await page.waitForTimeout(1200);
+    await page
+      .locator('.el-form-item', { hasText: 'Replication factor' })
+      .locator('input')
+      .waitFor({ state: 'visible', timeout: 15000 });
     const rfLabel = await page.locator('.el-form-item', { hasText: 'Replication factor' }).count();
     if (rfLabel < 1) throw new Error('RF form item missing');
     const notice = await page.locator('.rf-increase-only').innerText();
@@ -67,9 +85,11 @@ const run = async () => {
   await check('RF-3', 'raising RF shows per-partition assignment preview', async () => {
     const input = page.locator('.el-form-item', { hasText: 'Replication factor' }).locator('input');
     await input.fill('2');
-    await page.waitForTimeout(600);
-    const rows = await page.locator('.rf-preview .el-table__row').count();
-    if (rows < 2) throw new Error(`preview rows: ${rows}`);
+    const rows = await waitFor(async () => {
+      const n = await page.locator('.rf-preview .el-table__row').count();
+      return n >= 2 ? n : 0;
+    });
+    await page.locator('.rf-apply').waitFor({ state: 'visible', timeout: 10000 });
     const preview = await page.locator('.rf-preview').innerText();
     if (!/Current replicas/i.test(preview) || !/New replicas/i.test(preview)) {
       throw new Error('preview columns missing');
@@ -79,22 +99,24 @@ const run = async () => {
 
   await check('RF-4', 'double confirm: summary + topic-name prompt submits change', async () => {
     await page.locator('.rf-apply').click();
-    await page.waitForTimeout(600);
-    const box1 = page.locator('.el-message-box');
+    await page.locator('.el-message-box:visible').waitFor({ state: 'visible', timeout: 10000 });
+    await page.waitForTimeout(300);
+    const box1 = page.locator('.el-message-box', { hasText: /from 1 to 2/i });
     const text1 = await box1.innerText();
     if (!/from 1 to 2/i.test(text1)) throw new Error(`confirm1 text: ${text1}`);
     await box1.getByRole('button', { name: 'OK' }).click();
-    await page.waitForTimeout(600);
-    const box2 = page.locator('.el-message-box');
+    const box2 = page.locator('.el-message-box', { hasText: 'Type the topic name' });
+    await box2.waitFor({ state: 'visible', timeout: 10000 });
+    await page.waitForTimeout(400);
     const text2 = await box2.innerText();
     if (!TOPIC.split('-')[1] || !text2.includes(TOPIC)) throw new Error(`confirm2 text: ${text2}`);
     await box2.locator('input').fill(TOPIC);
     await box2.getByRole('button', { name: 'OK' }).click();
-    await page.waitForTimeout(2500);
-    const toasts = await page.locator('.el-message').allInnerTexts().catch(() => []);
-    if (!toasts.some((t) => /submitted/i.test(t))) {
-      throw new Error(`no success toast: ${toasts.join('|')}`);
-    }
+    const submitted = await waitFor(async () => {
+      const toasts = await page.locator('.el-message').allInnerTexts().catch(() => []);
+      return toasts.some((t) => /submitted/i.test(t)) ? 'ok' : null;
+    }, 15000);
+    if (!submitted) throw new Error('no success toast');
     return 'submitted via double confirm';
   });
 
@@ -127,7 +149,10 @@ const run = async () => {
     await page2.addInitScript(() => localStorage.setItem('vueui.locale', 'zh-CN'));
     await page2.goto(`${UI}/clusters/test-kafka/all-topics/${TOPIC}/edit`, { waitUntil: 'domcontentloaded' });
     await page2.getByRole('button', { name: '编辑设置' }).click();
-    await page2.waitForTimeout(1200);
+    await page2
+      .locator('.el-form-item', { hasText: '副本因子' })
+      .locator('input')
+      .waitFor({ state: 'visible', timeout: 15000 });
     const body = await page2.locator('body').innerText();
     const ok = body.includes('副本因子') && body.includes('只增不减');
     await page2.close();
