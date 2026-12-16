@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import { kafkaConnectApiClient } from '@/api/client';
 
@@ -10,6 +11,7 @@ const router = useRouter();
 const clusterName = computed(() => String(route.params.clusterName));
 const connectName = computed(() => String(route.params.connectName));
 const connectorName = computed(() => String(route.params.connectorName));
+const { t } = useI18n();
 
 const connectorQuery = useQuery({
   queryKey: ['connector', clusterName, connectName, connectorName],
@@ -48,7 +50,7 @@ async function saveConfig() {
       requestBody: config,
     });
     editingName.value = '';
-    ElMessage.success('Connector config updated');
+    ElMessage.success(t('connect.configUpdated'));
     connectorQuery.refetch();
   } catch (e) {
     ElMessage.error(
@@ -88,16 +90,16 @@ async function runAction(action: 'restart' | 'pause' | 'resume') {
 
 async function deleteConnector() {
   await ElMessageBox.confirm(
-    `Delete connector ${connectorName.value}?`,
-    'Delete connector',
-    { type: 'warning' }
+    t('connect.deleteConfirm', { name: connectorName.value }),
+    `${t('common.delete')} ${t('connect.connector')}`,
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   await kafkaConnectApiClient.deleteConnector({
     clusterName: clusterName.value,
     connectName: connectName.value,
     connectorName: connectorName.value,
   });
-  ElMessage.success('Connector deleted');
+  ElMessage.success(t('connect.connectorDeleted'));
   router.push(`/clusters/${clusterName.value}/kafka-connect`);
 }
 
@@ -112,21 +114,21 @@ const configRows = computed(() =>
 <template>
   <div class="page-container">
     <div class="config-actions">
-      <el-button @click="runAction('restart')">Restart</el-button>
-      <el-button @click="runAction('pause')">Pause</el-button>
-      <el-button @click="runAction('resume')">Resume</el-button>
-      <el-button type="danger" @click="deleteConnector">Delete</el-button>
+      <el-button @click="runAction('restart')">{{ $t('connect.restart') }}</el-button>
+      <el-button @click="runAction('pause')">{{ $t('connect.pause') }}</el-button>
+      <el-button @click="runAction('resume')">{{ $t('connect.resume') }}</el-button>
+      <el-button type="danger" @click="deleteConnector">{{ $t('common.delete') }}</el-button>
     </div>
 
     <el-table :data="configRows" v-loading="connectorQuery.isLoading.value">
-      <el-table-column prop="name" label="Config name" min-width="220" />
-      <el-table-column label="Value" min-width="300">
+      <el-table-column prop="name" :label="$t('topics.settings.configName')" min-width="220" />
+      <el-table-column :label="$t('common.value')" min-width="300">
         <template #default="{ row }">
           <span v-if="editingName !== row.name">{{ row.value }}</span>
           <el-input v-else v-model="editingValue" size="small" />
         </template>
       </el-table-column>
-      <el-table-column label="Actions" width="140">
+      <el-table-column :label="$t('common.actions')" width="140">
         <template #default="{ row }">
           <el-button
             v-if="editingName !== row.name"

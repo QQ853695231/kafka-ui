@@ -55,12 +55,12 @@ function changeGlobalLevel(level: string) {
 <template>
   <div class="page-container">
     <div class="schemas-header">
-      <h2 class="page-title">Schema Registry</h2>
+      <h2 class="page-title">{{ $t('nav.schemaRegistry') }}</h2>
       <div class="schemas-header__actions">
         <el-select
           v-if="selectedLevel"
           :model-value="selectedLevel"
-          placeholder="Global compatibility"
+          :placeholder="$t('schemas.globalCompatibility')"
           style="width: 220px"
           @update:model-value="changeGlobalLevel"
         >
@@ -76,14 +76,14 @@ function changeGlobalLevel(level: string) {
           type="primary"
           @click="router.push(`/clusters/${clusterName}/schemas/create-new`)"
         >
-          Create a schema
+          {{ $t('schemas.createSchema') }}
         </el-button>
       </div>
     </div>
 
     <el-input
       v-model="searchInput"
-      placeholder="Search by subject name"
+      :placeholder="$t('schemas.searchBySubject')"
       clearable
       class="schemas-search"
     />
@@ -92,8 +92,8 @@ function changeGlobalLevel(level: string) {
       :data="schemasPaged.schemas"
       v-loading="schemasQuery.isFetching.value"
     >
-      <el-table-column prop="id" label="ID" width="90" />
-      <el-table-column label="Subject" min-width="240">
+      <el-table-column prop="id" :label="$t('schemas.id')" width="90" />
+      <el-table-column :label="$t('schemas.subject')" min-width="240">
         <template #default="{ row }">
           <span
             class="schema-link"
@@ -107,10 +107,10 @@ function changeGlobalLevel(level: string) {
           </span>
         </template>
       </el-table-column>
-      <el-table-column prop="version" label="Version" width="110" />
-      <el-table-column prop="schemaType" label="Schema type" width="140" />
-      <el-table-column prop="compatibilityLevel" label="Compatibility" width="180" />
-      <el-table-column prop="topic" label="Topic" min-width="140" />
+      <el-table-column prop="version" :label="$t('schemas.version')" width="110" />
+      <el-table-column prop="schemaType" :label="$t('schemas.schemaType')" width="140" />
+      <el-table-column prop="compatibilityLevel" :label="$t('schemas.compatibility')" width="180" />
+      <el-table-column prop="topic" :label="$t('schemas.topic')" min-width="140" />
     </el-table>
 
     <div class="schemas-pagination">

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import {
   useConsumerGroupDetails,
   useDeleteConsumerGroup,
@@ -30,11 +31,13 @@ const topics = computed(() => {
   return [...seen.entries()].map(([topicName, count]) => ({ topicName, count }));
 });
 
+const { t } = useI18n();
+
 async function removeGroup() {
   await ElMessageBox.confirm(
-    `Are you sure you want to delete consumer group ${groupId.value}?`,
-    'Delete group',
-    { type: 'warning' }
+    t('consumers.deleteConfirm', { name: groupId.value }),
+    t('consumers.deleteGroup'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   await deleteGroup.mutateAsync(groupId.value);
   router.push(`/clusters/${clusterName.value}/consumer-groups`);
@@ -42,9 +45,9 @@ async function removeGroup() {
 
 async function removeTopicOffsets(topicName: string) {
   await ElMessageBox.confirm(
-    `Delete group offsets for topic ${topicName}?`,
-    'Delete offsets',
-    { type: 'warning' }
+    t('consumers.deleteOffsetsConfirm', { name: topicName }),
+    t('consumers.deleteOffsets'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   await deleteOffsets.mutateAsync(topicName);
 }
@@ -72,42 +75,42 @@ function goToReset() {
         </el-tag>
       </h2>
       <div class="cgd-actions">
-        <el-button type="primary" @click="goToReset">Reset offsets</el-button>
-        <el-button type="danger" @click="removeGroup">Delete group</el-button>
+        <el-button type="primary" @click="goToReset">{{ $t('consumers.resetOffsets') }}</el-button>
+        <el-button type="danger" @click="removeGroup">{{ $t('consumers.deleteGroup') }}</el-button>
       </div>
     </div>
 
     <el-descriptions :column="4" border size="small" class="cgd-summary">
-      <el-descriptions-item label="Members">
+      <el-descriptions-item :label="$t('consumers.members')">
         {{ group?.members ?? 0 }}
       </el-descriptions-item>
-      <el-descriptions-item label="Total lag">
+      <el-descriptions-item :label="$t('consumers.totalLag')">
         {{ formatNumber(group?.consumerLag) }}
       </el-descriptions-item>
-      <el-descriptions-item label="Coordinator">
+      <el-descriptions-item :label="$t('consumers.coordinator')">
         Broker {{ group?.coordinator?.id ?? 'n/a' }}
       </el-descriptions-item>
-      <el-descriptions-item label="Partition assignor">
+      <el-descriptions-item :label="$t('consumers.assigner')">
         {{ group?.partitionAssignor ?? 'n/a' }}
       </el-descriptions-item>
     </el-descriptions>
 
     <el-table :data="partitions" v-loading="groupQuery.isLoading.value">
-      <el-table-column prop="topic" label="Topic" min-width="180" />
-      <el-table-column label="Partition" width="110">
+      <el-table-column prop="topic" :label="$t('consumers.topic')" min-width="180" />
+      <el-table-column :label="$t('consumers.partition')" width="110">
         <template #default="{ row }">{{ row.partition }}</template>
       </el-table-column>
-      <el-table-column label="Current offset" min-width="140">
+      <el-table-column :label="$t('consumers.currentOffset')" min-width="140">
         <template #default="{ row }">{{ formatNumber(row.currentOffset) }}</template>
       </el-table-column>
-      <el-table-column label="End offset" min-width="140">
+      <el-table-column :label="$t('consumers.endOffset')" min-width="140">
         <template #default="{ row }">{{ formatNumber(row.endOffset) }}</template>
       </el-table-column>
-      <el-table-column label="Lag" min-width="120">
+      <el-table-column :label="$t('consumers.lag')" min-width="120">
         <template #default="{ row }">{{ formatNumber(row.consumerLag) }}</template>
       </el-table-column>
-      <el-table-column prop="consumerId" label="Consumer ID" min-width="160" />
-      <el-table-column prop="host" label="Host" min-width="140" />
+      <el-table-column prop="consumerId" :label="$t('consumers.consumerId')" min-width="160" />
+      <el-table-column prop="host" :label="$t('common.host')" min-width="140" />
       <el-table-column label="" width="140">
         <template #default="{ row }">
           <el-button size="small" text type="danger" @click="removeTopicOffsets(row.topic)">

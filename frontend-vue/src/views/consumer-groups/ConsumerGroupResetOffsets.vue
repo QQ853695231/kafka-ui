@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import {
   ConsumerGroupOffsetsResetType,
   type ConsumerGroupTopicPartition,
@@ -22,12 +23,12 @@ const partitions = computed(
   () => groupQuery.data.value?.partitions || []
 );
 
-const resetTypes = [
-  { label: 'Earliest offset', value: ConsumerGroupOffsetsResetType.EARLIEST },
-  { label: 'Latest offset', value: ConsumerGroupOffsetsResetType.LATEST },
-  { label: 'Timestamp', value: ConsumerGroupOffsetsResetType.TIMESTAMP },
-  { label: 'Offset', value: ConsumerGroupOffsetsResetType.OFFSET },
-];
+const resetTypes = computed(() => [
+  { label: t('consumers.reset.earliestOffset'), value: ConsumerGroupOffsetsResetType.EARLIEST },
+  { label: t('consumers.reset.latestOffset'), value: ConsumerGroupOffsetsResetType.LATEST },
+  { label: t('consumers.reset.timestamp'), value: ConsumerGroupOffsetsResetType.TIMESTAMP },
+  { label: t('consumers.reset.offset'), value: ConsumerGroupOffsetsResetType.OFFSET },
+]);
 
 const form = reactive({
   topic: '',
@@ -54,12 +55,13 @@ const selectedTopic = computed(() =>
   topicOptions.value.find((t) => t.topic === form.topic)
 );
 
+const { t } = useI18n();
 const resetMutation = useResetConsumerGroupOffsets(clusterName, groupId);
 const submitting = ref(false);
 
 async function submit() {
   if (!form.topic) {
-    ElMessage.error('Please select a topic');
+    ElMessage.error(t('consumers.reset.selectTopic'));
     return;
   }
   submitting.value = true;
@@ -81,7 +83,7 @@ async function submit() {
           ? form.partitionOffsets
           : undefined,
     });
-    ElMessage.success('Offsets reset executed');
+    ElMessage.success(t('consumers.reset.executed'));
     router.push(
       `/clusters/${clusterName.value}/consumer-groups/${encodeURIComponent(
         groupId.value
@@ -102,10 +104,10 @@ async function submit() {
     <h2 class="page-title">Reset offsets for {{ groupId }}</h2>
 
     <el-form label-position="top" class="reset-form">
-      <el-form-item label="Topic" required>
+      <el-form-item :label="$t('consumers.topic')" required>
         <el-select
           v-model="form.topic"
-          placeholder="Select topic"
+          :placeholder="$t('consumers.reset.selectTopicPlaceholder')"
           style="width: 420px"
         >
           <el-option
@@ -117,13 +119,13 @@ async function submit() {
         </el-select>
       </el-form-item>
 
-      <el-form-item label="Reset method" required>
+      <el-form-item :label="$t('consumers.resetOffsetsMethod')" required>
         <el-select v-model="form.resetType" style="width: 420px">
           <el-option
-            v-for="t in resetTypes"
-            :key="t.value"
-            :label="t.label"
-            :value="t.value"
+            v-for="rt in resetTypes"
+            :key="rt.value"
+            :label="rt.label"
+            :value="rt.value"
           />
         </el-select>
       </el-form-item>
@@ -132,18 +134,18 @@ async function submit() {
         v-if="selectedTopic &&
           (form.resetType === ConsumerGroupOffsetsResetType.OFFSET ||
             form.resetType === ConsumerGroupOffsetsResetType.TIMESTAMP)"
-        label="Partitions"
+        :label="$t('topics.partitions')"
       >
         <el-select
           v-model="form.partitions"
           multiple
-          placeholder="All partitions if empty"
+          :placeholder="$t('consumers.reset.allPartitionsIfEmpty')"
           style="width: 420px"
         >
           <el-option
             v-for="p in selectedTopic.partitions"
             :key="p"
-            :label="`Partition ${p}`"
+            :label="`${$t('consumers.partition')} ${p}`"
             :value="p"
           />
         </el-select>
@@ -151,13 +153,13 @@ async function submit() {
 
       <el-form-item
         v-if="form.resetType === ConsumerGroupOffsetsResetType.TIMESTAMP"
-        label="Reset to timestamp"
+        :label="$t('consumers.reset.resetToTimestamp')"
       >
         <el-date-picker v-model="form.resetToTimestamp" type="datetime" />
       </el-form-item>
 
       <template v-if="form.resetType === ConsumerGroupOffsetsResetType.OFFSET">
-        <el-form-item label="Custom offsets">
+        <el-form-item :label="$t('consumers.reset.customOffsets')">
           <div
             v-for="p in selectedTopic?.partitions || []"
             :key="p"
@@ -184,13 +186,13 @@ async function submit() {
       </template>
 
       <el-alert type="warning" :closable="false" class="reset-warning">
-        Resetting offsets will affect active consumers. Use carefully.
+        {{ $t('consumers.reset.warning') }}
       </el-alert>
 
       <div class="reset-form__actions">
-        <el-button @click="router.back()">Cancel</el-button>
+        <el-button @click="router.back()">{{ $t('common.cancel') }}</el-button>
         <el-button type="primary" :loading="submitting" @click="submit">
-          Execute
+          {{ $t('consumers.reset.execute') }}
         </el-button>
       </div>
     </el-form>

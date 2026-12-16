@@ -23,6 +23,7 @@ const bodyHas = (page, text, timeout = 15000) => page.waitForSelector(`text=${te
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+await page.addInitScript(() => localStorage.setItem('vueui.locale', 'en'));
 page.setDefaultTimeout(20000);
 
 const TOPIC = `vue-e2e-more-${Math.floor(Math.random() * 900000 + 100000)}`;

@@ -28,7 +28,7 @@ const currentVersion = computed(() => {
       :href="`https://github.com/kafbat/kafka-ui/commit/${commitId}`"
       target="_blank"
       rel="noopener"
-      title="Current commit"
+      :title="$t('version.currentCommit')"
     >{{ commitId }}</a>
     <span v-if="currentVersion" class="app-version__tag">{{ currentVersion }}</span>
   </span>

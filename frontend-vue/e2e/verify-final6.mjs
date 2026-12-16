@@ -18,6 +18,7 @@ const shot = (page, n) => page.screenshot({ path: `artifacts/${n}.png` });
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+await page.addInitScript(() => localStorage.setItem('vueui.locale', 'en'));
 page.setDefaultTimeout(20000);
 
 // L-1: unauthenticated -> redirected to login page

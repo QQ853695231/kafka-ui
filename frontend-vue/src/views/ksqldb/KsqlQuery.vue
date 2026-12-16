@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { useExecuteKsql, useOpenKsqlResponsePipe } from '@/composables/ksqlDb';
+import { useI18n } from 'vue-i18n';
 
 const route = useRoute();
 const clusterName = computed(() => String(route.params.clusterName));
@@ -12,6 +13,7 @@ const executing = ref(false);
 const results = ref<Record<string, unknown>[]>([]);
 const columns = ref<string[]>([]);
 
+const { t } = useI18n();
 const executeKsql = useExecuteKsql(clusterName);
 const openPipe = useOpenKsqlResponsePipe(clusterName);
 
@@ -32,7 +34,7 @@ async function execute() {
     const response = await executeKsql.mutateAsync(statement.value);
     const pipeId = (response as unknown as { pipeId?: string }).pipeId;
     if (!pipeId) {
-      ElMessage.error('No response pipe received');
+      ElMessage.error(t('ksql.noPipe'));
       return;
     }
     const pipeResponse = await openPipe.mutateAsync(pipeId);
@@ -83,17 +85,17 @@ const sampleStatements = [
 <template>
   <div class="page-container">
     <el-form label-position="top">
-      <el-form-item label="KSQL statement">
+      <el-form-item :label="$t('ksql.statement')">
         <el-input
           v-model="statement"
           type="textarea"
           :rows="6"
-          placeholder="e.g. SELECT * FROM my_table LIMIT 10;"
+          :placeholder="$t('ksql.placeholder')"
         />
       </el-form-item>
       <div class="ksql-toolbar">
         <el-button type="primary" :loading="executing" @click="execute">
-          Execute
+          {{ $t('ksql.execute') }}
         </el-button>
         <el-button
           v-for="sample in sampleStatements"

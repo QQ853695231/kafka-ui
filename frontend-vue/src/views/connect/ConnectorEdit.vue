@@ -2,12 +2,14 @@
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import { kafkaConnectApiClient } from '@/api/client';
 
 const route = useRoute();
 const router = useRouter();
 const clusterName = computed(() => String(route.params.clusterName));
+const { t } = useI18n();
 const connectName = computed(() => String(route.params.connectName));
 const connectorName = computed(() => String(route.params.connectorName));
 
@@ -37,7 +39,7 @@ async function save() {
       connectorName: connectorName.value,
       requestBody: parsed,
     });
-    ElMessage.success('Connector config updated');
+    ElMessage.success(t('connect.configUpdated'));
     router.push(
       `/clusters/${clusterName.value}/connects/${encodeURIComponent(
         connectName.value
@@ -64,7 +66,7 @@ void loadCurrent;
 <template>
   <div class="page-container">
     <el-form label-position="top">
-      <el-form-item label="Connector config (JSON)">
+      <el-form-item :label="$t('connect.configJson')">
         <el-input
           v-model="configJson"
           type="textarea"
@@ -74,8 +76,8 @@ void loadCurrent;
         />
       </el-form-item>
       <div class="edit-actions">
-        <el-button @click="loadCurrent">Load current config</el-button>
-        <el-button type="primary" :loading="saving" @click="save">Save</el-button>
+        <el-button @click="loadCurrent">{{ $t('connect.loadCurrent') }}</el-button>
+        <el-button type="primary" :loading="saving" @click="save">{{ $t('common.save') }}</el-button>
       </div>
     </el-form>
   </div>

@@ -2,6 +2,7 @@ import { chromium } from 'playwright-core';
 const BASE = 'http://localhost:3001';
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+await page.addInitScript(() => localStorage.setItem('vueui.locale', 'en'));
 // create a source topic via UI
 const SRC = `vue-e2e-cpsrc-${Date.now() % 100000}`;
 const DST = `vue-e2e-cpdst-${Date.now() % 100000}`;

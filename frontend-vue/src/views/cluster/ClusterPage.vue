@@ -29,7 +29,7 @@ const stats = computed(() => [
 <template>
   <div class="page-container">
     <el-breadcrumb class="cluster-breadcrumb">
-      <el-breadcrumb-item :to="{ path: '/' }">Clusters</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ path: '/' }">{{ $t('nav.clusters') }}</el-breadcrumb-item>
       <el-breadcrumb-item>{{ clusterName }}</el-breadcrumb-item>
     </el-breadcrumb>
 

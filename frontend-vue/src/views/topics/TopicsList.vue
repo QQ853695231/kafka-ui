@@ -99,7 +99,7 @@ function topicsApiClientCsv() {
 <template>
   <div class="page-container">
     <div class="topics-header">
-      <h2 class="page-title">Topics</h2>
+      <h2 class="page-title">{{ $t('nav.topics') }}</h2>
       <div class="topics-header__actions">
         <el-button
           type="primary"
@@ -107,21 +107,21 @@ function topicsApiClientCsv() {
             router.push(`/clusters/${clusterName}/all-topics/create-new-topic`)
           "
         >
-          Add a Topic
+          {{ $t('topics.addTopic') }}
         </el-button>
-        <el-button @click="downloadCsv">Download CSV</el-button>
+        <el-button @click="downloadCsv">{{ $t('topics.downloadCsv') }}</el-button>
       </div>
     </div>
 
     <div class="topics-toolbar">
       <el-input
         v-model="searchInput"
-        placeholder="Search by Topic Name"
+        :placeholder="$t('topics.searchByTopicName')"
         clearable
         class="topics-search"
       />
       <el-checkbox :model-value="showInternal" @change="toggleInternal">
-        Show Internal Topics
+        {{ $t('topics.showInternal') }}
       </el-checkbox>
     </div>
 
@@ -130,7 +130,7 @@ function topicsApiClientCsv() {
       v-loading="topicsQuery.isFetching.value"
       @sort-change="sortChange"
     >
-      <el-table-column label="Topic Name" prop="NAME" sortable="custom" min-width="220">
+      <el-table-column :label="$t('topics.topicName')" prop="NAME" sortable="custom" min-width="220">
         <template #default="{ row }">
           <router-link
             class="topic-link"
@@ -141,18 +141,18 @@ function topicsApiClientCsv() {
         </template>
       </el-table-column>
       <el-table-column
-        label="Partitions"
+        :label="$t('topics.partitions')"
         prop="TOTAL_PARTITIONS"
         sortable="custom"
         width="120"
       >
         <template #default="{ row }">{{ row.partitionCount }}</template>
       </el-table-column>
-      <el-table-column label="Out of sync replicas" prop="OUT_OF_SYNC_REPLICAS" sortable="custom" width="170">
+      <el-table-column :label="$t('topics.outOfSyncReplicas')" prop="OUT_OF_SYNC_REPLICAS" sortable="custom" width="170">
         <template #default="{ row }">{{ outOfSyncReplicas(row) }}</template>
       </el-table-column>
       <el-table-column
-        label="Replication Factor"
+        :label="$t('topics.replicationFactor')"
         prop="REPLICATION_FACTOR"
         sortable="custom"
         width="150"
@@ -160,17 +160,17 @@ function topicsApiClientCsv() {
         <template #default="{ row }">{{ row.replicationFactor }}</template>
       </el-table-column>
       <el-table-column
-        label="Number of messages"
+        :label="$t('topics.numberOfMessages')"
         prop="MESSAGES_COUNT"
         sortable="custom"
         width="170"
       >
         <template #default="{ row }">{{ row.messagesCount ?? 'N/A' }}</template>
       </el-table-column>
-      <el-table-column label="Size" prop="SIZE" sortable="custom" width="120">
+      <el-table-column :label="$t('common.size')" prop="SIZE" sortable="custom" width="120">
         <template #default="{ row }">{{ formatBytes(row.segmentSize) }}</template>
       </el-table-column>
-      <el-table-column label="Actions" width="110" align="right" class-name="actions-column">
+      <el-table-column :label="$t('topics.actions')" width="110" align="right" class-name="actions-column">
         <template #default="{ row }">
           <router-link
             class="topic-copy-link"

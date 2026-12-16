@@ -32,7 +32,7 @@ const topics = computed(() => {
 <template>
   <div class="page-container">
     <el-table :data="topics" v-loading="connectorQuery.isLoading.value">
-      <el-table-column prop="topic" label="Topic" min-width="300" />
+      <el-table-column prop="topic" :label="$t('schemas.topic')" min-width="300" />
     </el-table>
   </div>
 </template>

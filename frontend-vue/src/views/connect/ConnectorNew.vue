@@ -2,12 +2,14 @@
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import { kafkaConnectApiClient } from '@/api/client';
 
 const route = useRoute();
 const router = useRouter();
 const clusterName = computed(() => String(route.params.clusterName));
+const { t } = useI18n();
 const connectName = computed(
   () => String(route.params.connectName || route.query.connect || '')
 );
@@ -56,7 +58,7 @@ async function validate() {
     try {
       config = JSON.parse(form.configJson);
     } catch {
-      ElMessage.error('Connector config is not valid JSON');
+      ElMessage.error(t('connect.invalidJson'));
       return;
     }
     const result = await kafkaConnectApiClient.validateConnectorPluginConfig({
@@ -68,12 +70,12 @@ async function validate() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const errors = (result as any)?.value?.errors?.filter(Boolean) || [];
     validation.value = errors.length
-      ? `${errors.length} validation error(s)`
-      : 'Configuration is valid';
+      ? t('connect.validationErrors', { n: errors.length })
+      : t('connect.configurationValid');
     ElMessage.info(validation.value);
   } catch (e) {
     ElMessage.error(
-      `Validation failed: ${e instanceof Error ? e.message : String(e)}`
+      t('schemas.validationFailed', { msg: e instanceof Error ? e.message : String(e) })
     );
   } finally {
     validating.value = false;
@@ -110,14 +112,14 @@ async function submit() {
 
 <template>
   <div class="page-container">
-    <h2 class="page-title">Create new connector</h2>
+    <h2 class="page-title">{{ $t('connect.createNewConnector') }}</h2>
 
     <el-form label-position="top" class="connector-form">
-      <el-form-item label="Plugin">
+      <el-form-item :label="$t('connect.plugin')">
         <el-select
           v-model="form.pluginClass"
           filterable
-          placeholder="Select connector plugin"
+          :placeholder="$t('connect.selectPlugin')"
           style="width: 100%"
         >
           <el-option
@@ -129,11 +131,11 @@ async function submit() {
         </el-select>
       </el-form-item>
 
-      <el-form-item label="Connector name" required>
-        <el-input v-model="form.name" placeholder="Connector name" />
+      <el-form-item :label="$t('connect.connectorName')" required>
+        <el-input v-model="form.name" :placeholder="$t('connect.connectorName')" />
       </el-form-item>
 
-      <el-form-item label="Connector config (JSON)" required>
+      <el-form-item :label="$t('connect.configJson')" required>
         <el-input
           v-model="form.configJson"
           type="textarea"
@@ -143,12 +145,12 @@ async function submit() {
       </el-form-item>
 
       <div class="connector-form__actions">
-        <el-button :loading="validating" @click="validate">Validate config</el-button>
+        <el-button :loading="validating" @click="validate">{{ $t('connect.validateConfig') }}</el-button>
         <el-tag v-if="validation" :type="validation.includes('valid') ? 'success' : 'danger'" type-fix="">
           {{ validation }}
         </el-tag>
         <el-button type="primary" :loading="creating" @click="submit">
-          Create connector
+          {{ $t('connect.createConnector') }}
         </el-button>
       </div>
     </el-form>

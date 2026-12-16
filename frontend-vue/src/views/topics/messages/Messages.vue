@@ -11,8 +11,10 @@ import { ElMessage } from 'element-plus';
 import { messagesApiClient } from '@/api/client';
 import { useTopicMessages, type MessagesQueryParams } from '@/composables/topicMessages';
 import { formatNumber } from '@/lib/format';
+import { useI18n } from 'vue-i18n';
 
 const route = useRoute();
+const { t } = useI18n();
 const clusterName = computed(() => String(route.params.clusterName));
 const topicName = computed(() => String(route.params.topicName));
 
@@ -39,15 +41,15 @@ const valueSerdes = computed<SerdeOption[]>(
   () => (serdesQuery.data.value as unknown as { value?: SerdeOption[] })?.value || []
 );
 
-const MODES = [
-  { label: 'Tailing (live)', value: PollingMode.TAILING },
-  { label: 'Earliest', value: PollingMode.EARLIEST },
-  { label: 'Latest', value: PollingMode.LATEST },
-  { label: 'From offset', value: PollingMode.FROM_OFFSET },
-  { label: 'To offset', value: PollingMode.TO_OFFSET },
-  { label: 'From timestamp', value: PollingMode.FROM_TIMESTAMP },
-  { label: 'To timestamp', value: PollingMode.TO_TIMESTAMP },
-];
+const MODES = computed(() => [
+  { label: t('topics.messages.modes.tailing'), value: PollingMode.TAILING },
+  { label: t('topics.messages.modes.earliest'), value: PollingMode.EARLIEST },
+  { label: t('topics.messages.modes.latest'), value: PollingMode.LATEST },
+  { label: t('topics.messages.modes.fromOffset'), value: PollingMode.FROM_OFFSET },
+  { label: t('topics.messages.modes.toOffset'), value: PollingMode.TO_OFFSET },
+  { label: t('topics.messages.modes.fromTimestamp'), value: PollingMode.FROM_TIMESTAMP },
+  { label: t('topics.messages.modes.toTimestamp'), value: PollingMode.TO_TIMESTAMP },
+]);
 
 const mode = ref<PollingMode>((route.query.mode as PollingMode) || PollingMode.TAILING);
 const limit = ref(Number(route.query.limit) || 100);
@@ -171,7 +173,7 @@ function loadNextPage() {
 <template>
   <div class="page-container">
     <div class="messages-toolbar">
-      <el-select v-model="mode" style="width: 180px" placeholder="Mode">
+      <el-select v-model="mode" style="width: 180px" :placeholder="$t('topics.messages.mode')">
         <el-option
           v-for="m in MODES"
           :key="m.value"
@@ -179,43 +181,43 @@ function loadNextPage() {
           :value="m.value"
         />
       </el-select>
-      <el-input-number v-model="limit" :min="1" :max="10000" placeholder="Limit" />
+      <el-input-number v-model="limit" :min="1" :max="10000" :placeholder="$t('topics.messages.limit')" />
       <el-select
         v-model="partitionsInput"
         style="width: 160px"
-        placeholder="All partitions"
+        :placeholder="$t('topics.messages.allPartitions')"
         clearable
         allow-create
         filterable
       />
-      <el-select v-model="keySerde" style="width: 160px" placeholder="Key serde" clearable>
+      <el-select v-model="keySerde" style="width: 160px" :placeholder="$t('topics.messages.keySerde')" clearable>
         <el-option v-for="s in keySerdes" :key="s.name" :label="s.name" :value="s.name" />
       </el-select>
-      <el-select v-model="valueSerde" style="width: 160px" placeholder="Value serde" clearable>
+      <el-select v-model="valueSerde" style="width: 160px" :placeholder="$t('topics.messages.valueSerde')" clearable>
         <el-option v-for="s in valueSerdes" :key="s.name" :label="s.name" :value="s.name" />
       </el-select>
       <el-input
         v-model="stringFilter"
-        placeholder="Search string filter"
+        :placeholder="$t('topics.messages.searchFilter')"
         clearable
         style="width: 240px"
       />
       <template
         v-if="mode === 'FROM_OFFSET' || mode === 'TO_OFFSET'"
       >
-        <el-input-number v-model="offsetInput" :min="0" placeholder="Offset" />
+        <el-input-number v-model="offsetInput" :min="0" :placeholder="$t('topics.messages.offset')" />
       </template>
       <template v-if="mode === 'FROM_TIMESTAMP' || mode === 'TO_TIMESTAMP'">
         <el-date-picker
           v-model="timestampInput"
           type="datetime"
-          placeholder="Timestamp"
+          :placeholder="$t('topics.messages.timestamp')"
         />
       </template>
       <el-button type="primary" :loading="isFetching" @click="fetchData">
-        Fetch
+        {{ $t('topics.messages.fetch') }}
       </el-button>
-      <el-button v-if="isFetching" @click="abortFetchData">Stop</el-button>
+      <el-button v-if="isFetching" @click="abortFetchData">{{ $t('topics.messages.stop') }}</el-button>
     </div>
 
     <div v-if="phase || consumptionStats || connectionError" class="messages-status">
@@ -238,8 +240,8 @@ function loadNextPage() {
         placeholder="CEL smart filter code, e.g. record.value.contains('abc')"
       />
       <div class="smart-filter-panel__actions">
-        <el-button :loading="testingFilter" @click="testSmartFilter">Test filter</el-button>
-        <el-button type="primary" @click="applySmartFilter">Apply filter</el-button>
+        <el-button :loading="testingFilter" @click="testSmartFilter">{{ $t('topics.messages.testFilter') }}</el-button>
+        <el-button type="primary" @click="applySmartFilter">{{ $t('topics.messages.applyFilter') }}</el-button>
         <el-tag v-if="smartFilterId" size="small" type="success">
           filter: {{ smartFilterId }}
         </el-tag>
@@ -251,42 +253,42 @@ function loadNextPage() {
         <template #default="{ row }">
           <div class="message-detail">
             <div class="message-detail__section">
-              <h4>Key</h4>
+              <h4>{{ $t('topics.messages.key') }}</h4>
               <pre>{{ prettyJson(row.key) || row.key }}</pre>
             </div>
             <div class="message-detail__section">
-              <h4>Value</h4>
+              <h4>{{ $t('topics.messages.value') }}</h4>
               <pre>{{ prettyJson(row.value) || row.value }}</pre>
             </div>
             <div class="message-detail__section" v-if="row.headers?.length">
-              <h4>Headers</h4>
+              <h4>{{ $t('topics.messages.headers') }}</h4>
               <pre>{{ JSON.stringify(row.headers, null, 2) }}</pre>
             </div>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="Partition" width="100">
+      <el-table-column :label="$t('topics.messages.partition')" width="100">
         <template #default="{ row }">{{ row.partition }}</template>
       </el-table-column>
-      <el-table-column label="Offset" width="140">
+      <el-table-column :label="$t('topics.messages.offset')" width="140">
         <template #default="{ row }">{{ formatNumber(row.offset) }}</template>
       </el-table-column>
-      <el-table-column label="Timestamp" width="180">
+      <el-table-column :label="$t('topics.messages.timestamp')" width="180">
         <template #default="{ row }">{{ formatTimestamp(row.timestamp) }}</template>
       </el-table-column>
-      <el-table-column label="Key" min-width="180" show-overflow-tooltip>
+      <el-table-column :label="$t('topics.messages.key')" min-width="180" show-overflow-tooltip>
         <template #default="{ row }">{{ preview(row.key || '') }}</template>
       </el-table-column>
-      <el-table-column label="Value" min-width="240" show-overflow-tooltip>
+      <el-table-column :label="$t('topics.messages.value')" min-width="240" show-overflow-tooltip>
         <template #default="{ row }">{{ preview(row.value || '') }}</template>
       </el-table-column>
-      <el-table-column label="Value format" width="130">
+      <el-table-column :label="$t('topics.messages.valueFormat')" width="130">
         <template #default="{ row }">{{ row.valueFormat || 'n/a' }}</template>
       </el-table-column>
     </el-table>
 
     <div class="messages-footer">
-      <el-button v-if="nextCursor" @click="loadNextPage">Load next page</el-button>
+      <el-button v-if="nextCursor" @click="loadNextPage">{{ $t('topics.messages.loadNextPage') }}</el-button>
       <span v-else-if="!isFetching && messages.length === 0" class="messages-empty">
         No messages found for the current filters
       </span>

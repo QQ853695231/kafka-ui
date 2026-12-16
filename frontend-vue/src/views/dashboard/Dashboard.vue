@@ -6,8 +6,10 @@ import { useQuery } from '@tanstack/vue-query';
 import { ServerStatus, ResourceType } from '@/generated-sources';
 import { clustersApiClient, authApiClient, appConfigApiClient } from '@/api/client';
 import { formatBytes } from '@/lib/format';
+import { useI18n } from 'vue-i18n';
 
 const router = useRouter();
+const { t } = useI18n();
 const showOfflineOnly = ref(false);
 
 const clustersQuery = useQuery({
@@ -74,9 +76,9 @@ const deleteClusterConfirm = ref(false);
 async function deleteCluster(name: string) {
   try {
     await ElMessageBox.confirm(
-      `Are you sure you want to delete cluster ${name}?`,
-      'Delete cluster',
-      { type: 'warning' }
+      t('config.deleteConfirm', { name }),
+      t('config.deleteCluster'),
+      { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
     );
   } catch {
     return;
@@ -102,70 +104,70 @@ function openCluster(name: string) {
 
 <template>
   <div class="page-container">
-    <h2 class="page-title">Dashboard</h2>
+    <h2 class="page-title">{{ $t('dashboard.title') }}</h2>
 
     <div class="dashboard-metrics">
       <div class="dashboard-metric">
         <span class="ui-dot ui-dot--online"></span>
-        <span class="dashboard-metric__label">Online</span>
+        <span class="dashboard-metric__label">{{ $t('dashboard.online') }}</span>
         <span class="dashboard-metric__value">{{ onlineCount }}</span>
       </div>
       <div class="dashboard-metric">
         <span class="ui-dot"></span>
-        <span class="dashboard-metric__label">Offline</span>
+        <span class="dashboard-metric__label">{{ $t('dashboard.offline') }}</span>
         <span class="dashboard-metric__value">{{ offlineCount }}</span>
       </div>
     </div>
 
     <div class="dashboard-toolbar">
-      <el-checkbox v-model="showOfflineOnly">Only offline clusters</el-checkbox>
+      <el-checkbox v-model="showOfflineOnly">{{ $t('dashboard.onlyOffline') }}</el-checkbox>
       <el-button
         v-if="hasDynamicConfig"
         type="primary"
         :disabled="!hasPermissions"
         @click="router.push('/clusters/create-new-cluster')"
       >
-        Configure new cluster
+        {{ $t('dashboard.configureNew') }}
       </el-button>
     </div>
 
     <el-table
       :data="filteredClusters"
       highlight-current-row
-      empty-text="No clusters found"
+      :empty-text="$t('dashboard.noClusters')"
       @row-click="(row: { name: string }) => openCluster(row.name)"
     >
-      <el-table-column label="Cluster name" min-width="220">
+      <el-table-column :label="$t('dashboard.clusterName')" min-width="220">
         <template #default="{ row }">
           <span class="cluster-name">{{ row.name }}</span>
         </template>
       </el-table-column>
-      <el-table-column prop="version" label="Version" width="120" />
-      <el-table-column prop="brokerCount" label="Brokers count" width="130" />
+      <el-table-column prop="version" :label="$t('common.version')" width="120" />
+      <el-table-column prop="brokerCount" :label="$t('dashboard.brokersCount')" width="130" />
       <el-table-column
         prop="onlinePartitionCount"
-        label="Partitions"
+        :label="$t('cluster.partitions')"
         width="110"
       />
-      <el-table-column prop="topicCount" label="Topics" width="90" />
-      <el-table-column label="Production" width="130">
+      <el-table-column prop="topicCount" :label="$t('dashboard.topicsCount')" width="90" />
+      <el-table-column :label="$t('cluster.production')" width="130">
         <template #default="{ row }">
           {{ formatBytes(row.bytesInPerSec) }}
         </template>
       </el-table-column>
-      <el-table-column label="Consumption" width="130">
+      <el-table-column :label="$t('cluster.consumption')" width="130">
         <template #default="{ row }">
           {{ formatBytes(row.bytesOutPerSec) }}
         </template>
       </el-table-column>
-      <el-table-column v-if="hasDynamicConfig" label="Actions" width="220">
+      <el-table-column v-if="hasDynamicConfig" :label="$t('common.actions')" width="220">
         <template #default="{ row }">
           <el-button
             size="small"
             :disabled="!hasPermissions"
             @click.stop="router.push(`/clusters/${encodeURIComponent(row.name)}/config`)"
           >
-            Configure
+            {{ $t('config.editCluster') }}
           </el-button>
           <el-button
             size="small"
@@ -173,7 +175,7 @@ function openCluster(name: string) {
             :disabled="!hasPermissions"
             @click.stop="deleteCluster(row.name)"
           >
-            Delete
+            {{ $t('common.delete') }}
           </el-button>
         </template>
       </el-table-column>

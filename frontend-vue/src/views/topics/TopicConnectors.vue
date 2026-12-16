@@ -14,13 +14,13 @@ const connectors = computed(() => connectorsQuery.data.value || []);
 <template>
   <div class="page-container">
     <el-table :data="connectors" v-loading="connectorsQuery.isLoading.value">
-      <el-table-column prop="connect" label="Connect" min-width="160" />
-      <el-table-column prop="name" label="Connector" min-width="200" />
-      <el-table-column prop="connectorClass" label="Class" min-width="220" />
-      <el-table-column label="Topics" min-width="180">
+      <el-table-column prop="connect" :label="$t('connect.connectClusters')" min-width="160" />
+      <el-table-column prop="name" :label="$t('connect.connector')" min-width="200" />
+      <el-table-column prop="connectorClass" :label="$t('connect.class')" min-width="220" />
+      <el-table-column :label="$t('nav.topics')" min-width="180">
         <template #default="{ row }">{{ row.topics?.join(', ') }}</template>
       </el-table-column>
-      <el-table-column label="Status" width="140">
+      <el-table-column :label="$t('connect.status')" width="140">
         <template #default="{ row }">
           <el-tag size="small" :type="row.status === 'RUNNING' ? 'success' : 'danger'">
             {{ row.status ?? 'n/a' }}

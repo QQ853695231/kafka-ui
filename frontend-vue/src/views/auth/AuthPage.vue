@@ -2,9 +2,11 @@
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 
 const router = useRouter();
 
+const { t } = useI18n();
 const form = reactive({
   username: '',
   password: '',
@@ -14,7 +16,7 @@ const submitting = ref(false);
 
 async function submit() {
   if (!form.username || !form.password) {
-    ElMessage.error('Username and password are required');
+    ElMessage.error(t('auth.requiredFields'));
     return;
   }
   submitting.value = true;
@@ -31,16 +33,16 @@ async function submit() {
       redirect: 'manual',
     });
     if (response.ok || response.type === 'opaqueredirect' || response.status === 0) {
-      ElMessage.success('Signed in');
+      ElMessage.success(t('auth.signedIn'));
       router.push('/');
     } else if (response.status === 401 || response.status === 302) {
-      ElMessage.error('Invalid credentials');
+      ElMessage.error(t('auth.invalidCredentials'));
     } else {
-      ElMessage.error(`Login failed (${response.status})`);
+      ElMessage.error(t('auth.loginFailedStatus', { status: response.status }));
     }
   } catch (e) {
     ElMessage.error(
-      `Login failed: ${e instanceof Error ? e.message : String(e)}`
+      t('auth.loginFailed', { msg: e instanceof Error ? e.message : String(e) })
     );
   } finally {
     submitting.value = false;
@@ -52,13 +54,13 @@ async function submit() {
   <div class="auth-page">
     <div class="auth-card">
       <h2 class="auth-card__title">Kafbat UI</h2>
-      <p class="auth-card__subtitle">Sign in to continue</p>
+      <p class="auth-card__subtitle">{{ $t('auth.signInToContinue') }}</p>
 
       <el-form label-position="top" @submit.prevent="submit">
-        <el-form-item label="Username">
+        <el-form-item :label="$t('common.username')">
           <el-input v-model="form.username" name="username" autocomplete="username" />
         </el-form-item>
-        <el-form-item label="Password">
+        <el-form-item :label="$t('common.password')">
           <el-input
             v-model="form.password"
             type="password"
@@ -73,7 +75,7 @@ async function submit() {
           :loading="submitting"
           class="auth-card__submit"
         >
-          Sign in
+          {{ $t('auth.signIn') }}
         </el-button>
       </el-form>
     </div>

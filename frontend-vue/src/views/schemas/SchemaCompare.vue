@@ -40,7 +40,7 @@ const diffRows = computed(() => {
     <h2 class="page-title">Compare versions: {{ subject }}</h2>
 
     <div class="compare-selectors">
-      <el-select v-model="leftVersion" placeholder="Left version" style="width: 200px">
+      <el-select v-model="leftVersion" :placeholder="$t('schemas.leftVersion')" style="width: 200px">
         <el-option
           v-for="v in versions"
           :key="v.version"
@@ -48,7 +48,7 @@ const diffRows = computed(() => {
           :value="v.version"
         />
       </el-select>
-      <el-select v-model="rightVersion" placeholder="Right version" style="width: 200px">
+      <el-select v-model="rightVersion" :placeholder="$t('schemas.rightVersion')" style="width: 200px">
         <el-option
           v-for="v in versions"
           :key="v.version"
@@ -59,12 +59,12 @@ const diffRows = computed(() => {
     </div>
 
     <el-table v-if="leftVersion !== null && rightVersion !== null" :data="diffRows" size="small" class="compare-table">
-      <el-table-column label="Left" min-width="380">
+      <el-table-column :label="$t('schemas.left')" min-width="380">
         <template #default="{ row }">
           <pre :class="{ 'diff-changed': row.changed }">{{ row.left ?? '' }}</pre>
         </template>
       </el-table-column>
-      <el-table-column label="Right" min-width="380">
+      <el-table-column :label="$t('schemas.right')" min-width="380">
         <template #default="{ row }">
           <pre :class="{ 'diff-changed': row.changed }">{{ row.right ?? '' }}</pre>
         </template>

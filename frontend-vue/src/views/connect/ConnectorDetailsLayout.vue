@@ -33,10 +33,10 @@ function onTabClick(pane: { paneName?: number | string }) {
     </div>
 
     <el-tabs :model-value="activeTab" @tab-click="onTabClick">
-      <el-tab-pane name="config" label="Config" />
-      <el-tab-pane name="edit" label="Edit" />
-      <el-tab-pane name="tasks" label="Tasks" />
-      <el-tab-pane name="topics" label="Topics" />
+      <el-tab-pane name="config" :label="$t('connect.config')" />
+      <el-tab-pane name="edit" :label="$t('topics.tabs.edit')" />
+      <el-tab-pane name="tasks" :label="$t('connect.tasks')" />
+      <el-tab-pane name="topics" :label="$t('nav.topics')" />
     </el-tabs>
 
     <router-view />

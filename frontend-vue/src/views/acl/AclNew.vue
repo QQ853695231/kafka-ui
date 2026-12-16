@@ -2,10 +2,12 @@
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { aclApiClient } from '@/api/client';
 import { Close } from '@element-plus/icons-vue';
 
 const route = useRoute();
+const { t } = useI18n();
 const router = useRouter();
 const clusterName = computed(() => String(route.params.clusterName));
 
@@ -84,7 +86,7 @@ async function submit() {
     else if (aclType.value === 'producer') await submitProducer();
     else if (aclType.value === 'streamapp') await submitStreamApp();
     else await submitRaw();
-    ElMessage.success('ACL entry created');
+    ElMessage.success(t('acl.aclCreated'));
     router.push(`/clusters/${clusterName.value}/acl`);
   } catch (e) {
     ElMessage.error(
@@ -106,35 +108,35 @@ function removeTopic(index: number) {
 <template>
   <div class="page-container">
     <div class="acl-new-header">
-      <h2 class="page-title">Create a new ACL</h2>
+      <h2 class="page-title">{{ $t('acl.createNewAcl') }}</h2>
       <el-button text @click="router.push(`/clusters/${clusterName}/acl`)">
-        ← Back to ACL
+        ← {{ $t('acl.backToAcl') }}
       </el-button>
     </div>
 
     <el-tabs v-model="aclType">
-      <el-tab-pane label="Consumer" name="consumer" />
-      <el-tab-pane label="Producer" name="producer" />
-      <el-tab-pane label="Stream app" name="streamapp" />
-      <el-tab-pane label="Raw ACL" name="raw" />
+      <el-tab-pane :label="$t('acl.consumer')" name="consumer" />
+      <el-tab-pane :label="$t('acl.producer')" name="producer" />
+      <el-tab-pane :label="$t('acl.streamApp')" name="streamapp" />
+      <el-tab-pane :label="$t('acl.raw')" name="raw" />
     </el-tabs>
 
     <el-form label-position="top" class="acl-form">
-      <el-form-item label="Principal" required>
+      <el-form-item :label="$t('acl.principal')" required>
         <el-input v-model="form.principal" placeholder="User:username" />
       </el-form-item>
-      <el-form-item label="Host" required>
+      <el-form-item :label="$t('common.host')" required>
         <el-input v-model="form.host" placeholder="*" />
       </el-form-item>
 
       <template v-if="['consumer', 'streamapp'].includes(aclType)">
-        <el-form-item label="Consumer group">
+        <el-form-item :label="$t('acl.consumerGroup')">
           <el-input v-model="form.consumerGroup" placeholder="Group name" />
         </el-form-item>
       </template>
 
       <template v-if="['consumer', 'producer', 'streamapp'].includes(aclType)">
-        <el-divider content-position="left">Topics</el-divider>
+        <el-divider content-position="left">{{ $t('nav.topics') }}</el-divider>
         <div v-for="(topic, index) in form.topics" :key="index" class="topic-row">
           <el-input v-model="topic.name" placeholder="Topic name" />
           <el-select v-model="topic.pattern" style="width: 160px">
@@ -143,13 +145,13 @@ function removeTopic(index: number) {
           </el-select>
           <el-button text type="danger" @click="removeTopic(index)"><el-icon :size="12"><Close /></el-icon></el-button>
         </div>
-        <el-button text type="primary" @click="addTopic">+ Add topic</el-button>
+        <el-button text type="primary" @click="addTopic">{{ $t('acl.addTopic') }}</el-button>
       </template>
 
       <template v-if="aclType === 'raw'">
         <el-row :gutter="16">
           <el-col :span="8">
-            <el-form-item label="Resource type">
+            <el-form-item :label="$t('acl.resourceType')">
               <el-select v-model="form.resourceType">
                 <el-option label="TOPIC" value="TOPIC" />
                 <el-option label="GROUP" value="GROUP" />
@@ -201,9 +203,9 @@ function removeTopic(index: number) {
       </template>
 
       <div class="acl-form__actions">
-        <el-button @click="router.back()">Cancel</el-button>
+        <el-button @click="router.back()">{{ $t('common.cancel') }}</el-button>
         <el-button type="primary" :loading="creating" @click="submit">
-          Create ACL
+          {{ $t('acl.createAcl') }}
         </el-button>
       </div>
     </el-form>

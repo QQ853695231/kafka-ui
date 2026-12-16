@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { aclApiClient } from '@/api/client';
 import { useQuery } from '@tanstack/vue-query';
 import type { KafkaAcl } from '@/generated-sources';
@@ -28,11 +29,13 @@ watch(searchInput, () => {
   aclsQuery.refetch();
 });
 
+const { t } = useI18n();
+
 async function deleteAcl(acl: KafkaAcl) {
   await ElMessageBox.confirm(
-    `Delete ACL for principal ${acl.principal}?`,
-    'Delete ACL',
-    { type: 'warning' }
+    t('acl.deleteConfirm', { principal: acl.principal }),
+    t('acl.deleteAcl'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   try {
     await aclApiClient.deleteAcl({
@@ -74,26 +77,26 @@ async function downloadCsv() {
         >
           Create an ACL
         </el-button>
-        <el-button @click="downloadCsv">Download CSV</el-button>
+        <el-button @click="downloadCsv">{{ $t('topics.downloadCsv') }}</el-button>
       </div>
     </div>
 
     <el-input
       v-model="searchInput"
-      placeholder="Search by principal"
+      :placeholder="$t('acl.searchByPrincipal')"
       clearable
       class="acl-search"
     />
 
     <el-table :data="acls" v-loading="aclsQuery.isLoading.value">
-      <el-table-column prop="principal" label="Principal" min-width="180" />
-      <el-table-column prop="host" label="Host" min-width="140" />
-      <el-table-column prop="operation" label="Operation" width="150" />
-      <el-table-column prop="permission" label="Permission" width="130" />
-      <el-table-column prop="resourceType" label="Resource type" width="150" />
-      <el-table-column prop="resourceName" label="Resource name" min-width="170" />
-      <el-table-column prop="namePatternType" label="Pattern" width="150" />
-      <el-table-column label="Actions" width="120">
+      <el-table-column prop="principal" :label="$t('acl.principal')" min-width="180" />
+      <el-table-column prop="host" :label="$t('common.host')" min-width="140" />
+      <el-table-column prop="operation" :label="$t('acl.operation')" width="150" />
+      <el-table-column prop="permission" :label="$t('acl.permission')" width="130" />
+      <el-table-column prop="resourceType" :label="$t('acl.resourceType')" width="150" />
+      <el-table-column prop="resourceName" :label="$t('acl.resourceName')" min-width="170" />
+      <el-table-column prop="namePatternType" :label="$t('acl.pattern')" width="150" />
+      <el-table-column :label="$t('common.actions')" width="120">
         <template #default="{ row }">
           <el-button size="small" text type="danger" @click="deleteAcl(row as unknown as KafkaAcl)">
             Delete

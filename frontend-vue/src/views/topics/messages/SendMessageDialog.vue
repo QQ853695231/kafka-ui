@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import type { CreateTopicMessage } from '@/generated-sources';
 import { messagesApiClient } from '@/api/client';
 
@@ -13,6 +14,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
+
+const { t } = useI18n();
 
 const visible = computed({
   get: () => props.modelValue,
@@ -73,13 +76,13 @@ function parseHeaders(): Record<string, string> {
   try {
     return JSON.parse(form.headers);
   } catch {
-    throw new Error('Headers must be a valid JSON object');
+    throw new Error(t('topics.produce.headersJsonError'));
   }
 }
 
 async function send() {
   if (!form.value) {
-    ElMessage.error('Message value is required');
+    ElMessage.error(t('topics.produce.valueRequired'));
     return;
   }
   sending.value = true;
@@ -98,7 +101,7 @@ async function send() {
       topicName: props.topicName,
       createTopicMessage: entry,
     });
-    ElMessage.success('Message sent');
+    ElMessage.success(t('topics.produce.sent'));
     visible.value = false;
   } catch (e) {
     ElMessage.error(
@@ -120,7 +123,7 @@ async function send() {
     <el-form label-position="top">
       <el-row :gutter="12">
         <el-col :span="12">
-          <el-form-item label="Value serde">
+          <el-form-item :label="$t('topics.messages.valueSerde')">
             <el-select v-model="form.valueSerde" style="width: 100%">
               <el-option
                 v-for="o in valueSerdeOptions"
@@ -132,7 +135,7 @@ async function send() {
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="Key serde">
+          <el-form-item :label="$t('topics.messages.keySerde')">
             <el-select v-model="form.keySerde" style="width: 100%">
               <el-option
                 v-for="o in keySerdeOptions"
@@ -144,10 +147,10 @@ async function send() {
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="Partition">
+      <el-form-item :label="$t('topics.messages.partition')">
         <el-select
           v-model="form.partition"
-          placeholder="Auto (round robin)"
+          :placeholder="$t('topics.produce.autoRoundRobin')"
           clearable
           style="width: 100%"
         >
@@ -159,20 +162,20 @@ async function send() {
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Key">
+      <el-form-item :label="$t('topics.messages.key')">
         <el-input v-model="form.key" type="textarea" :rows="2" />
       </el-form-item>
-      <el-form-item label="Value" required>
+      <el-form-item :label="$t('topics.messages.value')" required>
         <el-input v-model="form.value" type="textarea" :rows="8" />
       </el-form-item>
-      <el-form-item label="Headers (JSON object)">
+      <el-form-item :label="$t('topics.produce.headersJson')">
         <el-input v-model="form.headers" type="textarea" :rows="2" placeholder="{}" />
       </el-form-item>
     </el-form>
 
     <template #footer>
-      <el-button @click="visible = false">Cancel</el-button>
-      <el-button type="primary" :loading="sending" @click="send">Send</el-button>
+      <el-button @click="visible = false">{{ $t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="sending" @click="send">{{ $t('topics.produce.send') }}</el-button>
     </template>
   </el-dialog>
 </template>

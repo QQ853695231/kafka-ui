@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import { ElMessageBox } from 'element-plus';
@@ -28,6 +29,7 @@ const clustersQuery = useQuery({
 const cluster = computed(() =>
   clustersQuery.data.value?.find((c) => c.name === clusterName.value)
 );
+const { t } = useI18n();
 const isReadOnly = computed(() => Boolean(cluster.value?.readOnly));
 const isTopicDeletionAllowed = computed(() =>
   Boolean(cluster.value?.features?.includes(ClusterFeaturesEnum.TOPIC_DELETION))
@@ -37,18 +39,18 @@ const topicQuery = useTopicDetails(clusterName, topicName);
 const topic = computed(() => topicQuery.data.value);
 
 const tabs = computed(() => [
-  { name: 'overview', label: 'Overview', path: '' },
-  { name: 'messages', label: 'Messages', path: 'messages' },
-  { name: 'consumers', label: 'Consumers', path: 'consumer-groups' },
-  { name: 'settings', label: 'Settings', path: 'settings' },
-  { name: 'statistics', label: 'Statistics', path: 'statistics' },
-  { name: 'acls', label: 'ACLs', path: 'acls' },
+  { name: 'overview', label: t('topics.tabs.overview'), path: '' },
+  { name: 'messages', label: t('topics.tabs.messages'), path: 'messages' },
+  { name: 'consumers', label: t('topics.tabs.consumers'), path: 'consumer-groups' },
+  { name: 'settings', label: t('topics.tabs.settings'), path: 'settings' },
+  { name: 'statistics', label: t('topics.tabs.statistics'), path: 'statistics' },
+  { name: 'acls', label: t('topics.tabs.acls'), path: 'acls' },
   ...(topicConnectorsCount.value > 0
-    ? [{ name: 'connectors', label: 'Connectors', path: 'connectors' }]
+    ? [{ name: 'connectors', label: t('topics.tabs.connectors'), path: 'connectors' }]
     : []),
   ...(isReadOnly.value
     ? []
-    : [{ name: 'edit', label: 'Edit', path: 'edit' }]),
+    : [{ name: 'edit', label: t('topics.tabs.edit'), path: 'edit' }]),
 ]);
 
 const topicConnectorsQuery = useQuery({
@@ -81,9 +83,9 @@ const produceDialogVisible = ref(false);
 
 async function removeTopic() {
   await ElMessageBox.confirm(
-    `Are you sure you want to remove topic ${topicName.value}?`,
-    'Remove Topic',
-    { type: 'warning' }
+    t('topics.messages.deleteTopicConfirm', { name: topicName.value }),
+    t('topics.messages.removeTopic'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   await deleteTopicMutation.mutateAsync(topicName.value);
   router.push(`/clusters/${clusterName.value}/all-topics`);
@@ -91,9 +93,9 @@ async function removeTopic() {
 
 async function recreateTopic() {
   await ElMessageBox.confirm(
-    `Are you sure you want to recreate topic ${topicName.value}?`,
-    'Recreate Topic',
-    { type: 'warning' }
+    t('topics.messages.recreateConfirm', { name: topicName.value }),
+    t('topics.messages.recreateTopic'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   await recreateMutation.mutateAsync();
   router.push(`/clusters/${clusterName.value}/all-topics`);
@@ -101,9 +103,9 @@ async function recreateTopic() {
 
 async function clearMessages() {
   await ElMessageBox.confirm(
-    'Are you sure you want to clear messages of this topic?',
-    'Clear messages',
-    { type: 'warning' }
+    t('topics.messages.clearConfirm'),
+    t('topics.messages.clearMessages'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   await clearMessagesMutation.mutateAsync();
 }
@@ -139,10 +141,10 @@ provide('clusterName', clusterName);
       <div class="topic-header__title">
         <el-button text @click="router.push(`/clusters/${clusterName}/all-topics`)">
           <el-icon :size="14"><ArrowLeft /></el-icon>
-          <span>Topics</span>
+          <span>{{ $t('nav.topics') }}</span>
         </el-button>
         <h2 class="page-title">{{ topicName }}</h2>
-        <el-tag v-if="topic?.internal" size="small" type="info">internal</el-tag>
+        <el-tag v-if="topic?.internal" size="small" type="info">{{ $t('topics.internal') }}</el-tag>
       </div>
       <div class="topic-header__actions">
         <el-button
@@ -150,25 +152,25 @@ provide('clusterName', clusterName);
           type="primary"
           @click="produceDialogVisible = true"
         >
-          Produce Message
+          {{ $t('topics.produceMessage') }}
         </el-button>
         <el-dropdown v-if="!isReadOnly && !Boolean(topic?.internal)">
           <el-button :disabled="isReadOnly || Boolean(topic?.internal)">
-            Actions
+            {{ $t('common.actions') }}
             <el-icon class="topic-header__caret" :size="12"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="goToEdit">Edit settings</el-dropdown-item>
+              <el-dropdown-item @click="goToEdit">{{ $t('topics.messages.editSettings') }}</el-dropdown-item>
               <el-dropdown-item
                 :disabled="topic?.cleanUpPolicy !== CleanUpPolicy.DELETE"
                 @click="clearMessages"
               >
-                Clear messages
+                {{ $t('topics.messages.clearMessages') }}
               </el-dropdown-item>
-              <el-dropdown-item divided @click="recreateTopic">Recreate Topic</el-dropdown-item>
+              <el-dropdown-item divided @click="recreateTopic">{{ $t('topics.messages.recreateTopic') }}</el-dropdown-item>
               <el-dropdown-item :disabled="!isTopicDeletionAllowed" @click="removeTopic">
-                Remove Topic
+                {{ $t('topics.messages.removeTopic') }}
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>

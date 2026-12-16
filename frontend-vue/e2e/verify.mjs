@@ -53,6 +53,7 @@ const run = async () => {
     headless: true,
   });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.addInitScript(() => localStorage.setItem('vueui.locale', 'en'));
 
   await step(page, 'V-01', 'dashboard renders with cluster table', async () => {
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });

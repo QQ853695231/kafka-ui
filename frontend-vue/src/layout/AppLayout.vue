@@ -6,8 +6,10 @@ import { useQuery } from '@tanstack/vue-query';
 import { ClusterFeaturesEnum } from '@/generated-sources';
 import { clustersApiClient, appConfigApiClient } from '@/api/client';
 import { useSettingsStore } from '@/stores/settings';
+import type { AppLocale } from '@/stores/settings';
 import UserInfo from '@/components/UserInfo.vue';
 import UserTimezone from '@/components/UserTimezone.vue';
+import { useI18n } from 'vue-i18n';
 import {
   Odometer,
   Cpu,
@@ -39,6 +41,7 @@ const navIcons = {
 const route = useRoute();
 const router = useRouter();
 const settings = useSettingsStore();
+const { t, locale } = useI18n();
 
 const clustersQuery = useQuery({
   queryKey: ['clusters'],
@@ -127,8 +130,20 @@ const clusterPaths = (name: string) => ({
       <div class="app-header__actions">
         <AppVersion />
         <UserTimezone />
+        <el-dropdown trigger="click" @command="(cmd: string) => settings.setLocale(cmd as AppLocale)">
+          <span class="app-header__lang">
+            {{ locale === 'zh-CN' ? '中文' : 'EN' }}
+            <el-icon :size="12"><ArrowDown /></el-icon>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="zh-CN" :disabled="locale === 'zh-CN'">中文</el-dropdown-item>
+              <el-dropdown-item command="en" :disabled="locale === 'en'">English</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <el-tooltip
-          :content="settings.themeMode === 'dark' ? 'Light mode' : 'Dark mode'"
+          :content="settings.themeMode === 'dark' ? t('nav.lightMode') : t('nav.darkMode')"
         >
           <el-button text class="app-header__icon-button" @click="settings.toggleTheme()">
             <el-icon :size="16"><component :is="settings.themeMode === 'dark' ? Sunny : Moon" /></el-icon>
@@ -143,7 +158,7 @@ const clusterPaths = (name: string) => ({
           <li>
             <router-link to="/" class="nav-item" :class="{ 'is-active': route.fullPath === '/' }">
               <el-icon class="nav-item__icon" :size="16"><Odometer /></el-icon>
-              <span>Dashboard</span>
+              <span>{{ t('nav.dashboard') }}</span>
             </router-link>
           </li>
           <li v-for="cluster in clusters" :key="cluster.name" class="nav-cluster">
@@ -158,7 +173,7 @@ const clusterPaths = (name: string) => ({
               <span
                 class="nav-cluster__status"
                 :class="{ 'is-online': cluster.status === 'ONLINE' }"
-                :title="cluster.status === 'ONLINE' ? 'online' : 'offline'"
+                :title="cluster.status === 'ONLINE' ? t('common.online') : t('common.offline')"
               >
                 <span class="ui-dot" :class="{ 'ui-dot--online': cluster.status === 'ONLINE' }"></span>
               </span>
@@ -168,28 +183,28 @@ const clusterPaths = (name: string) => ({
             </div>
             <ul v-if="isMenuOpen(cluster.name, 0)" class="nav-list nav-list--nested">
               <li>
-                <router-link :to="clusterPaths(cluster.name).brokers" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).brokers) }"><el-icon class="nav-item__icon" :size="16"><Cpu /></el-icon><span>Brokers</span></router-link>
+                <router-link :to="clusterPaths(cluster.name).brokers" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).brokers) }"><el-icon class="nav-item__icon" :size="16"><Cpu /></el-icon><span>{{ t('nav.brokers') }}</span></router-link>
               </li>
               <li>
-                <router-link :to="clusterPaths(cluster.name).topics" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).topics) }"><el-icon class="nav-item__icon" :size="16"><Files /></el-icon><span>Topics</span></router-link>
+                <router-link :to="clusterPaths(cluster.name).topics" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).topics) }"><el-icon class="nav-item__icon" :size="16"><Files /></el-icon><span>{{ t('nav.topics') }}</span></router-link>
               </li>
               <li>
-                <router-link :to="clusterPaths(cluster.name).consumers" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).consumers) }"><el-icon class="nav-item__icon" :size="16"><User /></el-icon><span>Consumers</span></router-link>
+                <router-link :to="clusterPaths(cluster.name).consumers" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).consumers) }"><el-icon class="nav-item__icon" :size="16"><User /></el-icon><span>{{ t('nav.consumers') }}</span></router-link>
               </li>
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.SCHEMA_REGISTRY)">
-                <router-link :to="clusterPaths(cluster.name).schemas" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).schemas) }"><el-icon class="nav-item__icon" :size="16"><SetUp /></el-icon><span>Schema Registry</span></router-link>
+                <router-link :to="clusterPaths(cluster.name).schemas" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).schemas) }"><el-icon class="nav-item__icon" :size="16"><SetUp /></el-icon><span>{{ t('nav.schemas') }}</span></router-link>
               </li>
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.KAFKA_CONNECT)">
-                <router-link :to="clusterPaths(cluster.name).connect" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).connect) }"><el-icon class="nav-item__icon" :size="16"><Connection /></el-icon><span>Kafka Connect</span></router-link>
+                <router-link :to="clusterPaths(cluster.name).connect" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).connect) }"><el-icon class="nav-item__icon" :size="16"><Connection /></el-icon><span>{{ t('nav.connect') }}</span></router-link>
               </li>
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.KSQL_DB)">
-                <router-link :to="clusterPaths(cluster.name).ksqldb" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).ksqldb) }"><el-icon class="nav-item__icon" :size="16"><DataAnalysis /></el-icon><span>KSQL DB</span></router-link>
+                <router-link :to="clusterPaths(cluster.name).ksqldb" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).ksqldb) }"><el-icon class="nav-item__icon" :size="16"><DataAnalysis /></el-icon><span>{{ t('nav.ksqldb') }}</span></router-link>
               </li>
               <li v-if="hasFeature(cluster.name, ClusterFeaturesEnum.KAFKA_ACL_VIEW) || hasFeature(cluster.name, ClusterFeaturesEnum.KAFKA_ACL_EDIT)">
-                <router-link :to="clusterPaths(cluster.name).acl" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).acl) }"><el-icon class="nav-item__icon" :size="16"><Lock /></el-icon><span>ACL</span></router-link>
+                <router-link :to="clusterPaths(cluster.name).acl" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).acl) }"><el-icon class="nav-item__icon" :size="16"><Lock /></el-icon><span>{{ t('nav.acl') }}</span></router-link>
               </li>
               <li v-if="hasDynamicConfig">
-                <router-link :to="clusterPaths(cluster.name).config" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).config) }"><el-icon class="nav-item__icon" :size="16"><Setting /></el-icon><span>Config</span></router-link>
+                <router-link :to="clusterPaths(cluster.name).config" class="nav-item" :class="{ 'is-active': isActive(clusterPaths(cluster.name).config) }"><el-icon class="nav-item__icon" :size="16"><Setting /></el-icon><span>{{ t('nav.config') }}</span></router-link>
               </li>
             </ul>
           </li>
@@ -239,6 +254,20 @@ const clusterPaths = (name: string) => ({
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.app-header__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.app-header__lang:hover {
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-primary);
 }
 .app-header__icon-button {
   padding: 6px;

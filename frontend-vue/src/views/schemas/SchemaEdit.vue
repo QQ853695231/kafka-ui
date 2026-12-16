@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { schemasApiClient } from '@/api/client';
 import { useCreateSchema, useLatestSchema } from '@/composables/schemas';
 
@@ -20,6 +21,7 @@ const form = reactive({
 
 const creating = ref(false);
 const checking = ref(false);
+const { t } = useI18n();
 const checkResult = ref<string>('');
 
 // Initialize the editor once, when the latest schema arrives. Binding this
@@ -54,7 +56,7 @@ async function checkCompatibility() {
     const compatible = (response as unknown as { isCompatible?: boolean }).isCompatible;
     checkResult.value = compatible ? 'compatible' : 'incompatible';
     ElMessage.info(
-      compatible ? 'Schema is compatible with latest' : 'Schema is NOT compatible'
+      compatible ? t('schemas.compatibleLatestMsg') : t('schemas.incompatibleMsg')
     );
   } catch (e) {
     checkResult.value = 'error';
@@ -101,12 +103,12 @@ async function submit() {
 <template>
   <div class="page-container">
     <div class="schema-form-header">
-      <h2 class="page-title">Edit schema: {{ subject }}</h2>
+      <h2 class="page-title">{{ $t('schemas.editTitle', { name: subject }) }}</h2>
       <el-button text @click="router.back()">← Back</el-button>
     </div>
 
     <el-form label-position="top" class="schema-form">
-      <el-form-item label="Schema type">
+      <el-form-item :label="$t('schemas.schemaType')">
         <el-select v-model="form.schemaType" style="width: 240px" disabled>
           <el-option label="AVRO" value="AVRO" />
           <el-option label="JSON" value="JSON" />
@@ -114,7 +116,7 @@ async function submit() {
         </el-select>
       </el-form-item>
 
-      <el-form-item label="Schema definition (new version)">
+      <el-form-item :label="$t('schemas.newVersionDef')">
         <el-input
           v-model="form.schema"
           type="textarea"

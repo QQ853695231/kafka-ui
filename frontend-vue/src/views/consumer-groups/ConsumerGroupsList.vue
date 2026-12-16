@@ -42,22 +42,22 @@ function openGroup(groupId: string) {
     <div class="cg-toolbar">
       <el-input
         v-model="searchInput"
-        placeholder="Search by group ID"
+        :placeholder="$t('consumers.searchByGroupId')"
         clearable
         class="cg-search"
       />
       <el-select
         v-model="stateFilter"
-        placeholder="State filter"
+        :placeholder="$t('consumers.stateFilter')"
         clearable
         style="width: 180px"
       >
-        <el-option label="Stable" value="STABLE" />
-        <el-option label="Empty" value="EMPTY" />
-        <el-option label="Preparing rebalance" value="PREPARING_REBALANCE" />
-        <el-option label="Completing rebalance" value="COMPLETING_REBALANCE" />
-        <el-option label="Dead" value="DEAD" />
-        <el-option label="Unknown" value="UNKNOWN" />
+        <el-option :label="$t('consumers.states.stable')" value="STABLE" />
+        <el-option :label="$t('consumers.states.empty')" value="EMPTY" />
+        <el-option :label="$t('consumers.states.preparingRebalance')" value="PREPARING_REBALANCE" />
+        <el-option :label="$t('consumers.states.completingRebalance')" value="COMPLETING_REBALANCE" />
+        <el-option :label="$t('consumers.states.dead')" value="DEAD" />
+        <el-option :label="$t('consumers.states.unknown')" value="UNKNOWN" />
       </el-select>
     </div>
 
@@ -66,25 +66,25 @@ function openGroup(groupId: string) {
       v-loading="groupsQuery.isFetching.value"
       @row-click="(row: { groupId: string }) => openGroup(row.groupId)"
     >
-      <el-table-column label="Group ID" min-width="220">
+      <el-table-column :label="$t('consumers.groupId')" min-width="220">
         <template #default="{ row }">
           <span class="cg-link">{{ row.groupId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="State" width="160">
+      <el-table-column :label="$t('consumers.state')" width="160">
         <template #default="{ row }">
           <el-tag size="small" :type="row.state === 'STABLE' ? 'success' : 'info'">
             {{ row.state }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="Members" width="120">
+      <el-table-column :label="$t('consumers.members')" width="120">
         <template #default="{ row }">{{ row.members?.length ?? 0 }}</template>
       </el-table-column>
-      <el-table-column label="Total lag" min-width="140">
+      <el-table-column :label="$t('consumers.totalLag')" min-width="140">
         <template #default="{ row }">{{ formatNumber(row.consumerLag) }}</template>
       </el-table-column>
-      <el-table-column label="Coordinator" width="140">
+      <el-table-column :label="$t('consumers.coordinator')" width="140">
         <template #default="{ row }">Broker {{ row.coordinator?.id ?? 'n/a' }}</template>
       </el-table-column>
     </el-table>

@@ -37,6 +37,7 @@ async function pollBody(page, predicate, timeoutMs = 120000) {
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+await page.addInitScript(() => localStorage.setItem('vueui.locale', 'en'));
 page.setDefaultTimeout(20000);
 
 const NAME = `e2e-mirror-${Math.floor(Math.random() * 900000 + 100000)}`;

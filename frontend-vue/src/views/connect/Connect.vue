@@ -32,29 +32,29 @@ const connectors = computed(
 
 <template>
   <div class="page-container">
-    <h3 class="section-title">Kafka Connect clusters</h3>
+    <h3 class="section-title">{{ $t('nav.kafkaConnect') }}</h3>
     <el-table :data="connectsQuery.data.value || []" v-loading="connectsQuery.isLoading.value">
-      <el-table-column prop="name" label="Name" min-width="160" />
-      <el-table-column prop="address" label="Address" min-width="220" />
-      <el-table-column prop="connectorsCount" label="Connectors" width="130" />
-      <el-table-column prop="failedConnectorsCount" label="Failed connectors" width="170" />
-      <el-table-column prop="tasksCount" label="Tasks" width="110" />
-      <el-table-column prop="failedTasksCount" label="Failed tasks" width="140" />
+      <el-table-column prop="name" :label="$t('common.name')" min-width="160" />
+      <el-table-column prop="address" :label="$t('connect.address')" min-width="220" />
+      <el-table-column prop="connectorsCount" :label="$t('connect.connectors')" width="130" />
+      <el-table-column prop="failedConnectorsCount" :label="$t('connect.failedConnectors')" width="170" />
+      <el-table-column prop="tasksCount" :label="$t('connect.tasks')" width="110" />
+      <el-table-column prop="failedTasksCount" :label="$t('connect.failedTasks')" width="140" />
     </el-table>
 
-    <h3 class="section-title connectors-title">All connectors</h3>
+    <h3 class="section-title connectors-title">{{ $t('connect.allConnectors') }}</h3>
     <el-table :data="connectors" v-loading="connectorsQuery.isLoading.value">
-      <el-table-column prop="connect" label="Connect" min-width="150" />
-      <el-table-column prop="name" label="Connector" min-width="200" />
-      <el-table-column prop="connectorClass" label="Class" min-width="220" />
-      <el-table-column prop="type" label="Type" width="120" />
-      <el-table-column label="Status" width="130">
+      <el-table-column prop="connect" :label="$t('connect.connectClusters')" min-width="150" />
+      <el-table-column prop="name" :label="$t('connect.connector')" min-width="200" />
+      <el-table-column prop="connectorClass" :label="$t('connect.class')" min-width="220" />
+      <el-table-column prop="type" :label="$t('common.type')" width="120" />
+      <el-table-column :label="$t('connect.status')" width="130">
         <template #default="{ row }">{{ row.status?.state ?? 'n/a' }}</template>
       </el-table-column>
-      <el-table-column label="Topics" min-width="180">
+      <el-table-column :label="$t('nav.topics')" min-width="180">
         <template #default="{ row }">{{ (row.topics || []).join(', ') }}</template>
       </el-table-column>
-      <el-table-column label="Actions" width="170">
+      <el-table-column :label="$t('common.actions')" width="170">
         <template #default="{ row }">
           <el-button
             text

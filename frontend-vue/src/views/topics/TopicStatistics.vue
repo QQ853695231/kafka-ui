@@ -2,11 +2,13 @@
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import { topicsApiClient } from '@/api/client';
 import { formatBytes, formatNumber } from '@/lib/format';
 
 const route = useRoute();
+const { t } = useI18n();
 const clusterName = computed(() => String(route.params.clusterName));
 const topicName = computed(() => String(route.params.topicName));
 
@@ -45,7 +47,7 @@ async function startAnalysis() {
       topicName: topicName.value,
     });
     analysisQuery.refetch();
-    ElMessage.success('Topic analysis started');
+    ElMessage.success(t('topics.statistics.started'));
   } catch (e) {
     ElMessage.error(
       `Failed to start analysis: ${e instanceof Error ? e.message : String(e)}`
@@ -61,7 +63,7 @@ async function cancelAnalysis() {
       clusterName: clusterName.value,
       topicName: topicName.value,
     });
-    ElMessage.info('Topic analysis cancelled');
+    ElMessage.info(t('topics.statistics.cancelled'));
     analysisQuery.refetch();
   } catch (e) {
     ElMessage.error(
@@ -111,10 +113,10 @@ const totalStats = computed(() => {
         :disabled="isRunning"
         @click="startAnalysis"
       >
-        Start analysis
+        {{ $t('topics.statistics.startAnalysis') }}
       </el-button>
       <el-button v-if="isRunning" type="warning" @click="cancelAnalysis">
-        Cancel
+        {{ $t('common.cancel') }}
       </el-button>
     </div>
 
@@ -134,38 +136,38 @@ const totalStats = computed(() => {
     />
 
     <template v-if="result">
-      <h3 class="section-title">Overall</h3>
+      <h3 class="section-title">{{ $t('topics.statistics.overall') }}</h3>
       <el-descriptions v-if="totalStats" :column="3" border size="small">
-        <el-descriptions-item label="Total messages">
+        <el-descriptions-item :label="$t('topics.statistics.totalMessages')">
           {{ formatNumber(totalStats?.totalMsgsScanned) }}
         </el-descriptions-item>
-        <el-descriptions-item label="Total size">
+        <el-descriptions-item :label="$t('topics.statistics.totalSize')">
           {{ formatBytes(totalStats?.totalSizeScanned) }}
         </el-descriptions-item>
-        <el-descriptions-item label="Approx. distinct keys">
+        <el-descriptions-item :label="$t('topics.statistics.distinctKeys')">
           {{ formatNumber(totalStats?.approxUniqueKeys) }}
         </el-descriptions-item>
       </el-descriptions>
 
-      <h3 class="section-title">Partitions</h3>
+      <h3 class="section-title">{{ $t('topics.partitions') }}</h3>
       <el-table :data="partitionRows">
-        <el-table-column label="Partition" width="120">
+        <el-table-column :label="$t('topics.messages.partition')" width="120">
           <template #default="{ row }">{{ row.partition ?? row.partitionId }}</template>
         </el-table-column>
-        <el-table-column label="Messages">
+        <el-table-column :label="$t('topics.statistics.messages')">
           <template #default="{ row }">
             {{ formatNumber(row.offsets?.total ?? row.totalMsgsScanned ?? 0) }}
           </template>
         </el-table-column>
-        <el-table-column label="Size">
+        <el-table-column :label="$t('common.size')">
           <template #default="{ row }">
             {{ formatBytes(row.sizeBytes ?? row.totalSizeScanned) }}
           </template>
         </el-table-column>
-        <el-table-column label="Min offset">
+        <el-table-column :label="$t('topics.statistics.minOffset')">
           <template #default="{ row }">{{ formatNumber(row.offsets?.min ?? 0) }}</template>
         </el-table-column>
-        <el-table-column label="Max offset">
+        <el-table-column :label="$t('topics.statistics.maxOffset')">
           <template #default="{ row }">{{ formatNumber(row.offsets?.max ?? 0) }}</template>
         </el-table-column>
       </el-table>

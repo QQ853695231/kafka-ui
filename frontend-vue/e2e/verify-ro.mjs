@@ -21,6 +21,7 @@ await new Promise(r => setTimeout(r, 10000));
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+await page.addInitScript(() => localStorage.setItem('vueui.locale', 'en'));
 
 await check('RO-1', 'read-only cluster listed and marked', async () => {
   let listed = false;

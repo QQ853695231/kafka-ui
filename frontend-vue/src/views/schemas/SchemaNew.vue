@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { schemasApiClient } from '@/api/client';
 import { useCreateSchema } from '@/composables/schemas';
 
@@ -17,13 +18,14 @@ const form = reactive({
 
 const creating = ref(false);
 const checking = ref(false);
+const { t } = useI18n();
 const checkResult = ref<string>('');
 
 const createSchema = useCreateSchema(clusterName);
 
 async function checkCompatibility() {
   if (!form.subject || !form.schema) {
-    ElMessage.warning('Subject and schema are required for validation');
+    ElMessage.warning(t('schemas.validationRequired'));
     return;
   }
   checking.value = true;
@@ -40,12 +42,12 @@ async function checkCompatibility() {
     const compatible = (response as unknown as { isCompatible?: boolean }).isCompatible;
     checkResult.value = compatible ? 'compatible' : 'incompatible';
     ElMessage.info(
-      compatible ? 'Schema is compatible' : 'Schema is NOT compatible'
+      compatible ? t('schemas.compatibleMsg') : t('schemas.incompatibleMsg')
     );
   } catch (e) {
     checkResult.value = 'error';
     ElMessage.error(
-      `Validation failed: ${e instanceof Error ? e.message : String(e)}`
+      t('schemas.validationFailed', { msg: e instanceof Error ? e.message : String(e) })
     );
   } finally {
     checking.value = false;
@@ -60,13 +62,13 @@ async function submit() {
       schema: form.schema,
       schemaType: form.schemaType as never,
     });
-    ElMessage.success(`Schema ${form.subject} created`);
+    ElMessage.success(t('schemas.createdNamed', { name: form.subject }));
     router.push(
       `/clusters/${clusterName.value}/schemas/${encodeURIComponent(form.subject)}`
     );
   } catch (e) {
     ElMessage.error(
-      `Failed to create schema: ${e instanceof Error ? e.message : String(e)}`
+      t('schemas.createFailed', { msg: e instanceof Error ? e.message : String(e) })
     );
   } finally {
     creating.value = false;
@@ -77,18 +79,18 @@ async function submit() {
 <template>
   <div class="page-container">
     <div class="schema-form-header">
-      <h2 class="page-title">Create a new schema</h2>
+      <h2 class="page-title">{{ $t('schemas.newSchema') }}</h2>
       <el-button text @click="router.push(`/clusters/${clusterName}/schemas`)">
         ← Back to Schemas
       </el-button>
     </div>
 
     <el-form label-position="top" class="schema-form">
-      <el-form-item label="Subject" required>
-        <el-input v-model="form.subject" placeholder="Subject name" />
+      <el-form-item :label="$t('schemas.subject')" required>
+        <el-input v-model="form.subject" :placeholder="$t('schemas.subjectName')" />
       </el-form-item>
 
-      <el-form-item label="Schema type" required>
+      <el-form-item :label="$t('schemas.schemaType')" required>
         <el-select v-model="form.schemaType" style="width: 240px">
           <el-option label="AVRO" value="AVRO" />
           <el-option label="JSON" value="JSON" />
@@ -96,24 +98,24 @@ async function submit() {
         </el-select>
       </el-form-item>
 
-      <el-form-item label="Schema definition" required>
+      <el-form-item :label="$t('schemas.schema')" required>
         <el-input
           v-model="form.schema"
           type="textarea"
           :rows="16"
-          placeholder="Paste schema definition (JSON)"
+          :placeholder="$t('schemas.pasteSchema')"
         />
       </el-form-item>
 
       <div class="schema-form__actions">
         <el-button :loading="checking" @click="checkCompatibility">
-          Validate schema
+          {{ $t('schemas.checkCompatibility') }}
         </el-button>
         <el-tag v-if="checkResult" :type="checkResult === 'compatible' ? 'success' : 'danger'">
           {{ checkResult }}
         </el-tag>
         <el-button type="primary" :loading="creating" @click="submit">
-          Create schema
+          {{ $t('schemas.create') }}
         </el-button>
       </div>
     </el-form>

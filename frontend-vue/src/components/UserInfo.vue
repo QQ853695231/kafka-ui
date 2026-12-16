@@ -2,7 +2,9 @@
 import { computed } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { authApiClient } from '@/api/client';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const authQuery = useQuery({
   queryKey: ['userInfo'],
   queryFn: () => authApiClient.getUserAuthInfo(),
@@ -28,7 +30,7 @@ function logout() {
     </span>
     <template #dropdown>
       <el-dropdown-menu>
-        <el-dropdown-item @click="logout">Log out</el-dropdown-item>
+        <el-dropdown-item @click="logout">{{ $t('auth.logout') }}</el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>

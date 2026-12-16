@@ -13,7 +13,7 @@
       "id": "V-02",
       "name": "sidebar cluster menu gating (features)",
       "status": "PASS",
-      "note": "Brokers/Topics/Consumers visible; Config hidden (no dynamic config)"
+      "note": "Brokers/Topics/Consumers/Config visible (dynamic config enabled)"
     },
     {
       "id": "V-03",
@@ -25,7 +25,7 @@
       "id": "V-04",
       "name": "create topic via form",
       "status": "PASS",
-      "note": "topic vue-e2e-347915 created and overview opened"
+      "note": "topic vue-e2e-398447 created and overview opened"
     },
     {
       "id": "V-05",
@@ -59,9 +59,9 @@
     },
     {
       "id": "V-10",
-      "name": "schema registry nav hidden without SR",
+      "name": "schema registry nav gated by cluster config",
       "status": "PASS",
-      "note": "SR menu correctly hidden (feature not configured)"
+      "note": "SR menu visible (schemaRegistry configured on the cluster)"
     },
     {
       "id": "V-11",

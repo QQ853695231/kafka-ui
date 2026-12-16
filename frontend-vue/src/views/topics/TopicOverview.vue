@@ -18,15 +18,15 @@ const partitions = computed(() => topic.value?.partitions || []);
   <div class="page-container">
     <div class="metrics-row">
       <div class="metric">
-        <span class="metric__label">Partitions</span>
+        <span class="metric__label">{{ $t('topics.overview.partitions') }}</span>
         <span class="metric__value">{{ topic?.partitionCount ?? 'n/a' }}</span>
       </div>
       <div class="metric">
-        <span class="metric__label">Replication Factor</span>
+        <span class="metric__label">{{ $t('topics.overview.replicationFactor') }}</span>
         <span class="metric__value">{{ topic?.replicationFactor ?? 'n/a' }}</span>
       </div>
       <div class="metric">
-        <span class="metric__label">Under replicated partitions</span>
+        <span class="metric__label">{{ $t('topics.overview.underReplicated') }}</span>
         <span
           class="metric__value"
           :class="{ 'metric__value--danger': topic?.underReplicatedPartitions }"
@@ -35,46 +35,46 @@ const partitions = computed(() => topic.value?.partitions || []);
         </span>
       </div>
       <div class="metric">
-        <span class="metric__label">In sync replicas</span>
+        <span class="metric__label">{{ $t('topics.overview.inSyncReplicas') }}</span>
         <span
           class="metric__value"
           :class="{ 'metric__value--danger': (topic?.inSyncReplicas ?? 0) < (topic?.replicas ?? 0) }"
         >
           {{ topic?.inSyncReplicas ?? 'n/a' }}
         </span>
-        <span class="metric__light"> of {{ topic?.replicas ?? 'n/a' }}</span>
+        <span class="metric__light"> {{ $t('topics.overview.of') }} {{ topic?.replicas ?? 'n/a' }}</span>
       </div>
       <div class="metric">
-        <span class="metric__label">Type</span>
+        <span class="metric__label">{{ $t('topics.overview.type') }}</span>
         <span class="metric__value">
-          {{ topic?.internal ? 'Internal' : 'External' }}
+          {{ topic?.internal ? $t('topics.overview.internal') : $t('topics.overview.external') }}
         </span>
       </div>
       <div class="metric">
-        <span class="metric__label">Segment Size</span>
+        <span class="metric__label">{{ $t('topics.overview.segmentSize') }}</span>
         <span class="metric__value">{{ formatBytes(topic?.segmentSize) }}</span>
       </div>
       <div class="metric">
-        <span class="metric__label">Segment Count</span>
+        <span class="metric__label">{{ $t('topics.overview.segmentCount') }}</span>
         <span class="metric__value">{{ topic?.segmentCount ?? 'n/a' }}</span>
       </div>
       <div class="metric">
-        <span class="metric__label">Clean Up Policy</span>
+        <span class="metric__label">{{ $t('topics.overview.cleanUpPolicy') }}</span>
         <span class="metric__value">{{ topic?.cleanUpPolicy ?? 'n/a' }}</span>
       </div>
     </div>
 
     <el-table :data="partitions" v-loading="topicQuery.isLoading.value">
-      <el-table-column label="Partition ID" width="140">
+      <el-table-column :label="$t('brokers.partitionId')" width="140">
         <template #default="{ row }">{{ row.partition }}</template>
       </el-table-column>
-      <el-table-column label="Leader" min-width="220">
+      <el-table-column :label="$t('brokers.leader')" min-width="220">
         <template #default="{ row }">
           <span v-if="row.leader !== undefined">Broker {{ row.leader }}</span>
-          <span v-else class="danger">No leader</span>
+          <span v-else class="danger">{{ $t('brokers.noLeader') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Replicas" min-width="320">
+      <el-table-column :label="$t('brokers.replicas')" min-width="320">
         <template #default="{ row }">
           <div class="replica-badges">
             <el-tag
@@ -89,10 +89,10 @@ const partitions = computed(() => topic.value?.partitions || []);
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="First Offset" min-width="140">
+      <el-table-column :label="$t('brokers.firstOffset')" min-width="140">
         <template #default="{ row }">{{ formatNumber(row.offsetMin) }}</template>
       </el-table-column>
-      <el-table-column label="Next Offset" min-width="140">
+      <el-table-column :label="$t('brokers.nextOffset')" min-width="140">
         <template #default="{ row }">{{ formatNumber(row.offsetMax) }}</template>
       </el-table-column>
     </el-table>

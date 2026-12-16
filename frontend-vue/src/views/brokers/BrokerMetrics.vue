@@ -36,17 +36,17 @@ void formatNumber;
 <template>
   <div class="page-container">
     <el-descriptions v-if="metricsQuery.data.value" :column="3" border size="small">
-      <el-descriptions-item label="Segment size">
+      <el-descriptions-item :label="$t('topics.overview.segmentSize')">
         {{ formatBytes((metricsQuery.data.value as unknown as { segmentSize?: number }).segmentSize) }}
       </el-descriptions-item>
-      <el-descriptions-item label="Segment count">
+      <el-descriptions-item :label="$t('topics.overview.segmentCount')">
         {{ formatNumber((metricsQuery.data.value as unknown as { segmentCount?: number }).segmentCount) }}
       </el-descriptions-item>
     </el-descriptions>
 
     <el-table :data="rows" v-loading="metricsQuery.isLoading.value">
-      <el-table-column prop="name" label="Metric" min-width="320" />
-      <el-table-column prop="value" label="Value" min-width="160" />
+      <el-table-column prop="name" :label="$t('brokers.metric')" min-width="320" />
+      <el-table-column prop="value" :label="$t('common.value')" min-width="160" />
     </el-table>
   </div>
 </template>

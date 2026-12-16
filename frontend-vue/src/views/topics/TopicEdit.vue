@@ -10,8 +10,10 @@ import {
   useUpdateTopic,
 } from '@/composables/topics';
 import { topicsApiClient } from '@/api/client';
+import { useI18n } from 'vue-i18n';
 
 const route = useRoute();
+const { t } = useI18n();
 const router = useRouter();
 
 const clusterName = computed(() => String(route.params.clusterName));
@@ -73,14 +75,14 @@ async function apply() {
     await ElMessageBox.confirm(
       `Increase partitions from ${currentPartitions} to ${form.partitions}?`,
       'Confirmation',
-      { type: 'warning' }
+      { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
     );
     await increasePartitions.mutateAsync(form.partitions);
   }
   if (Object.keys(editedConfigs.value).length > 0) {
     await updateTopic.mutateAsync({ configs: editedConfigs.value });
   }
-  ElMessage.success('Topic settings applied');
+  ElMessage.success(t('topics.edit.saved'));
   router.push(
     `/clusters/${clusterName.value}/all-topics/${encodeURIComponent(topicName.value)}/settings`
   );
@@ -90,32 +92,30 @@ async function apply() {
 <template>
   <div class="page-container">
     <el-alert type="warning" :closable="false" class="edit-warning">
-      Pay attention! Editing topic settings has especially important
-      consequences: partition count can only be increased and replication
-      factor changes redistribute data.
+      {{ $t('topics.edit.warning') }}
     </el-alert>
 
     <el-button type="primary" class="edit-trigger" @click="startEdit">
-      Edit settings
+      {{ $t('topics.edit.title') }}
     </el-button>
 
     <template v-if="expandedEdit">
       <el-form label-position="top" class="edit-form">
-        <el-form-item label="Number of partitions">
+        <el-form-item :label="$t('topics.edit.partitions')">
           <el-input-number
             v-model="form.partitions"
             :min="topicQuery.data.value?.partitionCount ?? 1"
             :max="500"
           />
           <span v-if="partitionsDelta > 0" class="edit-delta">
-            +{{ partitionsDelta }} partitions will be added
+            {{ $t('topics.edit.partitionsAdded', { n: partitionsDelta }) }}
           </span>
         </el-form-item>
 
-        <el-divider content-position="left">Topic configs</el-divider>
+        <el-divider content-position="left">{{ $t('topics.settings.topicConfig') }}</el-divider>
         <el-table :data="configs" max-height="480">
-          <el-table-column prop="name" label="Config name" min-width="200" />
-          <el-table-column label="Value" min-width="200">
+          <el-table-column prop="name" :label="$t('topics.settings.configName')" min-width="200" />
+          <el-table-column :label="$t('common.value')" min-width="200">
             <template #default="{ row }">
               <el-input
                 v-model="form.configs[row.name]"
@@ -124,8 +124,8 @@ async function apply() {
               />
             </template>
           </el-table-column>
-          <el-table-column prop="defaultValue" label="Default" min-width="140" />
-          <el-table-column label="Changed" width="100">
+          <el-table-column prop="defaultValue" :label="$t('topics.settings.defaultValue')" min-width="140" />
+          <el-table-column :label="$t('topics.edit.changed')" width="100">
             <template #default="{ row }">
               <el-tag v-if="row.name in editedConfigs" size="small" type="warning">
                 changed
@@ -135,8 +135,8 @@ async function apply() {
         </el-table>
 
         <div class="edit-form__actions">
-          <el-button @click="expandedEdit = false">Cancel</el-button>
-          <el-button type="primary" @click="apply">Apply changes</el-button>
+          <el-button @click="expandedEdit = false">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" @click="apply">{{ $t('topics.edit.applyChanges') }}</el-button>
         </div>
       </el-form>
     </template>

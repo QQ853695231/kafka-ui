@@ -2,12 +2,14 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { schemasApiClient } from '@/api/client';
 import { useLatestSchema, useSchemaVersions } from '@/composables/schemas';
 
 const route = useRoute();
 const router = useRouter();
 const clusterName = computed(() => String(route.params.clusterName));
+const { t } = useI18n();
 const subject = computed(() => String(route.params.subject));
 
 const latestQuery = useLatestSchema(clusterName, subject);
@@ -25,9 +27,9 @@ const currentSchema = computed(() => {
 
 async function deleteVersion(version: string) {
   await ElMessageBox.confirm(
-    `Delete version ${version} of subject ${subject.value}?`,
-    'Delete version',
-    { type: 'warning' }
+    t('schemas.deleteVersionConfirm', { name: subject.value, version }),
+    t('schemas.deleteVersion'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   try {
     await schemasApiClient.deleteSchemaByVersion({
@@ -35,27 +37,27 @@ async function deleteVersion(version: string) {
       subject: subject.value,
       version: Number(version),
     });
-    ElMessage.success(`Version ${version} deleted`);
+    ElMessage.success(t('schemas.versionDeleted', { version }));
     versionsQuery.refetch();
   } catch (e) {
     ElMessage.error(
-      `Failed to delete version: ${e instanceof Error ? e.message : String(e)}`
+      t('schemas.deleteVersionFailed', { msg: e instanceof Error ? e.message : String(e) })
     );
   }
 }
 
 async function deleteSubject() {
   await ElMessageBox.confirm(
-    `Delete subject ${subject.value} with all versions?`,
-    'Delete subject',
-    { type: 'warning' }
+    t('schemas.deleteSubjectConfirm', { name: subject.value }),
+    t('schemas.deleteSubject'),
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   try {
     await schemasApiClient.deleteSchema({
       clusterName: clusterName.value,
       subject: subject.value,
     });
-    ElMessage.success('Subject deleted');
+    ElMessage.success(t('schemas.deleted'));
     router.push(`/clusters/${clusterName.value}/schemas`);
   } catch (e) {
     ElMessage.error(
@@ -78,24 +80,24 @@ function goTo(path: string) {
     <div class="schema-header">
       <h2 class="page-title">Subject: {{ subject }}</h2>
       <div class="schema-header__actions">
-        <el-button @click="goTo('edit')">Edit schema</el-button>
-        <el-button @click="goTo('compare')">Compare versions</el-button>
-        <el-button type="danger" @click="deleteSubject">Delete subject</el-button>
+        <el-button @click="goTo('edit')">{{ $t('schemas.editSchema') }}</el-button>
+        <el-button @click="goTo('compare')">{{ $t('schemas.compare') }}</el-button>
+        <el-button type="danger" @click="deleteSubject">{{ $t('schemas.deleteSubject') }}</el-button>
       </div>
     </div>
 
     <div class="schema-columns">
       <div class="schema-columns__versions">
-        <h3 class="section-title">Versions</h3>
+        <h3 class="section-title">{{ $t('schemas.versions') }}</h3>
         <el-table
           :data="versions"
           v-loading="versionsQuery.isLoading.value"
           highlight-current-row
           @row-click="(row: { version?: string }) => (selectedVersion = row.version ?? null)"
         >
-          <el-table-column prop="version" label="Version" width="110" />
-          <el-table-column prop="id" label="ID" width="90" />
-          <el-table-column label="Actions" width="120">
+          <el-table-column prop="version" :label="$t('schemas.version')" width="110" />
+          <el-table-column prop="id" :label="$t('schemas.id')" width="90" />
+          <el-table-column :label="$t('common.actions')" width="120">
             <template #default="{ row }">
               <el-button size="small" text type="danger" @click.stop="deleteVersion(row.version)">
                 Delete
@@ -108,12 +110,12 @@ function goTo(path: string) {
       <div class="schema-columns__content">
         <h3 class="section-title">Schema {{ selectedVersion === null ? '(latest)' : `(v${selectedVersion})` }}</h3>
         <el-descriptions :column="2" border size="small" class="schema-meta">
-          <el-descriptions-item label="ID">{{ currentSchema?.id }}</el-descriptions-item>
-          <el-descriptions-item label="Type">{{ currentSchema?.schemaType ?? 'AVRO' }}</el-descriptions-item>
-          <el-descriptions-item label="Compatibility">
+          <el-descriptions-item :label="$t('schemas.id')">{{ currentSchema?.id }}</el-descriptions-item>
+          <el-descriptions-item :label="$t('common.type')">{{ currentSchema?.schemaType ?? 'AVRO' }}</el-descriptions-item>
+          <el-descriptions-item :label="$t('schemas.compatibility')">
             {{ currentSchema?.compatibilityLevel ?? 'n/a' }}
           </el-descriptions-item>
-          <el-descriptions-item label="Topic">{{ currentSchema?.topic ?? '—' }}</el-descriptions-item>
+          <el-descriptions-item :label="$t('schemas.topic')">{{ currentSchema?.topic ?? '—' }}</el-descriptions-item>
         </el-descriptions>
         <pre class="schema-content">{{ currentSchema?.schema ?? '' }}</pre>
       </div>

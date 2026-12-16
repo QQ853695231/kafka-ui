@@ -62,8 +62,8 @@ async function save(name: string) {
 <template>
   <div class="page-container">
     <el-table :data="configs" v-loading="configsQuery.isLoading.value">
-      <el-table-column prop="name" label="Config name" min-width="220" />
-      <el-table-column label="Value" min-width="220">
+      <el-table-column prop="name" :label="$t('brokers.configName')" min-width="220" />
+      <el-table-column :label="$t('common.value')" min-width="220">
         <template #default="{ row }">
           <el-input
             v-if="editValues[row.name] !== undefined"
@@ -73,8 +73,8 @@ async function save(name: string) {
           <span v-else>{{ row.isSensitive ? '••••••' : (row.value ?? '—') }}</span>
         </template>
       </el-table-column>
-      <el-table-column prop="source" label="Source" width="180" />
-      <el-table-column label="Actions" width="160">
+      <el-table-column prop="source" :label="$t('brokers.source')" width="180" />
+      <el-table-column :label="$t('common.actions')" width="160">
         <template #default="{ row }">
           <el-button
             v-if="editValues[row.name] === undefined"

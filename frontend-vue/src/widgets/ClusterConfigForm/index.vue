@@ -2,6 +2,7 @@
 import { reactive, ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { appConfigApiClient } from '@/api/client';
 import type { ClusterConfigFormModel } from './types';
 import { CLUSTER_CONFIG_FORM_DEFAULTS } from './types';
@@ -14,6 +15,7 @@ const props = defineProps<{
 }>();
 
 const router = useRouter();
+const { t } = useI18n();
 const submitting = ref(false);
 
 const AUTH_METHODS = [
@@ -53,7 +55,7 @@ const form = reactive<ClusterConfigFormModel>({
 const formRef = ref();
 const rules = {
   name: [
-    { required: true, message: 'Name is required', trigger: 'blur' },
+    { required: true, message: t('config.nameRequired'), trigger: 'blur' },
     { pattern: /^[a-zA-Z0-9._-]+$/, message: 'Alphanumeric, ., _, - only', trigger: 'blur' },
   ],
 };
@@ -88,7 +90,7 @@ async function fetchCurrentConfig() {
 async function submit() {
   const valid = await formRef.value?.validate().catch(() => false);
   if (!valid || !bootstrapServersValid.value) {
-    ElMessage.error('Please fill all required fields');
+    ElMessage.error(t('errors.fillRequiredFields'));
     return;
   }
 
@@ -114,7 +116,7 @@ async function submit() {
     await appConfigApiClient.restartWithConfig({
       restartRequest: { config: newConfig },
     });
-    ElMessage.success('Cluster configuration saved. Restarting context...');
+    ElMessage.success(t('config.savedRestarting'));
     router.push('/');
   } catch (e) {
     ElMessage.error(
@@ -134,7 +136,7 @@ async function deleteCluster() {
   await ElMessageBox.confirm(
     `Are you sure you want to delete cluster ${props.initialValues.name}?`,
     'Confirmation',
-    { type: 'warning' }
+    { type: 'warning', confirmButtonText: t('common.ok'), cancelButtonText: t('common.cancel') }
   );
   try {
     const cfg = (await fetchCurrentConfig()) as unknown as Record<string, any>;
@@ -152,7 +154,7 @@ async function deleteCluster() {
     await appConfigApiClient.restartWithConfig({
       restartRequest: { config: newConfig },
     });
-    ElMessage.success('Cluster deleted. Restarting context...');
+    ElMessage.success(t('config.deletedRestarting'));
     router.push('/');
   } catch (e) {
     ElMessage.error(
@@ -200,32 +202,32 @@ function removeMasking(index: number) {
 <template>
   <div class="page-container">
     <h3 class="config-form-title">
-      {{ props.initialValues?.name ? 'Edit cluster' : 'Add a new cluster' }}
+      {{ props.initialValues?.name ? $t('config.editCluster') : $t('config.addNewCluster') }}
     </h3>
 
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="cluster-form">
-      <el-divider content-position="left">Kafka cluster</el-divider>
+      <el-divider content-position="left">{{ $t('config.kafkaCluster') }}</el-divider>
       <el-row :gutter="16">
         <el-col :span="12">
-          <el-form-item label="Cluster name" prop="name" required>
-            <el-input v-model="form.name" placeholder="Name of your cluster" />
+          <el-form-item :label="$t('config.clusterName')" prop="name" required>
+            <el-input v-model="form.name" :placeholder="$t('config.namePlaceholder')" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="Read-only mode">
+          <el-form-item :label="$t('config.readOnlyMode')">
             <el-switch v-model="form.readOnly" />
           </el-form-item>
         </el-col>
       </el-row>
 
-      <el-form-item label="Bootstrap servers" required>
+      <el-form-item :label="$t('config.bootstrapServers')" required>
         <div
           v-for="(server, index) in form.bootstrapServers"
           :key="index"
           class="bootstrap-server-row"
         >
-          <el-input v-model="server.host" placeholder="Host" class="bootstrap-server-row__host" />
-          <el-input v-model="server.port" placeholder="Port" class="bootstrap-server-row__port" />
+          <el-input v-model="server.host" :placeholder="$t('common.host')" class="bootstrap-server-row__host" />
+          <el-input v-model="server.port" :placeholder="$t('common.port')" class="bootstrap-server-row__port" />
           <el-button
             text
             type="danger"
@@ -235,30 +237,30 @@ function removeMasking(index: number) {
             <el-icon :size="12"><Close /></el-icon>
           </el-button>
         </div>
-        <el-button text type="primary" @click="addBootstrapServer">+ Add bootstrap server</el-button>
+        <el-button text type="primary" @click="addBootstrapServer">{{ $t('config.addBootstrapServer') }}</el-button>
       </el-form-item>
 
-      <el-divider content-position="left">SSL / Authentication (optional)</el-divider>
+      <el-divider content-position="left">{{ $t('config.sslAuth') }}</el-divider>
       <el-row :gutter="16">
         <el-col :span="12">
-          <el-form-item label="Truststore location">
+          <el-form-item :label="$t('config.truststoreLocation')">
             <el-input v-model="form.truststore.location" placeholder="/path/to/truststore.jks" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="Truststore password">
+          <el-form-item :label="$t('config.truststorePassword')">
             <el-input v-model="form.truststore.password" type="password" show-password />
           </el-form-item>
         </el-col>
       </el-row>
 
-      <el-form-item label="Authentication method">
-        <el-select v-model="form.auth.method" clearable placeholder="None">
+      <el-form-item :label="$t('config.authMethod')">
+        <el-select v-model="form.auth.method" clearable :placeholder="$t('config.none')">
           <el-option v-for="method in AUTH_METHODS" :key="method" :label="method" :value="method" />
         </el-select>
       </el-form-item>
 
-      <el-form-item v-if="form.auth.isActive" label="Security protocol">
+      <el-form-item v-if="form.auth.isActive" :label="$t('config.securityProtocol')">
         <el-select v-model="form.auth.securityProtocol">
           <el-option label="SASL_SSL" value="SASL_SSL" />
           <el-option label="SASL_PLAINTEXT" value="SASL_PLAINTEXT" />
@@ -268,12 +270,12 @@ function removeMasking(index: number) {
       <template v-if="form.auth.isActive">
         <el-row v-if="['SASL/PLAIN', 'SASL/SCRAM-256', 'SASL/SCRAM-512', 'SASL/LDAP'].includes(form.auth.method)" :gutter="16">
           <el-col :span="12">
-            <el-form-item label="Username">
+            <el-form-item :label="$t('common.username')">
               <el-input v-model="form.auth.props.username" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Password">
+            <el-form-item :label="$t('common.password')">
               <el-input v-model="form.auth.props.password" type="password" show-password />
             </el-form-item>
           </el-col>
@@ -284,110 +286,110 @@ function removeMasking(index: number) {
         <el-form-item v-if="form.auth.method === 'SASL/JAAS'" label="sasl.mechanism">
           <el-input v-model="form.auth.props.saslMechanism" />
         </el-form-item>
-        <el-form-item v-if="form.auth.method === 'mTLS'" label="Keystore location">
+        <el-form-item v-if="form.auth.method === 'mTLS'" :label="$t('config.keystoreLocation')">
           <el-input v-model="form.auth.keystore.location" />
         </el-form-item>
-        <el-form-item v-if="form.auth.method === 'mTLS'" label="Keystore password">
+        <el-form-item v-if="form.auth.method === 'mTLS'" :label="$t('config.keystorePassword')">
           <el-input v-model="form.auth.keystore.password" type="password" show-password />
         </el-form-item>
       </template>
 
-      <el-divider content-position="left">Custom properties (optional)</el-divider>
+      <el-divider content-position="left">{{ $t('config.customProperties') }}</el-divider>
       <el-alert type="info" :closable="false" show-icon>
-        Use "." between property parts, e.g. security___protocol → security.protocol
+        {{ $t('config.customPropsHint') }}
       </el-alert>
 
-      <el-divider content-position="left">Schema registry (optional)</el-divider>
-      <el-form-item label="Schema registry URL">
+      <el-divider content-position="left">{{ $t('config.schemaRegistry') }}</el-divider>
+      <el-form-item :label="$t('config.schemaRegistryUrl')">
         <el-input v-model="form.schemaRegistry.url" placeholder="http://schema-registry:8081" />
       </el-form-item>
       <el-row :gutter="16">
         <el-col :span="12">
-          <el-form-item label="Username">
+          <el-form-item :label="$t('common.username')">
             <el-input v-model="form.schemaRegistry.username" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="Password">
+          <el-form-item :label="$t('common.password')">
             <el-input v-model="form.schemaRegistry.password" type="password" show-password />
           </el-form-item>
         </el-col>
       </el-row>
 
-      <el-divider content-position="left">ksqlDB (optional)</el-divider>
+      <el-divider content-position="left">{{ $t('config.ksqlDb') }}</el-divider>
       <el-form-item label="ksqlDB server URL">
         <el-input v-model="form.ksql.url" placeholder="http://ksqldb:8088" />
       </el-form-item>
       <el-row :gutter="16">
         <el-col :span="12">
-          <el-form-item label="Username">
+          <el-form-item :label="$t('common.username')">
             <el-input v-model="form.ksql.username" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="Password">
+          <el-form-item :label="$t('common.password')">
             <el-input v-model="form.ksql.password" type="password" show-password />
           </el-form-item>
         </el-col>
       </el-row>
 
-      <el-divider content-position="left">Kafka Connect (optional)</el-divider>
+      <el-divider content-position="left">{{ $t('config.kafkaConnect') }}</el-divider>
       <div v-for="(connect, index) in form.kafkaConnect" :key="index" class="list-row">
-        <el-input v-model="connect.name" placeholder="Connect name" />
+        <el-input v-model="connect.name" :placeholder="$t('connect.connectorName')" />
         <el-input v-model="connect.address" placeholder="http://connect:8083" />
         <el-button text type="danger" @click="removeKafkaConnect(index)"><el-icon :size="12"><Close /></el-icon></el-button>
       </div>
-      <el-button text type="primary" @click="addKafkaConnect">+ Add Kafka Connect</el-button>
+      <el-button text type="primary" @click="addKafkaConnect">{{ $t('config.addKafkaConnect') }}</el-button>
 
-      <el-divider content-position="left">Metrics (optional)</el-divider>
+      <el-divider content-position="left">{{ $t('config.metrics') }}</el-divider>
       <el-row :gutter="16">
         <el-col :span="8">
-          <el-form-item label="Metrics type">
-            <el-select v-model="form.metrics.type" clearable placeholder="Select type">
+          <el-form-item :label="$t('config.metricsType')">
+            <el-select v-model="form.metrics.type" clearable :placeholder="$t('config.selectType')">
               <el-option label="JMX" value="JMX" />
               <el-option label="PROMETHEUS" value="PROMETHEUS" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="Port">
+          <el-form-item :label="$t('common.port')">
             <el-input v-model="form.metrics.port" placeholder="9997" />
           </el-form-item>
         </el-col>
       </el-row>
 
-      <el-divider content-position="left">Serdes (optional)</el-divider>
+      <el-divider content-position="left">{{ $t('config.serdes') }}</el-divider>
       <div v-for="(serde, index) in form.serde" :key="index" class="list-row list-row--wide">
-        <el-input v-model="serde.name" placeholder="Name" />
-        <el-input v-model="serde.className" placeholder="Fully-qualified class name" />
-        <el-input v-model="serde.filePath" placeholder="File path (optional)" />
+        <el-input v-model="serde.name" :placeholder="$t('common.name')" />
+        <el-input v-model="serde.className" :placeholder="$t('config.fqClassName')" />
+        <el-input v-model="serde.filePath" :placeholder="$t('config.filePathOptional')" />
         <el-button text type="danger" @click="removeSerde(index)"><el-icon :size="12"><Close /></el-icon></el-button>
       </div>
-      <el-button text type="primary" @click="addSerde">+ Add serde</el-button>
+      <el-button text type="primary" @click="addSerde">{{ $t('config.addSerde') }}</el-button>
 
-      <el-divider content-position="left">Masking (optional)</el-divider>
+      <el-divider content-position="left">{{ $t('config.masking') }}</el-divider>
       <div v-for="(mask, index) in form.masking" :key="index" class="masking-row">
-        <el-select v-model="mask.type" placeholder="Type">
+        <el-select v-model="mask.type" :placeholder="$t('common.type')">
           <el-option label="MASK" value="MASK" />
           <el-option label="REMOVE" value="REMOVE" />
         </el-select>
-        <el-input v-model="mask.fieldsNamePattern" placeholder="Fields name pattern" />
-        <el-input v-model="mask.replacement" placeholder="Replacement" />
+        <el-input v-model="mask.fieldsNamePattern" :placeholder="$t('config.fieldsNamePattern')" />
+        <el-input v-model="mask.replacement" :placeholder="$t('config.replacement')" />
         <el-button text type="danger" @click="removeMasking(index)"><el-icon :size="12"><Close /></el-icon></el-button>
       </div>
-      <el-button text type="primary" @click="addMasking">+ Add masking rule</el-button>
+      <el-button text type="primary" @click="addMasking">{{ $t('config.addMaskingRule') }}</el-button>
 
       <div class="cluster-form__actions">
-        <el-button @click="cancel">Cancel</el-button>
+        <el-button @click="cancel">{{ $t('common.cancel') }}</el-button>
         <el-button
           v-if="props.initialValues?.name && props.hasCustomConfig"
           type="danger"
           @click="deleteCluster"
         >
-          Delete cluster
+          {{ $t('config.deleteCluster') }}
         </el-button>
         <el-button type="primary" :loading="submitting" @click="submit">
-          {{ props.initialValues?.name ? 'Apply changes' : 'Add cluster' }}
+          {{ props.initialValues?.name ? $t('config.applyChanges') : $t('config.addCluster') }}
         </el-button>
       </div>
     </el-form>

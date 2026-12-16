@@ -182,6 +182,7 @@
 | F-12.2 | 404/403 错误页 | ErrorPage | DONE(代码) | DONE | ✅  
 | F-12.3 | 只读集群模式 UI 提示（readOnly 隐藏操作） | ClusterContext | DONE(代码) | ✅（只读集群实测：Produce/Actions/Edit 隐藏（RO-01~03；修复只读门控从禁用改为隐藏+Edit 页签过滤）） |
 | F-12.4 | Dockerfile.vue：同镜像双 UI（旧 / + 新 /new-ui/），amd64+arm64 | 新增 | DONE(代码) | ✅（amd64+arm64 构建并运行：旧 / 与新 /new-ui/ 均 200+渲染，容器网络内 Kafka ONLINE+全 feature） |
+| F-12.6 | 全站 i18n（zh-CN 默认 + en，顶栏切换、localStorage 持久化；Kafka 术语按运维圈惯用：Topic→主题、Consumer Group→消费者组、Replication Factor→副本因子） | 新增 | DONE(代码) | ✅（verify-i18n 13/13：zh 默认渲染/切 EN 往返/刷新保持 + 中文 UI 建主题→发消息→删主题主路径；9 个 EN 全套件全绿（verify 17/17、more 10/10、msg 8/8、schemadeep 6/6、connect 8/8、misc 10/10、ro 3/3、copy、final6 7/7）；ElMessageBox 命令式确认框显式传 confirmButtonText 修 locale 不继承） |
 | F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | N/A | grep 证实旧 UI 前端无任何 MCP 页面/入口 |
 
 ## D. 变更纪律
