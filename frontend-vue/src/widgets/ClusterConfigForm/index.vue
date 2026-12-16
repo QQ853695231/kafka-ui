@@ -39,10 +39,27 @@ const form = reactive<ClusterConfigFormModel>({
   ...CLUSTER_CONFIG_FORM_DEFAULTS,
   truststore: { location: '', password: '' },
   auth: {
-    isActive: '',
+    isActive: false,
     method: 'SASL/JAAS',
     securityProtocol: 'SASL_PLAINTEXT',
-    props: {},
+    props: {
+      isAuth: false,
+      username: '',
+      password: '',
+      saslJaasConfig: '',
+      saslMechanism: '',
+      saslKerberosServiceName: '',
+      storeKey: false,
+      keyTabFile: '',
+      principal: '',
+      unsecuredLoginStringClaim_sub: '',
+      tokenId: '',
+      tokenValue: '',
+      awsProfileName: '',
+      awsRoleArn: '',
+      awsRoleSessionName: '',
+      awsStsRegion: '',
+    },
     keystore: { location: '', password: '' },
   },
   schemaRegistry: { isActive: '', isAuth: false, url: '', username: '', password: '' },
@@ -63,6 +80,27 @@ const rules = {
 const bootstrapServersValid = computed(() =>
   form.bootstrapServers.every((b) => b.host && b.port)
 );
+
+const AUTH_METHODS_WITH_CREDENTIALS = [
+  'SASL/PLAIN',
+  'SASL/SCRAM-256',
+  'SASL/SCRAM-512',
+  'SASL/LDAP',
+];
+// legacy UI hides the security protocol select for these two methods
+const showSecurityProtocol = computed(
+  () =>
+    form.auth.isActive &&
+    form.auth.method &&
+    !['Delegation tokens', 'mTLS'].includes(form.auth.method)
+);
+const requiredRule = [
+  {
+    required: true,
+    message: t('config.requiredField'),
+    trigger: ['blur', 'change'],
+  },
+];
 
 async function loadInitialFromServer() {
   if (props.initialValues?.name) return;
@@ -254,44 +292,109 @@ function removeMasking(index: number) {
         </el-col>
       </el-row>
 
-      <el-form-item :label="$t('config.authMethod')">
-        <el-select v-model="form.auth.method" clearable :placeholder="$t('config.none')">
-          <el-option v-for="method in AUTH_METHODS" :key="method" :label="method" :value="method" />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item v-if="form.auth.isActive" :label="$t('config.securityProtocol')">
-        <el-select v-model="form.auth.securityProtocol">
-          <el-option label="SASL_SSL" value="SASL_SSL" />
-          <el-option label="SASL_PLAINTEXT" value="SASL_PLAINTEXT" />
-        </el-select>
+      <el-form-item>
+        <el-checkbox v-model="form.auth.isActive">
+          {{ $t('config.configureAuth') }}
+        </el-checkbox>
       </el-form-item>
 
       <template v-if="form.auth.isActive">
-        <el-row v-if="['SASL/PLAIN', 'SASL/SCRAM-256', 'SASL/SCRAM-512', 'SASL/LDAP'].includes(form.auth.method)" :gutter="16">
-          <el-col :span="12">
-            <el-form-item :label="$t('common.username')">
-              <el-input v-model="form.auth.props.username" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item :label="$t('common.password')">
-              <el-input v-model="form.auth.props.password" type="password" show-password />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item v-if="form.auth.method === 'SASL/JAAS'" label="sasl.jaas.config">
-          <el-input v-model="form.auth.props.saslJaasConfig" type="textarea" />
+        <el-form-item :label="$t('config.authMethod')">
+          <el-select v-model="form.auth.method" clearable :placeholder="$t('config.none')">
+            <el-option v-for="method in AUTH_METHODS" :key="method" :label="method" :value="method" />
+          </el-select>
         </el-form-item>
-        <el-form-item v-if="form.auth.method === 'SASL/JAAS'" label="sasl.mechanism">
-          <el-input v-model="form.auth.props.saslMechanism" />
+
+        <el-form-item v-if="showSecurityProtocol" :label="$t('config.securityProtocol')">
+          <el-select v-model="form.auth.securityProtocol">
+            <el-option label="SASL_SSL" value="SASL_SSL" />
+            <el-option label="SASL_PLAINTEXT" value="SASL_PLAINTEXT" />
+          </el-select>
         </el-form-item>
-        <el-form-item v-if="form.auth.method === 'mTLS'" :label="$t('config.keystoreLocation')">
-          <el-input v-model="form.auth.keystore.location" />
+
+        <template v-if="form.auth.method === 'SASL/JAAS'">
+          <el-form-item label="sasl.jaas.config" prop="auth.props.saslJaasConfig" :rules="requiredRule">
+            <el-input v-model="form.auth.props.saslJaasConfig" type="textarea" />
+          </el-form-item>
+          <el-form-item label="sasl.mechanism" prop="auth.props.saslMechanism" :rules="requiredRule">
+            <el-input v-model="form.auth.props.saslMechanism" />
+          </el-form-item>
+        </template>
+
+        <template v-else-if="form.auth.method === 'SASL/GSSAPI'">
+          <el-form-item :label="$t('config.kerberosServiceName')" prop="auth.props.saslKerberosServiceName" :rules="requiredRule">
+            <el-input v-model="form.auth.props.saslKerberosServiceName" />
+          </el-form-item>
+          <el-form-item :label="$t('config.storeKey')">
+            <el-checkbox v-model="form.auth.props.storeKey" />
+          </el-form-item>
+          <el-form-item :label="$t('config.keyTabOptional')">
+            <el-input v-model="form.auth.props.keyTabFile" />
+          </el-form-item>
+          <el-form-item :label="$t('config.principal')" prop="auth.props.principal" :rules="requiredRule">
+            <el-input v-model="form.auth.props.principal" />
+          </el-form-item>
+        </template>
+
+        <el-form-item
+          v-else-if="form.auth.method === 'SASL/OAUTHBEARER'"
+          :label="$t('config.claimSub')"
+          prop="auth.props.unsecuredLoginStringClaim_sub"
+          :rules="requiredRule"
+        >
+          <el-input v-model="form.auth.props.unsecuredLoginStringClaim_sub" />
         </el-form-item>
-        <el-form-item v-if="form.auth.method === 'mTLS'" :label="$t('config.keystorePassword')">
-          <el-input v-model="form.auth.keystore.password" type="password" show-password />
-        </el-form-item>
+
+        <template v-else-if="AUTH_METHODS_WITH_CREDENTIALS.includes(form.auth.method)">
+          <el-form-item :label="$t('config.securedWithAuth')">
+            <el-checkbox v-model="form.auth.props.isAuth" />
+          </el-form-item>
+          <el-row v-if="form.auth.props.isAuth" :gutter="16" class="auth-credentials-row">
+            <el-col :span="12">
+              <el-form-item :label="$t('common.username')" prop="auth.props.username" :rules="requiredRule">
+                <el-input v-model="form.auth.props.username" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('common.password')" prop="auth.props.password" :rules="requiredRule">
+                <el-input v-model="form.auth.props.password" type="password" show-password />
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </template>
+
+        <template v-else-if="form.auth.method === 'Delegation tokens'">
+          <el-form-item :label="$t('config.tokenId')" prop="auth.props.tokenId" :rules="requiredRule">
+            <el-input v-model="form.auth.props.tokenId" />
+          </el-form-item>
+          <el-form-item :label="$t('config.tokenValue')" prop="auth.props.tokenValue" :rules="requiredRule">
+            <el-input v-model="form.auth.props.tokenValue" type="password" show-password />
+          </el-form-item>
+        </template>
+
+        <template v-else-if="form.auth.method === 'SASL/AWS IAM'">
+          <el-form-item :label="$t('config.awsProfileName')" prop="auth.props.awsProfileName" :rules="requiredRule">
+            <el-input v-model="form.auth.props.awsProfileName" />
+          </el-form-item>
+          <el-form-item :label="$t('config.awsRoleArn')" prop="auth.props.awsRoleArn" :rules="requiredRule">
+            <el-input v-model="form.auth.props.awsRoleArn" />
+          </el-form-item>
+          <el-form-item :label="$t('config.awsRoleSessionName')" prop="auth.props.awsRoleSessionName" :rules="requiredRule">
+            <el-input v-model="form.auth.props.awsRoleSessionName" />
+          </el-form-item>
+          <el-form-item :label="$t('config.awsStsRegion')" prop="auth.props.awsStsRegion" :rules="requiredRule">
+            <el-input v-model="form.auth.props.awsStsRegion" />
+          </el-form-item>
+        </template>
+
+        <template v-else-if="form.auth.method === 'mTLS'">
+          <el-form-item :label="$t('config.keystoreLocation')" prop="auth.keystore.location" :rules="requiredRule">
+            <el-input v-model="form.auth.keystore.location" />
+          </el-form-item>
+          <el-form-item :label="$t('config.keystorePassword')">
+            <el-input v-model="form.auth.keystore.password" type="password" show-password />
+          </el-form-item>
+        </template>
       </template>
 
       <el-divider content-position="left">{{ $t('config.customProperties') }}</el-divider>

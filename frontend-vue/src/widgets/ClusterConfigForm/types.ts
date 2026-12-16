@@ -107,10 +107,10 @@ export type ClusterConfigFormModel = {
   bootstrapServers: BootstrapServer[];
   truststore: { location: string; password: string };
   auth: {
-    isActive: string;
+    isActive: boolean;
     method: AuthMethod;
     securityProtocol: SecurityProtocol;
-    props: Record<string, string>;
+    props: Record<string, any>; // mixed: booleans (isAuth/storeKey) + strings
     keystore: { location: string; password: string };
   };
   schemaRegistry: {

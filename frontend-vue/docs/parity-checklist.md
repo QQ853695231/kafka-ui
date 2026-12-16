@@ -175,6 +175,7 @@
 | F-11.2 | Cluster config 页（集群配置编辑→POST /api/clusters） | ClusterPage/ClusterConfigPage | DONE(代码) | ✅（cluster config 路由/页面渲染（T-03）） |
 | F-11.3 | 配置向导（首次使用创建集群，即 create-new-cluster 表单复用） | ClusterConfigForm | DONE(代码) | ✅（配置向导=create-new-cluster 表单复用，同 F-2.3 链路） |
 | F-11.4 | Version 组件（git commit 链接） | components/Version | DONE(代码) | ✅（Version 组件实现并实测（commit 链接+构建时间；修复缺失功能）） |
+| F-11.5 | 集群配置认证块全变体对齐旧 UI（12 种 method；Security Protocol 对 Delegation tokens/mTLS 隐藏；JAAS 双字段/GSSAPI 四控件/OAUTHBEARER claim_sub/SCRAM·PLAIN·LDAP "Secured with auth?"勾选联动用户名密码/Delegation tokens 双字段/AWS IAM 四字段/mTLS keystore；各 method 必填校验） | ClusterConfigForm/Authentication | DONE(代码) | ✅（复刻遗漏项如实标注：此前新表单缺 Configure Authentication 开关致 Security Protocol+凭据永不显示（Devil 发现），且无按 method 字段；已补齐并与旧 UI payload 逐字段一致（transform 相同）；verify-authcfg 10/10：表单走查 8 项 + 真实提交 SASL/SCRAM-256 集群（后端接受、出现在列表、API 断 sasl.mechanism=SCRAM-SHA-256 + ScramLoginModule jaas config）+ 清理恢复；端到端真连 SCRAM broker 暂缓——待 Devil 起验证型 broker）
 
 ### S12 杂项 + 部署
 | ID | 功能点 | 参照 | 状态 | 验证 |
