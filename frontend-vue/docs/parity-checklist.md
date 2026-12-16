@@ -189,6 +189,7 @@
 | F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | N/A | grep 证实旧 UI 前端无任何 MCP 页面/入口 |
 | F-4.10 | 消息列表按行独立展开（点一行只开一行；多行可共存；收起互不影响） | Messages.vue | DONE(代码) | ✅（修复 row-key="__idx" 共享 undefined 导致全行联动的缺陷：行键改为 partition:offset:timestamp 稳定键 + expand-row-keys/expand-change 管理；新增 msg 套件 M-4b 用例（收起→单行开→两行共存→再收起），msg 9/9；部署实测 18086 点第 2 行仅展开该行（deploy-expand-per-row.png）） |
 | F-4.11 | 走查 36 对配对复核（docs/parity-walkthrough.md：21 ✅ / 1 🚫 ACL 门控 / 5 缺口经修复批补齐 / 4 人工复核落定） | 走查 | DONE(代码) | ✅（修复批 bfb53a1f：Brokers 统计卡组+Disk usage+Export CSV、Topic 概览 Message Count+逐分区清空、CG 详情分配统计+搜索、Topic 设置敏感掩码+单位提示；全套件 12 套回归全绿；SCRAM 认证端到端实测：正确凭据 ONLINE 可浏览、错误密码 OFFLINE+可读错误） |
+| F-4.12 | master-detail 消息浏览器（左列表紧凑行+点击选中；右面板 Key/Value/Headers 页签；格式下拉：自动/RAW/JSON pretty/XML/YAML/HEX 转储/Base64/UTF-8/MsgPack/数值重解释 int16~float64 大小端切换；AVRO(SR)/AVRO(Embedded) 按 fetch serde 可用性禁用并标注） | Messages.vue + messageFormats.ts + 契约 | DONE(代码) | ✅（契约：TopicMessage 增 keyBase64/valueBase64（TypeSpec→openapi→Java DTO/TS 三端重生成）；后端 ConsumerRecordDeserializer 每条 browse v2 事件带原始字节；前端 @msgpack/msgpack 解码 + 自实现 hex dump/数值重解释/JSON→YAML/XML pretty；部署实测选中→HEX 转储→数值重解释全渲染（deploy-md-select/hex/numeric.png），backend v2 流含 raw bytes 验证通过；msg 套件 10/10（M-4 选中/M-4b 切换/M-4c HEX+数值+JSON），全套件 12 套回归全绿） |
 
 ## D. 变更纪律
 
