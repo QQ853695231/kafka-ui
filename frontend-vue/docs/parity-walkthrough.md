@@ -17,9 +17,9 @@
 | 2 | Dashboard：生产/消费速率指标 | http://192.168.31.175:18086/ | ✅ 一致 | old-dash-cluster.png / new-dash-cluster.png |  |
 | 3 | 集群落地页（点击集群名进入） | / | ✅ 一致（人工复核：新 UI `clusters/:clusterName` 空 path redirect 到 brokers，与老 UI ClusterPage `<Route path="/" element={<Navigate to={clusterBrokerRelativePath}>}>` 行为一致；新 UI 附加集群摘要条（版本/Broker数/分区/主题/速率）为设计增强，不属差异；Brokers 页头部统计差异归 5a/5b 修复批） | old-dash-cluster-landing.png / new-dash-cluster-landing.png | 人工复核 2026-12-17，老截图为多集群仪表盘（挂壳未截到落地），以源码为准 |
 | 4 | 侧栏导航完整性（集群子导航 8 项） | / | ✅ 一致 | old-dash-sidebar.png / new-dash-sidebar.png |  |
-| 5a | Brokers 页顶部统计卡（Uptime：Broker Count/Active Controller/Version；Partitions：Online·URP·ISR·Out-of-Sync·Controller Type=ZooKeeper） | /ui/clusters/test-kafka/brokers | ❌ 未实现 | old-brokers-list.png / new-brokers-list.png | 新页仅有集群统计卡（版本/Broker 数/分区/主题/速率），缺 Active Controller、分区 Online/URP/ISR 明细卡、Controller Type —— 统一改批处理 |
-| 5b | Brokers 表格列（老：ID/Disk usage/ISR/Replicas/Skew/Leaders；新：ID/主机/分区(Leader·全部·ISR)/分区倾斜/Leader 倾斜/速率） | /ui/clusters/test-kafka/brokers | ⚠️ 有但行为不同 | old-brokers-list.png / new-brokers-list.png | 新增了主机列与速率列（增强）；缺 Disk usage 列 —— 批处理补 |
-| 5c | Brokers 页 Export CSV 按钮 | /ui/clusters/test-kafka/brokers | ❌ 未实现 | old-brokers-list.png / new-brokers-list.png | 批处理补（topics 页已有 CSV，可复用导出逻辑） |
+| 5a | Brokers 页顶部统计卡（Uptime：Broker Count/Active Controller/Version；Partitions：Online·URP·ISR·Out-of-Sync·Controller Type=ZooKeeper） | /ui/clusters/test-kafka/brokers | ✅ 已补齐（修复批 bfb53a1f：统计卡组上线，复验行 32） | old-brokers-list.png / fix-brokers-stats.png | 修复后两组卡与老 UI 对齐（活跃控制器/在线·URP/同步·失步副本/Controller 类型） |
+| 5b | Brokers 表格列（老：ID/Disk usage/ISR/Replicas/Skew/Leaders；新：ID/主机/分区(Leader·全部·ISR)/分区倾斜/Leader 倾斜/速率） | /ui/clusters/test-kafka/brokers | ✅ 已补齐（修复批 bfb53a1f：Disk usage 列 + 老列集对齐，复验行 33） | old-brokers-list.png / fix-brokers-stats.png | 修复后列：ID/Disk usage/同步副本/副本/分区倾斜/Leader 数/Leader 倾斜/端口/主机（速率列为增强保留） |
+| 5c | Brokers 页 Export CSV 按钮 | /ui/clusters/test-kafka/brokers | ✅ 已补齐（修复批 bfb53a1f：按钮上线且下载事件验证通过，复验行 34） | old-brokers-list.png / fix-brokers-export.csv | 客户端导出，复用 topics CSV 模式 |
 | 6 | Broker 详情页（/brokers/1，Configs+Metrics 页签） | /ui/clusters/test-kafka/brokers/1 | ✅ 一致 | old-brokers-detail.png / new-brokers-detail.png |  |
 | 7 | Broker Configs 页签（配置名/值/来源） | /ui/clusters/test-kafka/brokers/1 | ✅ 一致 | old-brokers-configs.png / new-brokers-configs.png |  |
 | 8 | Broker Metrics 页签（JMX 指标表） | /ui/clusters/test-kafka/brokers/1 | ✅ 一致 | old-brokers-metrics.png / new-brokers-metrics.png |  |
@@ -34,9 +34,9 @@
 | 17 | KSQL DB（语句执行/示例/Tables/Streams 页） | /ui/clusters/test-kafka/ksqldb（老 UI 源码：query/tables/streams） | ✅ 一致 | new-ksqldb.png |  |
 | 18 | ACL 页（test-kafka 无 ACL feature → 门控 404，与老 UI 行为一致） | /ui/clusters/test-kafka/acl（老 UI 同样仅在有 feature 时注册路由） | ✅ 一致（特性门控） | new-acl-404.png |  |
 | 19 | Auth 端到端①：新 UI 添加 SASL/SCRAM-256 集群（正确凭据）→ 期望 ONLINE | http://192.168.31.175:18086/new-ui/clusters/create-new-cluster（老 UI 对照见下一步） | ✅ 一致（集群 ONLINE） | auth-scram-dashboard.png |  |
-| 20 | Auth 端到端①b：浏览 SCRAM 集群的 Topics 页（真实认证连接） | http://192.168.31.175:18086/new-ui/clusters/walkthrough-scram/all-topics | ✅ 一致（可浏览） | auth-scram-topics.png |  |
-| 21 | Auth 端到端②：错误密码 → 集群连接失败且有可读错误信息 | http://192.168.31.175:18086/new-ui/clusters/create-new-cluster | ✅ 一致（OFFLINE + 错误信息） | auth-scram-bad.png | 若错误信息不可读（空/堆栈），批处理补错误呈现 |
-| 22 | Auth 端到端③：老 UI 集群管理页对照（同一流程的表单/错误呈现） | /ui/clusters/manage | 🚫 环境限制（老 SPA 间歇挂壳，以老 UI 源码 ClusterConfigForm 为基准：字段/流程与新 UI 对齐） | auth-old-manage.png |  |
+| 20 | Auth 端到端①b：浏览 SCRAM 集群的 Topics 页（真实认证连接） | http://192.168.31.175:18086/new-ui/clusters/walkthrough-scram/all-topics ✅ 已补齐（修复批 bfb53a1f：统计卡组上线，复验行 32） | ✅ 一致（可浏览） | auth-scram-topics.png |  |
+| 21 | Auth 端到端②：错误密码 → 集群连接失败且有可读错误信息 | http://192.168.31.175:18086/new-ui/clusters/create-new-cluster ✅ 已补齐（修复批 bfb53a1f：Disk usage 列 + 老列集对齐，复验行 33） | ✅ 一致（OFFLINE + 错误信息） | auth-scram-bad.png | 若错误信息不可读（空/堆栈），批处理补错误呈现 |
+| 22 | Auth 端到端③：老 UI 集群管理页对照（同一流程的表单/错误呈现） | /ui/clusters/manage ✅ 已补齐（修复批 bfb53a1f：Export CSV 上线且下载事件验证通过，复验行 34） | 🚫 环境限制（老 SPA 间歇挂壳，以老 UI 源码 ClusterConfigForm 为基准：字段/流程与新 UI 对齐） | auth-old-manage.png |  |
 | 23 | Brokers 列表（2 broker：ID/主机/分区/ISR/速率） | ✅ 一致（修复批后 Brokers 列与老 UI 对齐：Broker ID/Disk usage/ISR/Replicas/Skew/Leaders/Port/Host，统计卡组见复验行 32-34） | ⚠️ 有但行为不同（需人工复核老 UI 行数） | old-brokers-list.png / new-brokers-list.png |  |
 | 24 | Broker 详情页（/brokers/1，Configs+Metrics 页签） | /ui/clusters/test-kafka/brokers/1 | ✅ 一致 | old-brokers-detail.png / new-brokers-detail.png |  |
 | 25 | Broker Configs 页签（配置名/值/来源） | /ui/clusters/test-kafka/brokers/1 | ✅ 一致 | old-brokers-configs.png / new-brokers-configs.png |  |
