@@ -3,7 +3,7 @@
 - 基线：main @ 8682d6d0（kafbat/kafka-ui），分支 `element-plus`
 - 状态图例：`状态`: TODO / DEV / DONE；`验证`: 未测 / ✅（capy.browser 实测通过）/ ❌（实测失败，备注原因）
 - 验收标准：全部功能点 ≥95% 验证通过
-- 最终覆盖（2026-12-16 03:30）：71 项功能点 = 66 ✅ 浏览器实测 + 5 N/A（grep 证实老 UI 无对应页面）+ 0 环境受限；未受阻项 100% 通过。套件全绿：verify.mjs 17/17、verify-more 10/10、verify-msg 8/8、verify-schemadeep 6/6、verify-connect 8/8、verify-misc 10/10、verify-ro 3/3、verify-final6 7/7（ACL/LDAP 登录/RBAC 展示/脱敏，跑在服务端 ACL broker + OpenLDAP 真实环境）
+- 最终覆盖（2026-12-16 03:30，2026-12-16 07:40 增补）：73 项功能点 = 68 ✅ 浏览器实测 + 5 N/A（grep 证实老 UI 无对应页面）+ 0 环境受限；未受阻项 100% 通过。套件全绿：verify.mjs 17/17、verify-more 10/10、verify-msg 8/8、verify-schemadeep 6/6、verify-connect 8/8、verify-misc 10/10、verify-ro 3/3、verify-final6 7/7（ACL/LDAP 登录/RBAC 展示/脱敏，跑在服务端 ACL broker + OpenLDAP 真实环境）。增补：unslop 设计美化轮 + 新增 F-2.5 编辑集群配置预填、F-10.4 broker 详情进入路径（均为 Devil 部署实测发现的缺陷修复后补测）。
 - 环境（final-6）：独立容器 kafka-ui-vue-auth（vue-amd64 镜像，:18085），auth.type=LDAP 指向自建 OpenLDAP（kafka-test-ldap:1389，ou=users/cn=user01 + readers 组），RBAC role `cluster-admin` 绑 readers 组；ACL 三项跑在带 AclAuthorizer 的 broker `kafka-acl:29093`。注意两条后端行为：① RBAC 带名称的操作（建 topic/读消息等）要求权限项带 `value` 正则（复数 `values` 键会被后端静默忽略）；② Spring Security 7 的 AccessDeniedHandler 会把拒绝原因统一改写为 "Access Denied"，掩盖真实 RBAC 拒绝信息（排查时以行为为准）。
 - 验证方式：本地后端（Gradle bootRun，Kafka=192.168.31.175:9092 + SR/Connect/ksqlDB 真实端点）+ Vite dev server，本地 Playwright+Edge 控制（capy.browser 在此设备无云端 Chrome，见最终报告说明）；关键页面与旧 UI 并排对照
 - 事实源：`contract-typespec/api/*.tsp`（API 契约）、`api/src/main/java/io/kafbat/ui/controller/`（17 controller）、旧前端 `frontend/src/`
@@ -80,6 +80,7 @@
 | F-2.2 | 集群行操作：删除集群（动态配置）、跳转 | Dashboard/ClusterTableActionsCell | DONE(代码) | DONE | ✅  
 | F-2.3 | 创建集群表单（bootstrapServers、name、SR/Connect/ksqlDB/metrics/高级配置、校验、提交→POST /api/clusters） | widgets/ClusterConfigForm | DONE(代码) | ✅（创建集群表单实测：填表→Add cluster→动态配置重启→Dashboard 列出（CF-01）） |
 | F-2.4 | /api/info 展示（build info、系统主题等） | lib/hooks/api/appInfo | DONE(代码) | ✅（/api/info 消费实测：头部 Version 组件显示 commitId+构建时间（V-14b）） |
+| F-2.5 | 编辑已有集群配置预填（Config 页按 clusterName 取 getCurrentConfig 对应集群并预填表单） | ClusterConfigPage | DONE(代码) | ✅（修复后实测：侧栏 Config → "Cluster config: test-kafka"，表单预填 name=test-kafka、bootstrap host/port，标题 "Edit cluster"；修复前 loadCluster 从未被调用且表单一次性展开 props 导致空白+校验触发，Devil 部署实测发现） |
 
 ### S3 Topic 管理
 | ID | 功能点 | 参照 | 状态 | 验证 |
@@ -163,6 +164,7 @@
 |----|--------|------|------|------|
 | F-10.1 | Brokers 列表指标列（分区/leader/在线副本等来自 cluster stats） | Brokers/List | DONE(代码) | ✅（brokers 列表指标列实测（M-01）） |
 | F-10.2 | Broker metrics 页（JMX/prometheus 指标卡+图，含 broker 详情） | Brokers/BrokerMetrics | DONE(代码) | ✅（broker metrics 页实测渲染（M-02）） |
+| F-10.4 | Broker 详情进入路径（列表行点击 → brokers/:id/configs 嵌套路由） | BrokersList/BrokerDetails | DONE(代码) | ✅（修复后实测：Brokers 行点击 → /brokers/1/configs 正常渲染；修复前 `'' → redirect: 'configs'` 相对重定向落错层级跳 404（与缺陷 #8 同族），Devil 部署实测发现） |
 | F-10.3 | Graphs API 消费（clusters/{c}/graphs dashboard 图表） | GraphsController 前端用法 | N/A | grep 证实旧 UI 应用代码从未调用 graphs API（仅生成客户端存在）；两端一致，无页面消费 |
 
 ### S11 系统设置/配置向导

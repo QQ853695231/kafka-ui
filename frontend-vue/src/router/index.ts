@@ -38,7 +38,7 @@ export const routes: RouteRecordRaw[] = [
                 path: ':brokerId',
                 component: () => import('@/views/brokers/BrokerDetails.vue'),
                 children: [
-                  { path: '', redirect: 'configs' },
+                  { path: '', redirect: { name: 'broker-configs' } },
                   { path: 'configs', name: 'broker-configs', component: () => import('@/views/brokers/BrokerConfigs.vue') },
                   { path: 'metrics', name: 'broker-metrics', component: () => import('@/views/brokers/BrokerMetrics.vue') },
                 ],

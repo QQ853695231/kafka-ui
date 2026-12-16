@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import { appConfigApiClient } from '@/api/client';
@@ -16,6 +16,7 @@ const configQuery = useQuery({
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const clusterConfig = ref<Record<string, any> | null>(null);
+const loaded = ref(false);
 
 async function loadCluster() {
   await configQuery.suspense?.().catch(() => undefined);
@@ -24,6 +25,7 @@ async function loadCluster() {
   const clusters = cfg?.properties?.kafka?.clusters || [];
   const found = clusters.find((c: Record<string, unknown>) => c.name === clusterName.value);
   clusterConfig.value = found || null;
+  loaded.value = true;
 }
 
 const initialValues = computed(() => {
@@ -78,22 +80,28 @@ const initialValues = computed(() => {
   return values;
 });
 
-void loadCluster;
+watch(clusterName, () => void loadCluster(), { immediate: true });
 </script>
 
 <template>
   <div class="page-container">
     <h2 class="page-title">Cluster config: {{ clusterName }}</h2>
+    <div v-if="!loaded" v-loading="true" class="config-loading" />
     <ClusterConfigForm
+      v-else-if="clusterConfig"
       :key="clusterName"
       has-custom-config
       :initial-values="initialValues"
     />
+    <el-empty v-else description="Cluster not found in the current configuration" />
   </div>
 </template>
 
 <style scoped>
 .page-title {
   margin: 0 0 12px;
+}
+.config-loading {
+  min-height: 200px;
 }
 </style>

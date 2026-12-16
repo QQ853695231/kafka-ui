@@ -1,6 +1,9 @@
 import { chromium } from 'playwright-core';
 
-const BASE = 'http://localhost:3001';
+// API base; VERIFY_UI_BASE lets the suite run against the deployed container
+// where the SPA lives under /new-ui (API stays at /api).
+const BASE = process.env.VERIFY_BASE || 'http://localhost:3001';
+const UI = (process.env.VERIFY_UI_BASE || BASE).replace(/\/$/, '');
 const CLUSTER = 'test-kafka';
 const results = [];
 
@@ -15,6 +18,22 @@ async function check(id, title, fn) {
   }
 }
 const shot = (page, n) => page.screenshot({ path: `artifacts/${n}.png` });
+
+// Kafka Connect's distributed herder assigns connectors at the next rebalance,
+// so list/config/status can lag a create by tens of seconds. Poll until the
+// predicate holds instead of asserting on a fixed wait.
+async function pollBody(page, predicate, timeoutMs = 120000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const body = await page.locator('body').innerText();
+    if (predicate(body)) return body;
+    await page.waitForTimeout(2000);
+    await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => undefined);
+    // let the SPA boot, fetch and render before reading again
+    await page.waitForTimeout(3000);
+  }
+  return page.locator('body').innerText();
+}
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
@@ -39,7 +58,7 @@ try {
 
 // C-1: connect clusters list shows 'connect'
 await check('CC-1', 'connect clusters list shows connect entry', async () => {
-  await page.goto(`${BASE}/clusters/${CLUSTER}/kafka-connect`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${UI}/clusters/${CLUSTER}/kafka-connect`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.el-table__row', { timeout: 15000 });
   const body = await page.locator('body').innerText();
   await shot(page, 'connect-clusters');
@@ -49,7 +68,7 @@ await check('CC-1', 'connect clusters list shows connect entry', async () => {
 
 // C-2: create real MirrorSource connector via UI form
 await check('CC-2', `create real connector ${NAME} via UI`, async () => {
-  await page.goto(`${BASE}/clusters/${CLUSTER}/kafka-connect/connectors/create-new?connect=connect`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${UI}/clusters/${CLUSTER}/kafka-connect/connectors/create-new?connect=connect`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
   await page.locator('.connector-form .el-select').first().click();
   await page.waitForTimeout(600);
@@ -73,17 +92,25 @@ await check('CC-2', `create real connector ${NAME} via UI`, async () => {
   const tag = await page.locator('.el-tag').allInnerTexts();
   await shot(page, 'connect-validate');
   console.log('  validate tag:', tag.join('|').slice(0, 80));
+  const createResponses = [];
+  const capture = (r) => {
+    if (r.request().method() === 'POST' && r.url().includes('/connectors')) createResponses.push(r.status());
+  };
+  page.on('response', capture);
   await page.getByRole('button', { name: 'Create connector' }).click();
-  await page.waitForURL(/connectors\//, { timeout: 25000 });
+  await page.waitForURL(`**/connectors/${NAME}/config`, { timeout: 25000 });
+  page.off('response', capture);
   await shot(page, 'connect-created');
+  if (!createResponses.some((s) => s >= 200 && s < 300)) {
+    throw new Error(`create POST did not succeed: ${createResponses.join(',') || 'none'}`);
+  }
   return `connector created, landed on details page`;
 });
 
 // C-3: connectors list shows it with status
 await check('CC-3', 'connectors list shows created connector', async () => {
-  await page.goto(`${BASE}/clusters/${CLUSTER}/kafka-connect/connectors`, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(3500);
-  const body = await page.locator('body').innerText();
+  await page.goto(`${UI}/clusters/${CLUSTER}/kafka-connect/connectors`, { waitUntil: 'domcontentloaded' });
+  const body = await pollBody(page, (b) => b.includes(NAME) && /RUNNING|CREATED|FAILED|UNASSIGNED/i.test(b));
   await shot(page, 'connect-connectors-list');
   if (!body.includes(NAME)) throw new Error('connector not in list');
   if (!/RUNNING|CREATED|FAILED|UNASSIGNED/i.test(body)) throw new Error('no status shown');
@@ -92,9 +119,8 @@ await check('CC-3', 'connectors list shows created connector', async () => {
 
 // C-4: connector config tab
 await check('CC-4', 'connector config tab renders', async () => {
-  await page.goto(`${BASE}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/config`, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(3000);
-  const body = await page.locator('body').innerText();
+  await page.goto(`${UI}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/config`, { waitUntil: 'domcontentloaded' });
+  const body = await pollBody(page, (b) => /connector\.class|MirrorSource/i.test(b));
   await shot(page, 'connect-config');
   if (!/connector\.class|MirrorSource/i.test(body)) throw new Error('config rows missing');
   return 'config tab shows key/value rows';
@@ -102,7 +128,7 @@ await check('CC-4', 'connector config tab renders', async () => {
 
 // C-5: connector tasks tab
 await check('CC-5', 'connector tasks tab renders', async () => {
-  await page.goto(`${BASE}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/tasks`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${UI}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/tasks`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3000);
   const body = await page.locator('body').innerText();
   await shot(page, 'connect-tasks');
@@ -112,7 +138,7 @@ await check('CC-5', 'connector tasks tab renders', async () => {
 
 // C-6: connector topics tab
 await check('CC-6', 'connector topics tab renders', async () => {
-  await page.goto(`${BASE}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/topics`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${UI}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/topics`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3000);
   const body = await page.locator('body').innerText();
   await shot(page, 'connect-topics');
@@ -122,8 +148,8 @@ await check('CC-6', 'connector topics tab renders', async () => {
 
 // C-7: actions pause/resume
 await check('CC-7', 'connector pause + resume actions', async () => {
-  await page.goto(`${BASE}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/config`, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2500);
+  await page.goto(`${UI}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/config`, { waitUntil: 'domcontentloaded' });
+  await pollBody(page, (b) => /connector\.class|MirrorSource/i.test(b));
   await page.locator('button:has-text("Pause")').first().click();
   await page.waitForTimeout(2500);
   await shot(page, 'connect-paused');
@@ -137,14 +163,14 @@ await check('CC-7', 'connector pause + resume actions', async () => {
 
 // C-8: delete connector
 await check('CC-8', 'connector delete', async () => {
-  await page.goto(`${BASE}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/config`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${UI}/clusters/${CLUSTER}/connects/connect/connectors/${NAME}/config`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
   await page.locator('button:has-text("Delete")').first().click();
   await page.waitForTimeout(1000);
   await shot(page, 'connect-delete-confirm');
   await page.click('.el-message-box button:has-text("OK"), .el-message-box button:has-text("Confirm")');
   await page.waitForTimeout(3000);
-  await page.goto(`${BASE}/clusters/${CLUSTER}/kafka-connect/connectors`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${UI}/clusters/${CLUSTER}/kafka-connect/connectors`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3000);
   const body = await page.locator('body').innerText();
   await shot(page, 'connect-after-delete');

@@ -18,20 +18,15 @@ const connectsQuery = useQuery({
 const connectorsQuery = useQuery({
   queryKey: ['connectors-all', clusterName],
   queryFn: () =>
-    kafkaConnectApiClient.getConnectors({
+    kafkaConnectApiClient.getAllConnectors({
       clusterName: clusterName.value,
-      connectName: '',
     }),
   refetchInterval: 5000,
 });
 
 const connectors = computed(
   () =>
-    (
-      connectorsQuery.data.value as unknown as {
-        connectors?: Record<string, unknown>[];
-      }
-    )?.connectors || []
+    (connectorsQuery.data.value as unknown as Record<string, unknown>[]) || []
 );
 </script>
 
@@ -53,7 +48,9 @@ const connectors = computed(
       <el-table-column prop="name" label="Connector" min-width="200" />
       <el-table-column prop="connectorClass" label="Class" min-width="220" />
       <el-table-column prop="type" label="Type" width="120" />
-      <el-table-column prop="status" label="Status" width="130" />
+      <el-table-column label="Status" width="130">
+        <template #default="{ row }">{{ row.status?.state ?? 'n/a' }}</template>
+      </el-table-column>
       <el-table-column label="Topics" min-width="180">
         <template #default="{ row }">{{ (row.topics || []).join(', ') }}</template>
       </el-table-column>
