@@ -33,7 +33,9 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -309,13 +311,11 @@ public class TopicsService {
 
     // If we should to increase Replication factor
     if (replicationFactorChange.getTotalReplicationFactor() > currentReplicationFactor) {
+      Collection<Node> nodes = statisticsCache.get(cluster).getClusterDescription().getNodes();
       // For each partition
       for (var assignmentList : currentAssignment.values()) {
-        // Get brokers list sorted by usage
-        var brokers = brokersUsage.entrySet().stream()
-            .sorted(Map.Entry.comparingByValue())
-            .map(Map.Entry::getKey)
-            .toList();
+        // Get brokers ordered by rack diversity, then by usage
+        var brokers = orderAddCandidates(nodes, brokersUsage, assignmentList);
 
         // Iterate brokers and try to add them in assignment
         // while partition replicas count != requested replication factor
@@ -378,6 +378,33 @@ public class TopicsService {
         e -> new TopicPartition(topic.getName(), e.getKey()),
         e -> Optional.of(new NewPartitionReassignment(e.getValue()))
     ));
+  }
+
+  /**
+   * Orders brokers for adding a new replica of one partition. Brokers in a rack
+   * that does not hold a replica of this partition yet go first (rack diversity),
+   * then brokers with the fewest total replicas (least busy); broker id is the
+   * final tie-breaker. When rack metadata is absent, ordering degrades to
+   * usage-based selection.
+   */
+  static List<Integer> orderAddCandidates(Collection<Node> nodes,
+                                          Map<Integer, Integer> brokersUsage,
+                                          List<Integer> currentReplicas) {
+    Map<Integer, String> racks = nodes.stream()
+        .filter(n -> n.rack() != null)
+        .collect(toMap(Node::id, Node::rack));
+    Set<String> occupiedRacks = currentReplicas.stream()
+        .map(racks::get)
+        .filter(Objects::nonNull)
+        .collect(Collectors.toSet());
+    Comparator<Integer> byUsageThenId = Comparator
+        .<Integer>comparingInt(b -> brokersUsage.get(b))
+        .thenComparing(b -> b);
+    return brokersUsage.keySet().stream()
+        .sorted(Comparator
+            .comparing((Integer broker) -> occupiedRacks.contains(racks.get(broker)))
+            .thenComparing(byUsageThenId))
+        .toList();
   }
 
   private Map<Integer, List<Integer>> getCurrentAssignment(InternalTopic topic) {
