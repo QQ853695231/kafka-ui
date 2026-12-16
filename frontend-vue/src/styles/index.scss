@@ -207,11 +207,10 @@ a:hover {
   text-decoration: underline;
 }
 
-// the copy affordance on topic rows: quiet, discovers on hover
+// the copy affordance in the row actions column: quiet, discovers on hover
 .topic-copy-link {
-  color: var(--el-text-color-muted, var(--el-text-color-secondary));
+  color: var(--el-text-color-secondary);
   text-decoration: none;
-  margin-left: 8px;
   font-size: 12px;
 }
 .topic-copy-link:hover {

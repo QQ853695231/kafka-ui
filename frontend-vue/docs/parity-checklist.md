@@ -85,7 +85,7 @@
 ### S3 Topic 管理
 | ID | 功能点 | 参照 | 状态 | 验证 |
 |----|--------|------|------|------|
-| F-3.1 | Topic 列表：搜索/内部 topic 开关/分页/排序（partitions、size、offsets 等）/列显示 | Topics/List | DONE(代码) | DONE | ✅  
+| F-3.1 | Topic 列表：搜索/内部 topic 开关/分页/排序（partitions、size、offsets 等）/列显示 | Topics/List | DONE(代码) | ✅（列表实测；Copy 动作按 Devil 要求从名称旁挪到最右独立 Actions 列（右对齐、紧凑 110px），复制逻辑与 hover 提示不变；一致性走查确认其余含行内动作的表（ACL/BrokerConfigs/Connect Hub/ConnectorConfig/Tasks/Dashboard）本就有右侧 Actions 列）  
 | F-3.2 | 创建 Topic（名称/分区/RF/命名规范校验/自定义 configs 高级面板） | Topics/New | DONE(代码) | DONE | ✅  
 | F-3.3 | Topic 概览页（分区表：leader/replicas/minISR/size/offsets） | Topic/Overview | DONE(代码) | DONE | ✅  
 | F-3.4 | Topic Settings 页（configs 只读/编辑、逐项 patch） | Topic/Settings | DONE(代码) | DONE | ✅  

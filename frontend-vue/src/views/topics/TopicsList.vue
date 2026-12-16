@@ -138,13 +138,6 @@ function topicsApiClientCsv() {
           >
             {{ row.name }}
           </router-link>
-          <router-link
-            class="topic-copy-link"
-            :to="`/clusters/${clusterName}/all-topics/copy?name=${encodeURIComponent(row.name)}&partitionCount=${row.partitions?.count ?? 1}&replicationFactor=${row.replicationFactor ?? 1}`"
-            title="Copy topic settings into a new topic"
-          >
-            Copy
-          </router-link>
         </template>
       </el-table-column>
       <el-table-column
@@ -176,6 +169,17 @@ function topicsApiClientCsv() {
       </el-table-column>
       <el-table-column label="Size" prop="SIZE" sortable="custom" width="120">
         <template #default="{ row }">{{ formatBytes(row.segmentSize) }}</template>
+      </el-table-column>
+      <el-table-column label="Actions" width="110" align="right" class-name="actions-column">
+        <template #default="{ row }">
+          <router-link
+            class="topic-copy-link"
+            :to="`/clusters/${clusterName}/all-topics/copy?name=${encodeURIComponent(row.name)}&partitionCount=${row.partitions?.count ?? 1}&replicationFactor=${row.replicationFactor ?? 1}`"
+            title="Copy topic settings into a new topic"
+          >
+            Copy
+          </router-link>
+        </template>
       </el-table-column>
     </el-table>
 
