@@ -187,6 +187,8 @@
 | F-12.6 | 全站 i18n（zh-CN 默认 + en，顶栏切换、localStorage 持久化；Kafka 术语按运维圈惯用：Topic→主题、Consumer Group→消费者组、Replication Factor→副本因子） | 新增 | DONE(代码) | ✅（verify-i18n 13/13：zh 默认渲染/切 EN 往返/刷新保持 + 中文 UI 建主题→发消息→删主题主路径；9 个 EN 全套件全绿（verify 17/17、more 10/10、msg 8/8、schemadeep 6/6、connect 8/8、misc 10/10、ro 3/3、copy、final6 7/7）；ElMessageBox 命令式确认框显式传 confirmButtonText 修 locale 不继承） |
 | F-12.7 | 组件尺寸切换（ConfigProvider size 三档：大/标准/紧凑；默认标准；localStorage 持久化；头部下拉） | 新增 | DONE(代码) | ✅（Devil 要求默认档从 large 改为标准后落地；三档目检主题列表/表单/Connect/消息页；部署实测切换与保持；Copy 操作列改 text 按钮同步交付；消息页空态统一 :empty-text、Connect 操作列 230px 适配 large）
 | F-12.5 | MCP 入口核对（旧 UI 是否有页面入口；无则记录） | 待核对 | N/A | grep 证实旧 UI 前端无任何 MCP 页面/入口 |
+| F-4.10 | 消息列表按行独立展开（点一行只开一行；多行可共存；收起互不影响） | Messages.vue | DONE(代码) | ✅（修复 row-key="__idx" 共享 undefined 导致全行联动的缺陷：行键改为 partition:offset:timestamp 稳定键 + expand-row-keys/expand-change 管理；新增 msg 套件 M-4b 用例（收起→单行开→两行共存→再收起），msg 9/9；部署实测 18086 点第 2 行仅展开该行（deploy-expand-per-row.png）） |
+| F-4.11 | 走查 36 对配对复核（docs/parity-walkthrough.md：21 ✅ / 1 🚫 ACL 门控 / 5 缺口经修复批补齐 / 4 人工复核落定） | 走查 | DONE(代码) | ✅（修复批 bfb53a1f：Brokers 统计卡组+Disk usage+Export CSV、Topic 概览 Message Count+逐分区清空、CG 详情分配统计+搜索、Topic 设置敏感掩码+单位提示；全套件 12 套回归全绿；SCRAM 认证端到端实测：正确凭据 ONLINE 可浏览、错误密码 OFFLINE+可读错误） |
 
 ## D. 变更纪律
 
