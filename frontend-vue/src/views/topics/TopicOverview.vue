@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { useTopicDetails } from '@/composables/topics';
+import { useI18n } from 'vue-i18n';
+import { useQueryClient } from '@tanstack/vue-query';
+import { ElMessageBox } from 'element-plus';
+import { useTopicDetails, topicKeys } from '@/composables/topics';
+import { messagesApiClient } from '@/api/client';
 import { formatBytes, formatNumber } from '@/lib/format';
 
+const { t } = useI18n();
 const route = useRoute();
+const queryClient = useQueryClient();
 const clusterName = computed(() => String(route.params.clusterName));
 const topicName = computed(() => String(route.params.topicName));
 
@@ -12,6 +18,46 @@ const topicQuery = useTopicDetails(clusterName, topicName);
 const topic = computed(() => topicQuery.data.value);
 
 const partitions = computed(() => topic.value?.partitions || []);
+
+const messageCountByPartition = computed(() => {
+  const map = new Map<number, number>();
+  for (const p of partitions.value) {
+    map.set(
+      p.partition,
+      p.offsetMax !== undefined && p.offsetMin !== undefined
+        ? p.offsetMax - p.offsetMin
+        : 0
+    );
+  }
+  return map;
+});
+
+const totalMessageCount = computed(() =>
+  partitions.value.reduce((memo, p) => {
+    const c = messageCountByPartition.value.get(p.partition) ?? 0;
+    return memo + c;
+  }, 0)
+);
+
+const clearingPartition = computed(() => topic.value?.internal || topic.value?.cleanUpPolicy !== 'DELETE');
+
+async function clearPartitionMessages(partition: number) {
+  try {
+    await ElMessageBox.confirm(
+      t('topics.overview.clearPartitionConfirm', { partition }),
+      t('topics.messages.clearMessages'),
+      { type: 'warning' }
+    );
+  } catch {
+    return;
+  }
+  await messagesApiClient.deleteTopicMessages({
+    clusterName: clusterName.value,
+    topicName: topicName.value,
+    partitions: [partition],
+  });
+  queryClient.invalidateQueries({ queryKey: topicKeys.details(clusterName.value, topicName.value) });
+}
 </script>
 
 <template>
@@ -62,6 +108,10 @@ const partitions = computed(() => topic.value?.partitions || []);
         <span class="metric__label">{{ $t('topics.overview.cleanUpPolicy') }}</span>
         <span class="metric__value">{{ topic?.cleanUpPolicy ?? 'n/a' }}</span>
       </div>
+      <div class="metric">
+        <span class="metric__label">{{ $t('topics.overview.messageCount') }}</span>
+        <span class="metric__value">{{ formatNumber(totalMessageCount) }}</span>
+      </div>
     </div>
 
     <el-table :data="partitions" v-loading="topicQuery.isLoading.value">
@@ -94,6 +144,29 @@ const partitions = computed(() => topic.value?.partitions || []);
       </el-table-column>
       <el-table-column :label="$t('brokers.nextOffset')" min-width="140">
         <template #default="{ row }">{{ formatNumber(row.offsetMax) }}</template>
+      </el-table-column>
+      <el-table-column :label="$t('topics.overview.messageCount')" min-width="140">
+        <template #default="{ row }">{{ formatNumber(messageCountByPartition.get(row.partition) ?? 0) }}</template>
+      </el-table-column>
+      <el-table-column :label="$t('common.actions')" width="130">
+        <template #default="{ row }">
+          <el-tooltip
+            v-if="clearingPartition"
+            :content="$t('topics.overview.clearDisabled')"
+            placement="top"
+          >
+            <span><el-button size="small" text disabled>{{ $t('topics.messages.clearMessages') }}</el-button></span>
+          </el-tooltip>
+          <el-button
+            v-else
+            size="small"
+            text
+            type="danger"
+            @click.stop="clearPartitionMessages(row.partition)"
+          >
+            {{ $t('topics.messages.clearMessages') }}
+          </el-button>
+        </template>
       </el-table-column>
     </el-table>
   </div>

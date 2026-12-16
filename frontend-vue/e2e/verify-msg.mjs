@@ -60,7 +60,8 @@ await check('M-2', 'partition filter to partition 0', async () => {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(500);
   await page.click('button:has-text("Fetch")');
-  await page.waitForTimeout(2500);
+  await page.waitForFunction(() => document.querySelectorAll('.el-table__row').length > 0, { timeout: 15000 });
+  await page.waitForTimeout(1500);
   const parts = await page.locator('.el-table__row td:nth-child(2)').allInnerTexts();
   await shot(page, 'msg-partition-filter');
   const uniq = [...new Set(parts.map(p => p.trim()))];
@@ -72,7 +73,8 @@ await check('M-2', 'partition filter to partition 0', async () => {
 await check('M-3', 'search string filter matches needle', async () => {
   await page.fill('input[placeholder="Search string filter"]', 'needle-1');
   await page.click('button:has-text("Fetch")');
-  await page.waitForTimeout(2500);
+  await page.waitForFunction(() => document.querySelectorAll('.el-table__row').length > 0, { timeout: 15000 });
+  await page.waitForTimeout(1500);
   const rows = await page.locator('.el-table__row').count();
   await shot(page, 'msg-string-filter');
   if (rows === 0) throw new Error('no rows matched needle-1');
@@ -130,7 +132,7 @@ await check('M-6', 'clear messages via actions menu', async () => {
 await check('M-7', 'serde selects expose options', async () => {
   await page.goto(`${BASE}/clusters/${CLUSTER}/all-topics/${TOPIC}/messages?mode=EARLIEST`, { waitUntil: 'domcontentloaded' });
   await page.locator('.el-select').nth(3).click();
-  await page.waitForTimeout(500);
+  await page.waitForSelector('.el-select-dropdown__item:visible', { timeout: 15000 });
   const opts = await page.locator('.el-select-dropdown__item:visible').allInnerTexts();
   await shot(page, 'msg-serdes');
   if (opts.length === 0) throw new Error('no key serde options');

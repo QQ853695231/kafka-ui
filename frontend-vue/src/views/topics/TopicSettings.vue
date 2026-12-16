@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus';
 import { useI18n } from 'vue-i18n';
 import type { TopicConfig } from '@/generated-sources';
 import { useTopicConfigs, useUpdateTopic } from '@/composables/topics';
+import { formatBytes } from '@/lib/format';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -52,6 +53,30 @@ async function save() {
 function isDirty(name: string): boolean {
   return name in dirtyConfigs.value;
 }
+
+function configUnit(name: string): 'ms' | 'bytes' | undefined {
+  if (name.endsWith('.ms') || name.endsWith('.timeout.ms')) return 'ms';
+  if (name.endsWith('.bytes') || name.endsWith('.size.max') || name.endsWith('.max.bytes')) return 'bytes';
+  return undefined;
+}
+
+function formatUnitValue(value: string | null | undefined, unit: 'ms' | 'bytes' | undefined): string {
+  if (!value || !unit) return '';
+  const num = Number.parseInt(value, 10);
+  if (Number.isNaN(num)) return '';
+  if (unit === 'ms') {
+    if (num < 0) return '';
+    if (num === 0) return '0 ms';
+    if (num < 1000) return `${num} ms`;
+    const seconds = num / 1000;
+    if (seconds < 60) return `${seconds} s`;
+    const minutes = seconds / 60;
+    if (minutes < 60) return `${minutes.toFixed(1)} min`;
+    return `${(minutes / 60).toFixed(1)} h`;
+  }
+  if (num <= 0) return '';
+  return formatBytes(num, 2);
+}
 </script>
 
 <template>
@@ -65,7 +90,13 @@ function isDirty(name: string): boolean {
             v-model="editValues[row.name]"
             size="small"
           />
-          <span v-else>{{ row.value ?? '—' }}</span>
+          <span v-else-if="row.isSensitive" class="sensitive-value">**********</span>
+          <span v-else>
+            {{ row.value ?? '—' }}
+            <span v-if="formatUnitValue(row.value, configUnit(row.name))" class="unit-hint">
+              ({{ formatUnitValue(row.value, configUnit(row.name)) }})
+            </span>
+          </span>
         </template>
       </el-table-column>
       <el-table-column prop="source" :label="$t('brokers.source')" width="160" />
@@ -105,5 +136,13 @@ function isDirty(name: string): boolean {
   margin-top: 12px;
   display: flex;
   justify-content: flex-end;
+}
+.sensitive-value {
+  font-family: var(--ui-mono);
+  color: var(--el-text-color-secondary);
+}
+.unit-hint {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 </style>

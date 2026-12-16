@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
 import { useI18n } from 'vue-i18n';
@@ -29,6 +29,13 @@ const topics = computed(() => {
     if (p.topic) seen.set(p.topic, (seen.get(p.topic) || 0) + 1);
   });
   return [...seen.entries()].map(([topicName, count]) => ({ topicName, count }));
+});
+
+const searchInput = ref('');
+const filteredPartitions = computed(() => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) return partitions.value;
+  return partitions.value.filter((p) => p.topic?.toLowerCase().includes(q));
 });
 
 const { t } = useI18n();
@@ -84,6 +91,12 @@ function goToReset() {
       <el-descriptions-item :label="$t('consumers.members')">
         {{ group?.members ?? 0 }}
       </el-descriptions-item>
+      <el-descriptions-item :label="$t('consumers.assignedTopics')">
+        {{ topics.length }}
+      </el-descriptions-item>
+      <el-descriptions-item :label="$t('consumers.assignedPartitions')">
+        {{ partitions.length }}
+      </el-descriptions-item>
       <el-descriptions-item :label="$t('consumers.totalLag')">
         {{ formatNumber(group?.consumerLag) }}
       </el-descriptions-item>
@@ -95,7 +108,14 @@ function goToReset() {
       </el-descriptions-item>
     </el-descriptions>
 
-    <el-table :data="partitions" v-loading="groupQuery.isLoading.value">
+    <el-input
+      v-model="searchInput"
+      :placeholder="$t('consumers.searchByTopicName')"
+      clearable
+      class="cgd-search"
+    />
+
+    <el-table :data="filteredPartitions" v-loading="groupQuery.isLoading.value">
       <el-table-column prop="topic" :label="$t('consumers.topic')" min-width="180" />
       <el-table-column :label="$t('consumers.partition')" width="110">
         <template #default="{ row }">{{ row.partition }}</template>
@@ -139,5 +159,8 @@ function goToReset() {
 }
 .cgd-summary {
   margin-bottom: 12px;
+}
+.cgd-search {
+  max-width: 320px;
 }
 </style>
