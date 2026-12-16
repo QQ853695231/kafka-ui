@@ -162,6 +162,25 @@ async function applySmartFilter() {
   }
 }
 
+const displayMessages = computed(() =>
+  messages.value.map((m, i) => ({
+    ...m,
+    rowKey: `${m.partition}:${m.offset}:${m.timestamp ?? i}`,
+  }))
+);
+const expandedKeys = ref<string[]>([]);
+function onExpandChange(row: { rowKey?: string }, expanded: { rowKey?: string }[] | boolean) {
+  if (Array.isArray(expanded)) {
+    expandedKeys.value = expanded.map((r) => r.rowKey).filter((k): k is string => !!k);
+  } else {
+    const key = row.rowKey;
+    if (!key) return;
+    const has = expandedKeys.value.includes(key);
+    if (expanded && !has) expandedKeys.value = [...expandedKeys.value, key];
+    if (!expanded) expandedKeys.value = expandedKeys.value.filter((k) => k !== key);
+  }
+}
+
 function loadNextPage() {
   if (!nextCursor.value) return;
   cursor.value = nextCursor.value;
@@ -248,7 +267,13 @@ function loadNextPage() {
       </div>
     </div>
 
-    <el-table :data="messages" :expand-row-keys="[]" row-key="__idx" :empty-text="$t('topics.messages.noMessages')">
+    <el-table
+      :data="displayMessages"
+      row-key="rowKey"
+      :expand-row-keys="expandedKeys"
+      @expand-change="onExpandChange"
+      :empty-text="$t('topics.messages.noMessages')"
+    >
       <el-table-column type="expand">
         <template #default="{ row }">
           <div class="message-detail">

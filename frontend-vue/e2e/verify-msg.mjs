@@ -96,6 +96,29 @@ await check('M-4', 'message row expand shows details', async () => {
   return 'expand shows metadata/headers section';
 });
 
+// M-4b: expand is per-row, not shared across rows
+await check('M-4b', 'expand toggles only the clicked row', async () => {
+  const icons = page.locator('.el-table__expand-icon');
+  await icons.first().click(); // collapse the row expanded by M-4
+  await page.waitForTimeout(600);
+  let expanded = await page.locator('.el-table__expanded-cell').count();
+  if (expanded !== 0) throw new Error(`could not collapse, ${expanded} still expanded`);
+  await icons.nth(1).click();
+  await page.waitForTimeout(800);
+  expanded = await page.locator('.el-table__expanded-cell').count();
+  if (expanded !== 1) throw new Error(`expected only row 2 expanded, got ${expanded}`);
+  await icons.nth(2).click();
+  await page.waitForTimeout(800);
+  expanded = await page.locator('.el-table__expanded-cell').count();
+  if (expanded !== 2) throw new Error(`expected rows 2+3 coexisting, got ${expanded}`);
+  await icons.nth(1).click();
+  await page.waitForTimeout(800);
+  expanded = await page.locator('.el-table__expanded-cell').count();
+  if (expanded !== 1) throw new Error(`expected only row 3 after collapsing row 2, got ${expanded}`);
+  await shot(page, 'msg-expand-per-row');
+  return 'per-row expand independent';
+});
+
 // M-5: CEL smart filter test + apply
 await check('M-5', 'CEL smart filter test + apply', async () => {
   await page.fill('textarea[placeholder*="CEL smart filter"]', "record.value.contains('celmark')");
