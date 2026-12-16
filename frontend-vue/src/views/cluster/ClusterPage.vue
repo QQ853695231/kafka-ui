@@ -3,8 +3,10 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import { clustersApiClient } from '@/api/client';
+import { useI18n } from 'vue-i18n';
 
 const route = useRoute();
+const { t } = useI18n();
 const clusterName = computed(() => String(route.params.clusterName));
 
 const clustersQuery = useQuery({
@@ -17,12 +19,12 @@ const cluster = computed(() =>
 );
 
 const stats = computed(() => [
-  { label: 'Version', value: cluster.value?.version || 'n/a' },
-  { label: 'Brokers', value: cluster.value?.brokerCount ?? 'n/a' },
-  { label: 'Partitions', value: cluster.value?.onlinePartitionCount ?? 'n/a' },
-  { label: 'Topics', value: cluster.value?.topicCount ?? 'n/a' },
-  { label: 'Production', value: cluster.value?.bytesInPerSec ?? 'n/a' },
-  { label: 'Consumption', value: cluster.value?.bytesOutPerSec ?? 'n/a' },
+  { label: t('common.version'), value: cluster.value?.version || 'n/a' },
+  { label: t('cluster.brokers'), value: cluster.value?.brokerCount ?? 'n/a' },
+  { label: t('cluster.partitions'), value: cluster.value?.onlinePartitionCount ?? 'n/a' },
+  { label: t('cluster.topics'), value: cluster.value?.topicCount ?? 'n/a' },
+  { label: t('cluster.production'), value: cluster.value?.bytesInPerSec ?? 'n/a' },
+  { label: t('cluster.consumption'), value: cluster.value?.bytesOutPerSec ?? 'n/a' },
 ]);
 </script>
 

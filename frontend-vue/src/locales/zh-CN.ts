@@ -49,7 +49,9 @@ const zhCN: typeof en = {
     noClusters: "未找到集群",
   },
   cluster: {
+    brokers: "Broker 数",
     partitions: "分区数",
+    topics: "主题数",
     production: "生产速率",
     consumption: "消费速率",
   },

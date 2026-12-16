@@ -46,7 +46,9 @@ export default {
     noClusters: "No clusters found",
   },
   cluster: {
+    brokers: "Brokers",
     partitions: "Partitions",
+    topics: "Topics",
     production: "Production",
     consumption: "Consumption",
   },
