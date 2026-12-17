@@ -108,11 +108,11 @@ const run = async () => {
 
   await step(page, 'V-07', 'messages: earliest mode fetch shows message', async () => {
     await page.locator('#tab-messages').click({ force: true });
-    try {
-      await page.waitForURL('**/messages', { timeout: 6000 });
-    } catch {
-      await page.goto(`${BASE}/clusters/test-kafka/all-topics/${TOPIC}/messages?mode=EARLIEST`, { waitUntil: 'domcontentloaded' });
-    }
+    await page.waitForTimeout(800);
+    // with correct mode wiring the default tailing only shows new messages;
+    // navigate with explicit EARLIEST so the previously produced hello shows
+    await page.goto(`${BASE}/clusters/test-kafka/all-topics/${TOPIC}/messages?mode=EARLIEST`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1500);
     await page.click('button:has-text("Fetch")');
     await expectVisible(page, 'text=hello', 20000);
     return 'produced message visible in the stream table';

@@ -157,7 +157,8 @@ await check('A-3', 'ACL listed and deleted', async () => {
     deleted++;
   }
   if (!deleted) throw new Error('no delete control on ACL list');
-  await page.goto(`${BASE}/new-ui/clusters/kafka-acl/acl`, { waitUntil: 'domcontentloaded' });
+  // same-URL goto can hang on SPA reloads; force a distinct navigation target
+  await page.goto(`${BASE}/new-ui/clusters/kafka-acl/acl?r=${Date.now()}`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3500);
   const after = await page.locator('body').innerText();
   await shot(page, 'final-acl-after-delete');
