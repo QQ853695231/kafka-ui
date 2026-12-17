@@ -80,9 +80,10 @@ export function useTopicMessages({
       requestParams.set('cursor', p.cursor);
     }
 
+    const query = requestParams.toString();
     const url = `/api/clusters/${encodeURIComponent(
       clusterName.value
-    )}/topics/${encodeURIComponent(topicName.value)}/messages/v2`;
+    )}/topics/${encodeURIComponent(topicName.value)}/messages/v2${query ? `?${query}` : ''}`;
 
     try {
       await fetchEventSource(url, {

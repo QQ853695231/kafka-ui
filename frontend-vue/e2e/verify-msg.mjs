@@ -96,6 +96,12 @@ await check('M-4', 'selecting a row shows details panel', async () => {
 
 // M-4b: selection switches to the clicked row
 await check('M-4b', 'selection follows clicked row', async () => {
+  // with real server-side filtering M-3 leaves a single row; clear the filter
+  // and refetch so the selection test has rows to switch between
+  await page.fill('input[placeholder="Search string filter"]', '');
+  await page.click('button:has-text("Fetch")');
+  await page.waitForFunction(() => document.querySelectorAll('.el-table__row').length > 2, { timeout: 15000 });
+  await page.waitForTimeout(800);
   await page.locator('.messages-list .el-table__row').nth(1).click();
   await page.waitForTimeout(600);
   const p1 = await page.locator('.message-panel__meta').innerText().catch(() => '');
