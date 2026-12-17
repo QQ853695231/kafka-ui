@@ -99,6 +99,7 @@
 | F-3.12 | Clone/Copy topic（同集群 copy：预填表单→新 topic） | Topics/copy | DONE(代码) | ✅（列表行 Copy 链接→预填 Copy 表单→Create copy 成功；真实后端。注：老 UI 的 copy 也是同集群预填表单，无跨集群数据拷贝） |
 | F-3.13 | CSV 导出 | List | DONE(代码) | ✅（topics 列表 CSV 导出下载实测（download 事件）） |
 | F-3.14 | active producers 视图 | Overview 区域 | N/A | grep 证实旧 UI 无 active producers 界面（后端有 /activeproducers 端点但旧前端未消费）；两端一致 |
+| F-3.15 | 列表行内快速调整分区/RF（操作列 Resize 下拉：Change partitions/Change replication factor；复用编辑页同源逻辑防漂移；只读/internal 主题不显示） | TopicsList 行操作 | DONE(代码) | ✅（新建 TopicResizeDialog 复用 TopicEdit 的 rfPreview lib（simulateRfReassignment 去重共享）；分区只增、RF min=当前/max=broker 数+逐分区分布预览+双重确认；列表操作列 110→180px 容纳 Resize 下拉；internal 主题仅 Copy 无 Resize（deploy-topics-resize-menu.png）；rf 套件 9/9 单跑） |
 
 ### S4 消息浏览/生产
 | ID | 功能点 | 参照 | 状态 | 验证 |
@@ -190,6 +191,12 @@
 | F-4.10 | 消息列表按行独立展开（点一行只开一行；多行可共存；收起互不影响） | Messages.vue | DONE(代码) | ✅（修复 row-key="__idx" 共享 undefined 导致全行联动的缺陷：行键改为 partition:offset:timestamp 稳定键 + expand-row-keys/expand-change 管理；新增 msg 套件 M-4b 用例（收起→单行开→两行共存→再收起），msg 9/9；部署实测 18086 点第 2 行仅展开该行（deploy-expand-per-row.png）） |
 | F-4.11 | 走查 36 对配对复核（docs/parity-walkthrough.md：21 ✅ / 1 🚫 ACL 门控 / 5 缺口经修复批补齐 / 4 人工复核落定） | 走查 | DONE(代码) | ✅（修复批 bfb53a1f：Brokers 统计卡组+Disk usage+Export CSV、Topic 概览 Message Count+逐分区清空、CG 详情分配统计+搜索、Topic 设置敏感掩码+单位提示；全套件 12 套回归全绿；SCRAM 认证端到端实测：正确凭据 ONLINE 可浏览、错误密码 OFFLINE+可读错误） |
 | F-4.12 | master-detail 消息浏览器（左列表紧凑行+点击选中；右面板 Key/Value/Headers 页签；格式下拉：自动/RAW/JSON pretty/XML/YAML/HEX 转储/Base64/UTF-8/MsgPack/数值重解释 int16~float64 大小端切换；AVRO(SR)/AVRO(Embedded) 按 fetch serde 可用性禁用并标注） | Messages.vue + messageFormats.ts + 契约 | DONE(代码) | ✅（契约：TopicMessage 增 keyBase64/valueBase64（TypeSpec→openapi→Java DTO/TS 三端重生成）；后端 ConsumerRecordDeserializer 每条 browse v2 事件带原始字节；前端 @msgpack/msgpack 解码 + 自实现 hex dump/数值重解释/JSON→YAML/XML pretty；部署实测选中→HEX 转储→数值重解释全渲染（deploy-md-select/hex/numeric.png），backend v2 流含 raw bytes 验证通过；msg 套件 10/10（M-4 选中/M-4b 切换/M-4c HEX+数值+JSON），全套件 12 套回归全绿） |
+| F-4.13 | 消息查看器换专业组件 CodeMirror 6（只读：行号/折叠/语法高亮/搜索、字号 A±/换行开关、动态 import 懒加载、销毁释放；hex/base64/msgpack/数值重解释保持专用渲染；JSON 增 pretty/minify 切换） | Messages.vue + CodeViewer.vue | DONE(代码) | ✅（选型理由：CodeMirror 6 ~400KB 且无 worker 装配，Monaco ~3MB 需 worker 管线，只读场景功能等价；依赖 @codemirror/*+lang-json/yaml/xml 全部本地打包无 CDN；部署实测 JSON 消息 CodeViewer 渲染+行号+高亮（deploy-messages-light.png），暗色主题自适配（deploy-messages-dark.png）；msg 套件 11/11） |
+| F-4.14 | Tailing 运行时长控制（预设 30s/1min/5min+自定义秒；倒计时剩余显示；到时自动停；手动停保留已拉消息；仅 TAILING 模式显示） | Messages.vue | DONE(代码) | ✅（Devil 实测发现"设置时长一点就结束"→根因：topicMessages 组装了 query 参数但从未拼进 SSE URL，mode/limit/partitions/serde/过滤/游标全部被后端忽略，tailing 实际从未流式（首轮遗留缺陷，M-8 当时在大内部主题上碰巧未 DONE 而假过）；修复 4bd12db5 追加 query 串；18086 按 Devil 清单实测：30s 倒计时逐秒走+倒计时期间 API 产 3 条+对话框产 1 条全部实时进流、手动停立即停、连续 3 轮不同时长（30s/自定义 8s/60s）全部正常、发送与拉取互不阻塞（deploy-tailing-countdown.png）；M-8 用例同步真实化） |
+| F-4.15 | 分区下拉真实化（produce 对话框+消息筛选下拉均列出真实分区号；筛选/produce 落所选分区） | Messages.vue + SendMessageDialog.vue | DONE(代码) | ✅（本轮修复 SSE query 后筛选分区才真正到达后端（Polling partitions [0] 且行集随过滤变化）；M-2 断言全行 partition 0；produce 落分区此前已实测） |
+| F-4.16 | 全局错误 toast 透出后端可读信息（Response→await json() 取 message/error/fieldsErrors 拼文案，不再裸 "Request failed"） | main.ts describeError | DONE(代码) | ✅（authcfg 套件 AU-08 错误密码场景文案可读；describeError 泛化处理 JSON/文本/网络错误） |
+| F-4.17 | 全站横滚清零 + 统一细滚动条 + 消息空态灰带（split minmax 修复、1366/1920/2560 无页面横滚、表格横滚留在自身容器；原生滚动条 CSS 兜底 8px、el-scrollbar 优先；空态 min-height 260px 亮暗两套） | styles/index.scss + Messages.vue | DONE(代码) | ✅（1366px 全站横扫零溢出；滚动条亮暗目检（deploy-messages-light/dark.png）；tailing 自动滚动与 sticky 表头目检未回归） |
+| F-4.18 | 主题 ACL 门控对齐 authorizedSecurityEnabled/KAFKA_ACL feature（无权限集群隐藏 ACL 页签+路由拦截 404；有 authorizer 集群 ACL 页签+topic ACL 页正常列/建/删） | TopicLayout.vue + router + TopicAcls.vue | DONE(代码) | ✅（18086 临时加 kafka-acl 集群正例：ACL 页解锁 PC-1、表单建 ACL PC-2、topic ACL 页列出 e2euser PC-3、删除后列表清空 PC-4 全 PASS 后恢复基线（clusters 仅 test-kafka、网络解绑）；test-kafka 门控：页签隐藏+直达 404（A-5/MI-10）；18085 部署版 final6 9/9（A-1..A-5 全过）） |
 
 ## D. 变更纪律
 
