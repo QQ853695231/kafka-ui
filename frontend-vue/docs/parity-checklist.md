@@ -197,6 +197,7 @@
 | F-4.16 | 全局错误 toast 透出后端可读信息（Response→await json() 取 message/error/fieldsErrors 拼文案，不再裸 "Request failed"） | main.ts describeError | DONE(代码) | ✅（authcfg 套件 AU-08 错误密码场景文案可读；describeError 泛化处理 JSON/文本/网络错误） |
 | F-4.17 | 全站横滚清零 + 统一细滚动条 + 消息空态灰带（split minmax 修复、1366/1920/2560 无页面横滚、表格横滚留在自身容器；原生滚动条 CSS 兜底 8px、el-scrollbar 优先；空态 min-height 260px 亮暗两套） | styles/index.scss + Messages.vue | DONE(代码) | ✅（1366px 全站横扫零溢出；滚动条亮暗目检（deploy-messages-light/dark.png）；tailing 自动滚动与 sticky 表头目检未回归） |
 | F-4.18 | 主题 ACL 门控对齐 authorizedSecurityEnabled/KAFKA_ACL feature（无权限集群隐藏 ACL 页签+路由拦截 404；有 authorizer 集群 ACL 页签+topic ACL 页正常列/建/删） | TopicLayout.vue + router + TopicAcls.vue | DONE(代码) | ✅（18086 临时加 kafka-acl 集群正例：ACL 页解锁 PC-1、表单建 ACL PC-2、topic ACL 页列出 e2euser PC-3、删除后列表清空 PC-4 全 PASS 后恢复基线（clusters 仅 test-kafka、网络解绑）；test-kafka 门控：页签隐藏+直达 404（A-5/MI-10）；18085 部署版 final6 9/9（A-1..A-5 全过）） |
+| F-4.19 | 大 value 渲染与 mm2 内置 serde 边界（125KB JSON 全链路往返字节级无损；mm2-offset-syncs.*.internal 命中上游按名绑定的 mm2-OffsetSync serde，任意 value 前 16 字节解为 {upstreamOffset,offset}，与老 UI 同为后端行为非前端缺陷） | Messages.vue + 后端 SerdesInitializer | DONE(代码) | ✅（Devil 大 JSON "看不到"定案：offset 16 之 125,227B 快照 JSON 首字节 `{"met`+`a": {` 恰解为 upstreamOffset=8865934138820879732/offset=6999220682064797728，API/新 UI/老 UI 三方一致（同一后端 jar，mm2-OffsetSync 按 Pattern 绑定）；普通主题 UI 发送→读回逐字节 diff byte-identical，列表预览/CodeViewer 详情 347ms/HEX 7828 行 2.1s 全渲染（mm2-serde-newui.png、bigjson-roundtrip-*.png）；分区列绑定复核 row.partition 正确（分区 0 非偏移量），历史提交均无错绑） |
 
 ## D. 变更纪律
 
