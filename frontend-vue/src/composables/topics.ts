@@ -1,3 +1,4 @@
+import { computed, ref } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import type { Ref } from 'vue';
 import { topicsApiClient as api, messagesApiClient } from '@/api/client';
@@ -15,7 +16,9 @@ export const topicKeys = {
 
 export function useTopics(params: Ref<GetTopicsRequest>) {
   return useQuery({
-    queryKey: ['clusters', params.value.clusterName, 'topics', params.value],
+    // computed key so vue-query re-fetches when any filter flips (a plain
+    // snapshot taken at setup would never react)
+    queryKey: computed(() => ['clusters', params.value.clusterName, 'topics', params.value]),
     queryFn: () => api.getTopics(params.value),
     placeholderData: (prev) => prev,
   });

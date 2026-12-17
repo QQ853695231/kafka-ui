@@ -1,3 +1,4 @@
+import { computed, ref } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import type { Ref } from 'vue';
 import { schemasApiClient as api } from '@/api/client';
@@ -22,7 +23,8 @@ export function useSchemas(params: Ref<{
   sortOrder?: string;
 }>) {
   return useQuery({
-    queryKey: [...schemaKeys.all(params.value.clusterName), params.value],
+    // computed key so vue-query re-fetches when filters change (see useTopics)
+    queryKey: computed(() => [...schemaKeys.all(params.value.clusterName), params.value]),
     queryFn: () =>
       api.getSchemas({
         clusterName: params.value.clusterName,

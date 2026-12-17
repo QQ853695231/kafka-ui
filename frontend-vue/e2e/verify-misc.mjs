@@ -84,12 +84,14 @@ await check('TT-1', 'topic consumer-groups tab renders', async () => {
   return 'topic consumer groups tab rendered';
 });
 
-// TT-2: topic acls tab
-await check('TT-2', 'topic acls tab renders', async () => {
+// TT-2: topic acls tab gated on clusters without authorizer (feature gate)
+await check('TT-2', 'topic acls gated to 404 without authorizer', async () => {
   await page.goto(`${BASE}/clusters/${CLUSTER}/all-topics/${TOPIC}/acls`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
+  const body = await page.locator('body').innerText();
   await shot(page, 'misc-topic-acls');
-  return 'topic acls tab rendered';
+  if (!/Not Found|404/i.test(body)) throw new Error('topic ACL page should be gated to 404 here');
+  return 'topic acls gated (404) as cluster has no authorizer';
 });
 
 // TT-3: topic connectors tab
@@ -165,6 +167,44 @@ await check('V-14b', 'version component shows commit hash', async () => {
   await shot(page, 'misc-version');
   if (!/[0-9a-f]{7,9}/i.test(body)) throw new Error('no commit hash visible');
   return 'version/commit hash rendered on dashboard';
+});
+
+// MI-9: internal topics filter actually filters
+await check('MI-9', 'show-internal toggle filters internal topics', async () => {
+  await page.goto(`${BASE}/clusters/${CLUSTER}/all-topics`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(4000);
+  const cb = page.locator('.el-checkbox').first();
+  const initial = await cb.isChecked();
+  if (!initial) await cb.click();
+  await page.waitForTimeout(2500);
+  await cb.click(); // uncheck
+  await page.waitForTimeout(3000);
+  const rowsHidden = await page.locator('.el-table__row td:nth-child(1)').allInnerTexts();
+  const internalHidden = rowsHidden.filter((r) => r.trim().startsWith('__') || r.trim() === '_schemas');
+  await shot(page, 'misc-internal-filtered');
+  if (internalHidden.length) throw new Error(`internal topics still visible: ${internalHidden}`);
+  await cb.click(); // re-check
+  await page.waitForTimeout(3000);
+  const rowsShown = await page.locator('.el-table__row td:nth-child(1)').allInnerTexts();
+  const internalShown = rowsShown.filter((r) => r.trim().startsWith('__'));
+  await shot(page, 'misc-internal-shown');
+  if (!internalShown.length) throw new Error('internal topics not shown when checked');
+  return `filter works (hidden: ${rowsHidden.length} rows, shown: ${rowsShown.length} rows)`;
+});
+
+// MI-10: topic ACL tab gated on clusters without authorizer
+await check('MI-10', 'topic ACL tab hidden without authorizer', async () => {
+  await page.goto(`${BASE}/clusters/${CLUSTER}/all-topics/connect-status`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(3500);
+  const tabs = await page.locator('.el-tabs__item').allInnerTexts();
+  await shot(page, 'misc-topic-acl-hidden');
+  if (tabs.some((tb) => /ACL/i.test(tb))) throw new Error(`ACL tab visible: ${tabs}`);
+  await page.goto(`${BASE}/clusters/${CLUSTER}/all-topics/connect-status/acls`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2500);
+  const body = await page.locator('body').innerText();
+  await shot(page, 'misc-topic-acl-404');
+  if (!/Not Found|404/i.test(body)) throw new Error('direct topic ACL nav not gated');
+  return 'topic ACL tab hidden + direct nav gated';
 });
 
 await browser.close();

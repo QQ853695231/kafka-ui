@@ -112,6 +112,32 @@ await check('A-2', 'create ACL via form', async () => {
   return 'ACL created without error';
 });
 
+// A-4: topic-level ACL tab on kafka-acl cluster (list / create / delete)
+await check('A-4', 'topic ACL tab lists entries on authorized cluster', async () => {
+  await page.goto(`${BASE}/new-ui/clusters/kafka-acl/all-topics/e2e-acl-topic/acls`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(4000);
+  const body = await page.locator('body').innerText();
+  await shot(page, 'final-topic-acl-list');
+  if (/Page Not Found/.test(body)) throw new Error('topic ACL gated on kafka-acl');
+  if (!/e2euser/.test(body)) throw new Error('created ACL principal not listed on topic page');
+  return 'topic ACL page lists the cluster ACL entry';
+});
+
+// A-5: topic ACL tab hidden on clusters without ACL feature (test-kafka)
+await check('A-5', 'topic ACL tab hidden without authorizer', async () => {
+  await page.goto(`${BASE}/new-ui/clusters/test-kafka/all-topics/connect-status`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(3500);
+  const tabs = await page.locator('.el-tabs__item, [class*=tab]').allInnerTexts();
+  await shot(page, 'final-topic-acl-hidden');
+  if (tabs.some((tb) => /ACL/i.test(tb))) throw new Error(`ACL tab still visible: ${tabs}`);
+  // direct navigation must land on 404
+  await page.goto(`${BASE}/new-ui/clusters/test-kafka/all-topics/connect-status/acls`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2500);
+  const body = await page.locator('body').innerText();
+  if (!/Not Found|404/i.test(body)) throw new Error('direct topic ACL navigation not gated');
+  return 'topic ACL tab hidden and direct nav gated';
+});
+
 // A-3: ACL list shows the created entry and delete works
 await check('A-3', 'ACL listed and deleted', async () => {
   await page.goto(`${BASE}/new-ui/clusters/kafka-acl/acl`, { waitUntil: 'domcontentloaded' });

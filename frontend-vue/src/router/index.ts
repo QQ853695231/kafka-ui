@@ -181,7 +181,11 @@ async function aclConfigured(clusterName: string): Promise<boolean> {
 
 router.beforeEach(async (to) => {
   const clusterName = to.params.clusterName as string | undefined;
-  if (clusterName && (to.name === 'acls' || to.name === 'acl-new')) {
+  const topicAclNames = ['topic-acls'];
+  if (
+    clusterName &&
+    (to.name === 'acls' || to.name === 'acl-new' || topicAclNames.includes(String(to.name)))
+  ) {
     if (!(await aclConfigured(clusterName).catch(() => false))) {
       return { path: '/404' };
     }

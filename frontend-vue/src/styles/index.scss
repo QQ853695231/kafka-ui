@@ -232,6 +232,31 @@ a:hover {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-dot-online) 18%, transparent);
 }
 
+
+// unified slim scrollbars — native scroll areas get the Element-style look;
+// EP components already render their own el-scrollbar and are unaffected
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--el-border-color-darker) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--el-border-color-darker);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--el-text-color-disabled);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 // ledger mono for figures, offsets, hashes
 .ui-mono {
   font-family: var(--ui-mono);
@@ -283,6 +308,11 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+// buttons are inline by nature; stop them stretching to the full column width
+.page-container > .el-button {
+  align-self: flex-start;
 }
 
 .page-section {

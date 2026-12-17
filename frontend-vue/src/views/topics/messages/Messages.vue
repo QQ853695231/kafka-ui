@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import {
@@ -8,7 +8,7 @@ import {
   TopicMessage,
 } from '@/generated-sources';
 import { ElMessage } from 'element-plus';
-import { messagesApiClient } from '@/api/client';
+import { messagesApiClient, topicsApiClient } from '@/api/client';
 import { useTopicMessages, type MessagesQueryParams } from '@/composables/topicMessages';
 import { formatNumber } from '@/lib/format';
 import {
@@ -22,6 +22,7 @@ import {
   xmlPretty,
 } from '@/lib/messageFormats';
 import { useI18n } from 'vue-i18n';
+import CodeViewer from './CodeViewer.vue';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -39,6 +40,19 @@ const serdesQuery = useQuery({
     return key;
   },
 });
+
+const topicDetailsQuery = useQuery({
+  queryKey: ['topic-partitions', clusterName, topicName],
+  queryFn: () =>
+    topicsApiClient.getTopicDetails({
+      clusterName: clusterName.value,
+      topicName: topicName.value,
+    }),
+});
+
+const partitionOptions = computed<number[]>(
+  () => (topicDetailsQuery.data.value as unknown as { partitions?: { partition: number }[] })?.partitions?.map((p) => p.partition) || []
+);
 
 interface SerdeOption {
   name: string;
@@ -302,6 +316,17 @@ function renderText(message: DisplayMessage | null, part: 'key' | 'value', forma
       return deserialized;
     case 'json':
       return jsonPretty(deserialized) ?? deserialized;
+    case 'json-raw': {
+      const parsed = jsonPretty(deserialized);
+      if (parsed !== null) {
+        try {
+          return JSON.stringify(JSON.parse(deserialized));
+        } catch {
+          return deserialized;
+        }
+      }
+      return deserialized;
+    }
     case 'xml':
       return xmlPretty(deserialized) ?? deserialized;
     case 'yaml': {
@@ -326,6 +351,28 @@ function renderText(message: DisplayMessage | null, part: 'key' | 'value', forma
   }
 }
 
+function usesCodeViewer(format: string): boolean {
+  return ['auto', 'raw', 'json', 'json-raw', 'xml', 'yaml', 'avro-sr', 'avro-embedded', 'utf8'].includes(format);
+}
+
+function viewerLanguage(format: string): 'json' | 'xml' | 'yaml' | 'text' {
+  if (format === 'json' || format === 'json-raw') return 'json';
+  if (format === 'xml') return 'xml';
+  if (format === 'yaml') return 'yaml';
+  if (format === 'avro-sr' || format === 'avro-embedded') {
+    const text = renderedValue.value || '';
+    try {
+      JSON.parse(text);
+      return 'json';
+    } catch {
+      return 'text';
+    }
+  }
+  return 'text';
+}
+
+const rawJsonValue = computed(() => (selected.value ? renderText(selected.value, 'value', 'raw') : ''));
+
 const renderedValue = computed(() => renderText(selected.value, 'value', valueFormat.value));
 const renderedKey = computed(() => renderText(selected.value, 'key', keyFormat.value));
 const renderedHeaders = computed(() => {
@@ -345,6 +392,56 @@ function formatBytesBase(bytes?: number | null): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
+// ------------------------------------------------ tailing runtime control
+// countdown presets in seconds; 0 = unlimited (current behaviour)
+const RUNTIME_PRESETS = [0, 30, 60, 300] as const;
+const runtimePreset = ref<number>(0);
+const runtimeCustom = ref<number | null>(null);
+const runtimeDeadline = ref<number | null>(null);
+const runtimeRemaining = ref(0);
+let runtimeTimer: ReturnType<typeof setInterval> | null = null;
+
+const runtimeSeconds = computed(() =>
+  runtimePreset.value === 0 ? 0 : runtimePreset.value === -1 ? (runtimeCustom.value ?? 0) : runtimePreset.value
+);
+
+function stopRuntimeTimer() {
+  if (runtimeTimer) {
+    clearInterval(runtimeTimer);
+    runtimeTimer = null;
+  }
+  runtimeDeadline.value = null;
+  runtimeRemaining.value = 0;
+}
+
+function startRuntimeCountdown() {
+  stopRuntimeTimer();
+  const seconds = runtimeSeconds.value;
+  if (!seconds || !isFetching.value) return;
+  runtimeDeadline.value = Date.now() + seconds * 1000;
+  runtimeRemaining.value = seconds;
+  runtimeTimer = setInterval(() => {
+    const left = Math.max(0, Math.ceil(((runtimeDeadline.value ?? 0) - Date.now()) / 1000));
+    runtimeRemaining.value = left;
+    if (left <= 0) {
+      stopRuntimeTimer();
+      abortFetchData();
+    }
+  }, 500);
+}
+
+function formatRemaining(total: number): string {
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+watch(isFetching, (fetching) => {
+  if (fetching) startRuntimeCountdown();
+  else stopRuntimeTimer();
+});
+
+onBeforeUnmount(stopRuntimeTimer);
 </script>
 
 <template>
@@ -366,7 +463,9 @@ function formatBytesBase(bytes?: number | null): string {
         clearable
         allow-create
         filterable
-      />
+      >
+        <el-option v-for="p in partitionOptions" :key="p" :label="String(p)" :value="String(p)" />
+      </el-select>
       <el-select v-model="keySerde" style="width: 160px" :placeholder="$t('topics.messages.keySerde')" clearable>
         <el-option v-for="s in keySerdes" :key="s.name" :label="s.name" :value="s.name" />
       </el-select>
@@ -393,6 +492,32 @@ function formatBytesBase(bytes?: number | null): string {
         {{ $t('topics.messages.fetch') }}
       </el-button>
       <el-button v-if="isFetching" @click="abortFetchData">{{ $t('topics.messages.stop') }}</el-button>
+      <template v-if="mode === PollingMode.TAILING">
+        <el-select
+          v-model="runtimePreset"
+          class="runtime-select"
+          :placeholder="$t('topics.messages.runtimeLabel')"
+          size="small"
+        >
+          <el-option :label="$t('topics.messages.runtimeUnlimited')" :value="0" />
+          <el-option label="30 s" :value="30" />
+          <el-option label="1 min" :value="60" />
+          <el-option label="5 min" :value="300" />
+          <el-option :label="$t('topics.messages.runtimeCustom')" :value="-1" />
+        </el-select>
+        <el-input-number
+          v-if="runtimePreset === -1"
+          v-model="runtimeCustom"
+          :min="3"
+          :max="3600"
+          size="small"
+          class="runtime-custom"
+        />
+        <span v-if="runtimeRemaining > 0" class="runtime-remaining">
+          {{ $t('topics.messages.runtimeRemaining') }}
+          <span class="runtime-remaining__value">{{ formatRemaining(runtimeRemaining) }}</span>
+        </span>
+      </template>
     </div>
 
     <div v-if="phase || consumptionStats || connectionError" class="messages-status">
@@ -474,6 +599,22 @@ function formatBytesBase(bytes?: number | null): string {
                     :disabled="opt.disabled"
                   />
                 </el-select>
+                <el-button
+                  v-if="valueFormat === 'json' && renderedValue !== rawJsonValue"
+                  text
+                  size="small"
+                  @click="valueFormat = 'json-raw'"
+                >
+                  {{ $t('topics.messages.minify') }}
+                </el-button>
+                <el-button
+                  v-if="valueFormat === 'json-raw'"
+                  text
+                  size="small"
+                  @click="valueFormat = 'json'"
+                >
+                  {{ $t('topics.messages.pretty') }}
+                </el-button>
                 <el-tag v-if="rawBytesMissing && usesRawBytes(valueFormat)" size="small" type="warning">
                   {{ $t('topics.messages.noRawBytes') }}
                 </el-tag>
@@ -493,6 +634,11 @@ function formatBytesBase(bytes?: number | null): string {
                   </tbody>
                 </table>
               </div>
+              <CodeViewer
+                v-else-if="usesCodeViewer(valueFormat)"
+                :content="renderedValue"
+                :language="viewerLanguage(valueFormat)"
+              />
               <pre v-else class="message-panel__content">{{ renderedValue }}</pre>
             </el-tab-pane>
             <el-tab-pane :label="$t('topics.messages.key')" name="key">
@@ -530,6 +676,11 @@ function formatBytesBase(bytes?: number | null): string {
                   </tbody>
                 </table>
               </div>
+              <CodeViewer
+                v-else-if="usesCodeViewer(keyFormat)"
+                :content="renderedKey"
+                :language="viewerLanguage(keyFormat)"
+              />
               <pre v-else class="message-panel__content">{{ renderedKey }}</pre>
             </el-tab-pane>
             <el-tab-pane :label="$t('topics.messages.headers')" name="headers">
@@ -560,6 +711,21 @@ export default { name: 'MessagesPage' };
   gap: 8px;
   align-items: center;
 }
+.runtime-select {
+  width: 150px;
+}
+.runtime-custom {
+  width: 110px;
+}
+.runtime-remaining {
+  font-family: var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+.runtime-remaining__value {
+  color: var(--el-text-color-primary);
+}
 .messages-status {
   display: flex;
   gap: 8px;
@@ -579,7 +745,7 @@ export default { name: 'MessagesPage' };
 }
 .messages-split {
   display: grid;
-  grid-template-columns: minmax(420px, 11fr) minmax(340px, 9fr);
+  grid-template-columns: minmax(0, 55%) minmax(0, 45%);
   gap: 1px;
   background: var(--ui-hairline);
   border: 1px solid var(--ui-hairline);
@@ -587,8 +753,17 @@ export default { name: 'MessagesPage' };
   overflow: hidden;
   align-items: stretch;
 }
+@media (max-width: 1180px) {
+  .messages-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .messages-list {
   background: var(--el-bg-color);
+  min-width: 0;
+}
+.messages-list :deep(.el-table__empty-block) {
+  min-height: 260px;
 }
 .messages-list :deep(.el-table__row) {
   cursor: pointer;
@@ -625,6 +800,7 @@ export default { name: 'MessagesPage' };
 }
 .msg-format-select {
   width: 230px;
+  max-width: 100%;
 }
 .message-panel__content {
   background: var(--el-fill-color-lighter);

@@ -25,19 +25,44 @@ const queryClient = new QueryClient({
   },
   queryCache: new QueryCache({
     onError: (error) => {
-      const message =
-        (error as { message?: string }).message || 'Request failed';
-      ElMessage.error(message);
+      void describeError(error).then((message) => ElMessage.error(message));
     },
   }),
   mutationCache: new MutationCache({
     onError: (error) => {
-      const message =
-        (error as { message?: string }).message || 'Request failed';
-      ElMessage.error(message);
+      void describeError(error).then((message) => ElMessage.error(message));
     },
   }),
 });
+
+// the generated API client throws the raw Response on non-2xx; surface the
+// backend's readable message ({code, message, fieldsErrors}) instead of a
+// generic "Request failed"
+async function describeError(error: unknown): Promise<string> {
+  if (error instanceof Response) {
+    try {
+      const body = (await error.json()) as {
+        message?: string;
+        error?: string;
+        fieldsErrors?: { fieldName?: string; restrictions?: string[] }[];
+      };
+      const parts = [body?.message || body?.error];
+      if (body?.fieldsErrors?.length) {
+        parts.push(
+          body.fieldsErrors
+            .map((f) => `${f.fieldName}${f.restrictions?.length ? ` (${f.restrictions.join(', ')})` : ''}`)
+            .join('; ')
+        );
+      }
+      const readable = parts.filter(Boolean).join(': ');
+      return readable || `HTTP ${error.status}`;
+    } catch {
+      return `HTTP ${error.status}`;
+    }
+  }
+  const message = (error as { message?: string }).message;
+  return message || 'Request failed';
+}
 
 const app = createApp(App);
 app.use(createPinia());

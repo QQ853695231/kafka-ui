@@ -9,6 +9,7 @@ import {
   useTopicDetails,
   useUpdateTopic,
 } from '@/composables/topics';
+import { simulateRfReassignment } from '@/lib/rfPreview';
 import { topicsApiClient, clustersApiClient } from '@/api/client';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
@@ -73,51 +74,9 @@ const partitionsDelta = computed(
 const currentRf = computed(() => topicQuery.data.value?.replicationFactor ?? 1);
 const rfDelta = computed(() => form.replicationFactor - currentRf.value);
 
-interface RfPreviewRow {
-  partition: number;
-  current: number[];
-  next: number[];
-}
-
-// client-side simulation of the backend greedy reassignment:
-// for every partition fill up to the target RF picking brokers with the
-// fewest total replicas that do not hold this partition yet
-const rfPreview = computed<RfPreviewRow[]>(() => {
-  if (rfDelta.value <= 0) return [];
-  const target = form.replicationFactor;
-  const rows: RfPreviewRow[] = [];
-  const usage = new Map<number, number>();
-  const partitions = (topicQuery.data.value?.partitions ?? [])
-    .slice()
-    .sort((a, b) => a.partition - b.partition);
-  const known = new Set<number>();
-  for (let id = 1; id <= brokersCount.value; id++) known.add(id);
-  partitions.forEach((p) =>
-    (p.replicas ?? []).forEach((r) => {
-      if (r.broker !== undefined) {
-        known.add(r.broker);
-        usage.set(r.broker, (usage.get(r.broker) ?? 0) + 1);
-      }
-    })
-  );
-  for (const p of partitions) {
-    const current = (p.replicas ?? [])
-      .map((r) => r.broker)
-      .filter((b): b is number => b !== undefined);
-    const next = [...current];
-    for (const broker of [...known].sort(
-      (a, b) => (usage.get(a) ?? 0) - (usage.get(b) ?? 0) || a - b
-    )) {
-      if (next.length >= target) break;
-      if (!next.includes(broker)) {
-        next.push(broker);
-        usage.set(broker, (usage.get(broker) ?? 0) + 1);
-      }
-    }
-    rows.push({ partition: p.partition, current, next });
-  }
-  return rows;
-});
+const rfPreview = computed<ReturnType<typeof simulateRfReassignment>>(() =>
+  simulateRfReassignment(topicQuery.data.value?.partitions ?? [], brokersCount.value, form.replicationFactor)
+);
 
 const rfApplicable = computed(
   () =>

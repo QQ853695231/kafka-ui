@@ -1,3 +1,4 @@
+import { computed, ref } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import type { Ref } from 'vue';
 import { consumerGroupsApiClient as api } from '@/api/client';
@@ -19,7 +20,8 @@ export function useConsumerGroupsPage(params: Ref<{
   state?: string;
 }>) {
   return useQuery({
-    queryKey: [...consumerGroupKeys.all(params.value.clusterName), params.value],
+    // computed key so vue-query re-fetches when filters change (see useTopics)
+    queryKey: computed(() => [...consumerGroupKeys.all(params.value.clusterName), params.value]),
     queryFn: () =>
       api.getConsumerGroupsPage({
         clusterName: params.value.clusterName,

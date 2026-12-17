@@ -129,7 +129,7 @@ await check('M-4c', 'format switch renders HEX and numeric reinterpret', async (
   await page.waitForTimeout(600);
   await page.locator('.el-select-dropdown__item:visible', { hasText: /JSON/ }).first().click();
   await page.waitForTimeout(800);
-  const js = await page.locator('.message-panel__content').first().innerText().catch(() => '');
+  const js = await page.locator('.message-panel').innerText().catch(() => '');
   await shot(page, 'msg-format-json');
   if (!js.includes('"tag"')) throw new Error('json pretty missing');
   return 'HEX/numeric/JSON formats render';
@@ -176,6 +176,47 @@ await check('M-7', 'serde selects expose options', async () => {
   await shot(page, 'msg-serdes');
   if (opts.length === 0) throw new Error('no key serde options');
   return `key serdes: ${opts.slice(0, 4).join(', ')}`;
+});
+
+// M-8: internal topic partition dropdowns + tailing runtime control
+await check('M-8', 'internal topic partition dropdowns and tailing countdown', async () => {
+  // internal topic from the mm2 mirror set
+  const list = await fetch(`${BASE}/api/clusters/${CLUSTER}/topics?showInternal=true`).then((r) => r.json());
+  const names = (list.topics || []).map((t) => t.name);
+  const internal = names.find((n) => n.startsWith('__consumer_offsets')) || names.find((n) => n.startsWith('mm2')) || 'connect-status';
+  await page.goto(`${BASE}/clusters/${CLUSTER}/all-topics/${internal}/messages?mode=EARLIEST`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(3000);
+  await page.locator('.el-select').nth(2).click();
+  await page.waitForTimeout(800);
+  const opts = await page.locator('.el-select-dropdown__item:visible').allInnerTexts();
+  await shot(page, 'msg-internal-partitions');
+  if (!opts.length) throw new Error(`partition filter empty on internal topic ${internal}`);
+  await page.keyboard.press('Escape');
+  // tailing runtime countdown
+  await page.locator('.el-select').nth(1).click();
+  await page.waitForTimeout(500);
+  await page.locator('.el-select-dropdown__item:visible', { hasText: /Tailing|实时/ }).first().click();
+  await page.waitForTimeout(600);
+  const runtimeSel = page.locator('.runtime-select');
+  if (await runtimeSel.count()) {
+    await runtimeSel.click();
+    await page.waitForTimeout(500);
+    await page.locator('.el-select-dropdown__item:visible', { hasText: '30 s' }).first().click();
+    await page.waitForTimeout(400);
+    await page.click('button:has-text("Fetch")');
+    await page.waitForTimeout(1200);
+    const remaining = await page.locator('.runtime-remaining').innerText().catch(() => '');
+    await shot(page, 'msg-tailing-countdown');
+    if (!/00:(2[5-9]|3\d)|00:30/.test(remaining) && !/Remaining/i.test(remaining)) throw new Error(`countdown not shown: ${remaining}`);
+    // manual stop
+    await page.click('button:has-text("Stop")');
+    await page.waitForTimeout(1000);
+    const fetching = await page.locator('.runtime-remaining').count();
+    await shot(page, 'msg-tailing-stopped');
+    // after manual stop the countdown badge disappears (isFetching=false)
+    if (fetching) throw new Error('countdown still running after manual stop');
+  }
+  return `internal topic ${internal} partitions + tailing runtime OK`;
 });
 
 await browser.close();

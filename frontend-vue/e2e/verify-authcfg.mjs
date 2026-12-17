@@ -192,9 +192,21 @@ const run = async () => {
       body: JSON.stringify({ config: newConfig }),
     });
     if (!del.ok) throw new Error(`cleanup failed: ${del.status} ${await del.text()}`);
-    const checkResp = await fetchRetry(`${API}/api/config`);
-    const after = await checkResp.json();
-    const names = (after?.properties?.kafka?.clusters || []).map((c) => c.name);
+    // the restart window may serve the old config on the first GETs; poll
+    // until the scram cluster is gone (or fail loudly after the window)
+    let names = [];
+    for (let i = 0; i < 15; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      try {
+        const checkResp = await fetch(`${API}/api/config`);
+        if (!checkResp.ok) continue;
+        const after = await checkResp.json();
+        names = (after?.properties?.kafka?.clusters || []).map((c) => c.name);
+        if (!names.includes(SCRAM_CLUSTER)) break;
+      } catch {
+        // still restarting
+      }
+    }
     if (names.includes(SCRAM_CLUSTER)) throw new Error('scram cluster still present');
     if (!names.includes('test-kafka')) throw new Error('test-kafka lost during cleanup!');
     return `clusters now: ${names.join(', ')}`;

@@ -38,13 +38,25 @@ const isTopicDeletionAllowed = computed(() =>
 const topicQuery = useTopicDetails(clusterName, topicName);
 const topic = computed(() => topicQuery.data.value);
 
+// topic ACL tab follows the cluster-level ACL feature gate: without the
+// KAFKA_ACL_VIEW/EDIT feature the backend listAcls call fails, so the tab is
+// hidden entirely (mirrors legacy UI's feature-gated ACL routing)
+const aclConfigured = computed(() =>
+  Boolean(
+    cluster.value?.features?.includes(ClusterFeaturesEnum.KAFKA_ACL_VIEW) ||
+      cluster.value?.features?.includes(ClusterFeaturesEnum.KAFKA_ACL_EDIT)
+  )
+);
+
 const tabs = computed(() => [
   { name: 'overview', label: t('topics.tabs.overview'), path: '' },
   { name: 'messages', label: t('topics.tabs.messages'), path: 'messages' },
   { name: 'consumers', label: t('topics.tabs.consumers'), path: 'consumer-groups' },
   { name: 'settings', label: t('topics.tabs.settings'), path: 'settings' },
   { name: 'statistics', label: t('topics.tabs.statistics'), path: 'statistics' },
-  { name: 'acls', label: t('topics.tabs.acls'), path: 'acls' },
+  ...(aclConfigured.value
+    ? [{ name: 'acls', label: t('topics.tabs.acls'), path: 'acls' }]
+    : []),
   ...(topicConnectorsCount.value > 0
     ? [{ name: 'connectors', label: t('topics.tabs.connectors'), path: 'connectors' }]
     : []),
@@ -193,6 +205,7 @@ provide('clusterName', clusterName);
       v-model="produceDialogVisible"
       :cluster-name="clusterName"
       :topic-name="topicName"
+      :partition-options="(topic?.partitions || []).map((p) => p.partition)"
     />
   </div>
 </template>

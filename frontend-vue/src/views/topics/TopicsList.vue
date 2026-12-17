@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useQuery } from '@tanstack/vue-query';
+import { ArrowDown } from '@element-plus/icons-vue';
 import { TopicColumnsToSort, SortOrder } from '@/generated-sources';
 import { useTopics } from '@/composables/topics';
 import { formatBytes } from '@/lib/format';
-import { topicsApiClient } from '@/api/client';
+import { clustersApiClient, topicsApiClient } from '@/api/client';
+import TopicResizeDialog from '@/views/topics/TopicResizeDialog.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -34,6 +37,28 @@ const topicsQuery = useTopics(params);
 const topics = computed(() => topicsQuery.data.value?.topics || []);
 const pageCount = computed(() => topicsQuery.data.value?.pageCount || 0);
 
+const clustersQuery = useQuery({
+  queryKey: ['clusters'],
+  queryFn: () => clustersApiClient.getClusters(),
+});
+const isReadOnly = computed(() =>
+  Boolean(clustersQuery.data.value?.find((c) => c.name === clusterName.value)?.readOnly)
+);
+
+const resizeVisible = ref(false);
+const resizeTopic = ref('');
+const resizeSection = ref<'partitions' | 'rf'>('partitions');
+
+function openResize(row: { name: string }, cmd: string) {
+  resizeTopic.value = row.name;
+  resizeSection.value = cmd === 'rf' ? 'rf' : 'partitions';
+  resizeVisible.value = true;
+}
+
+function onResizeApplied() {
+  topicsQuery.refetch();
+}
+
 let searchTimer: ReturnType<typeof setTimeout>;
 watch(searchInput, (value) => {
   clearTimeout(searchTimer);
@@ -46,7 +71,7 @@ watch(searchInput, (value) => {
 });
 
 function toggleInternal() {
-  showInternal.value = !showInternal.value;
+  console.log('[dbg] internal toggle ->', showInternal.value, 'page', page.value);
   page.value = 1;
 }
 
@@ -120,7 +145,7 @@ function topicsApiClientCsv() {
         clearable
         class="topics-search"
       />
-      <el-checkbox :model-value="showInternal" @change="toggleInternal">
+      <el-checkbox v-model="showInternal" @change="toggleInternal">
         {{ $t('topics.showInternal') }}
       </el-checkbox>
     </div>
@@ -170,7 +195,7 @@ function topicsApiClientCsv() {
       <el-table-column :label="$t('common.size')" prop="SIZE" sortable="custom" width="120">
         <template #default="{ row }">{{ formatBytes(row.segmentSize) }}</template>
       </el-table-column>
-      <el-table-column :label="$t('topics.actions')" width="110" align="right" class-name="actions-column">
+      <el-table-column :label="$t('topics.actions')" width="180" align="right" class-name="actions-column">
         <template #default="{ row }">
           <el-button
             text
@@ -184,10 +209,40 @@ function topicsApiClientCsv() {
           >
             {{ $t('common.copy') }}
           </el-button>
+          <el-dropdown
+            v-if="!isReadOnly && !row.internal"
+            trigger="click"
+            class="topic-resize-dropdown"
+            @command="(cmd: string) => openResize(row as { name: string }, cmd)"
+          >
+            <el-button text type="primary" size="small">
+              {{ $t('topics.resize.entry') }}
+              <el-icon class="resize-caret" :size="12"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="partitions">{{ $t('topics.resize.partitions') }}</el-dropdown-item>
+                <el-dropdown-item command="rf">{{ $t('topics.resize.replicationFactor') }}</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
 
+    <el-dialog
+      v-model="resizeVisible"
+      :title="`${$t('topics.resize.title')} — ${resizeTopic}`"
+      width="680px"
+    >
+      <TopicResizeDialog
+        v-if="resizeVisible"
+        :cluster-name="clusterName"
+        :topic-name="resizeTopic"
+        :section="resizeSection"
+        @applied="onResizeApplied"
+      />
+    </el-dialog>
     <div class="topics-pagination">
       <el-pagination
         :current-page="page"
